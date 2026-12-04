@@ -9,9 +9,9 @@
   /* ---------- 머리말·꼬리말 ---------- */
   const navItems = [
     ["#about", "대회안내", "About", "Thông tin"],
-    ["#/apply", "참가 신청", "Apply", "Đăng ký"],
-    ["#/team", "팀빌딩", "Team building", "Lập đội"],
-    ["#/submit", "제출", "Submit", "Nộp bài"],
+    ["#/teams", "참가팀", "Teams", "Các đội"],
+    ["#/online", "온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"],
+    ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
     ["#/board", "게시판", "Q&A board", "Hỏi đáp"]
   ];
   const header = document.createElement("header");
@@ -43,7 +43,7 @@
   nav.addEventListener("click", e => { if (e.target.closest("a")) { nav.classList.remove("open"); mb.setAttribute("aria-expanded", false); } });
 
   const footer = document.createElement("footer");
-  footer.innerHTML = `<div class="wrap"><span>© 2026 Global Co-Lab</span><span><span data-en="Hosted by Jeju National University · Vietnam-Korea University of Information and Communication Technology (VKU)" data-vi="Chủ trì: Đại học Quốc gia Jeju · Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (VKU)">주최 제주대학교 · 다낭 정보통신기술대학교(VKU)</span> · <span data-en="Organised by JNU Glocal University Project Group" data-vi="Tổ chức: Ban Dự án Glocal, ĐH Quốc gia Jeju">주관 제주대학교 글로컬사업단</span></span><span><a href="#/board" data-en="Questions: Q&amp;A board" data-vi="Hỏi đáp: bảng câu hỏi">문의는 게시판으로</a></span></div>`;
+  footer.innerHTML = `<div class="wrap"><span>© 2026 Global Co-Lab</span><span><span data-en="Hosted by Jeju National University · Vietnam-Korea University of Information and Communication Technology (VKU)" data-vi="Chủ trì: Đại học Quốc gia Jeju · Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (VKU)">주최 제주대학교 · 다낭 정보통신기술대학교(VKU)</span> · <span data-en="Organised by JNU Glocal University Project Group" data-vi="Tổ chức: Ban Dự án Glocal, ĐH Quốc gia Jeju">주관 제주대학교 글로컬사업단</span> · <span data-en="Sponsored by JNU Center for AI Convergence · SW교육혁신센터" data-vi="Tài trợ: Trung tâm Hội tụ AI, ĐH Quốc gia Jeju · SW교육혁신센터">후원 제주대학교 AI융합원 · SW교육혁신센터</span></span><span><a href="#/board" data-en="Questions: Q&amp;A board" data-vi="Hỏi đáp: bảng câu hỏi">문의는 게시판으로</a></span></div>`;
   document.body.append(footer);
 
   /* ---------- 언어: 한국어 / 베트남어 / 영어 (국기 버튼) ---------- */
@@ -170,9 +170,9 @@
 
   /* 참가 가이드 팝업 (메인 첫 방문 시) */
   const GUIDE = [
-    ["참가 신청", "Apply", "Đăng ký", "이메일·이름·학교를 적고 동의사항을 확인한 뒤 신청해요.", "Enter your email, name and university, check the notice and apply.", "Điền email, họ tên, trường, đọc điều khoản rồi đăng ký."],
-    ["팀 구성", "Form a team", "Lập đội", "승인되면 로그인해서 팀장은 팀을 만들고, 팀원은 원하는 팀에 합류 신청해요.", "Once approved, leads create a team and members ask to join one.", "Khi được duyệt, trưởng nhóm tạo đội, thành viên gửi yêu cầu tham gia."],
-    ["결과물 제출", "Submit", "Nộp bài", "팀원 누구나 마감 전에 내 페이지에서 결과물을 올려요.", "Any member uploads your work on My page before the deadline.", "Thành viên nào cũng nộp bài ở trang của tôi trước hạn."]
+    ["온라인 팀빌딩 #1~#3", "Online team building #1–#3", "Lập đội trực tuyến #1–#3", "팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Meet online three times as a team and submit a report through Google Forms after each round.", "Họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần."],
+    ["현지 해커톤", "On-site hackathon", "Hackathon trực tiếp", "12.27~12.29, 다낭 VKU에서 진행해요.", "12.27–12.29 at VKU, Da Nang.", "12.27–12.29 tại VKU, Đà Nẵng."],
+    ["최종결과물 제출", "Final submission", "Nộp bài cuối", "로그인해서 12.28까지 최종 발표자료를 올려요.", "Log in and upload your final presentation by 12.28.", "Đăng nhập và nộp bài thuyết trình cuối trước 12.28."]
   ];
   function openGuide() {
     let d = document.getElementById("guide");
@@ -186,7 +186,7 @@
           <p class="g-sub" data-en="Three easy steps" data-vi="3 bước đơn giản">3단계로 쉽게 참가하기</p>
           <ol>${GUIDE.map((g, i) => `<li><span class="g-n">${i + 1}</span><div><b data-en="${g[1]}" data-vi="${g[2]}">${g[0]}</b><p data-en="${g[4]}" data-vi="${g[5]}">${g[3]}</p></div></li>`).join("")}</ol>
           <div class="g-act"><button type="button" class="g-skip" data-en="Don't show again" data-vi="Không hiển thị lại">다시 보지 않기</button>
-          <a class="btn btn-pri g-go" href="#/apply" data-en="Get started" data-vi="Bắt đầu">시작하기</a></div>
+          <a class="btn btn-pri g-go" href="#/online" data-en="Get started" data-vi="Bắt đầu">시작하기</a></div>
         </div>`;
       document.body.append(d);
       d.querySelector(".g-x").addEventListener("click", () => d.close());
@@ -215,7 +215,7 @@
     exists: ["이미 이 이메일로 신청했어요. 승인되면 로그인할 수 있어요.", "You've already applied with this email. Log in once approved.", "Email này đã đăng ký. Hãy đăng nhập khi được duyệt."],
     bad_email: ["이메일 주소를 확인해 주세요.", "Check the email address.", "Kiểm tra lại địa chỉ email."],
     rate: ["코드는 1분에 한 번만 받을 수 있어요. 잠시 뒤에 다시 눌러 주세요.", "You can request a code once a minute. Try again shortly.", "Mỗi phút chỉ lấy mã một lần. Hãy thử lại sau."],
-    no_application: ["이 이메일로 들어온 신청이 없어요. 참가 신청을 먼저 해 주세요.", "No application with this email. Apply first.", "Không có đơn đăng ký với email này. Hãy đăng ký trước."],
+    no_application: ["등록된 이메일이 아니에요. 참가 등록 때 쓴 이메일인지 확인해 주세요.", "This email isn't registered. Please use the email you registered with.", "Email này chưa được đăng ký. Hãy dùng email bạn đã đăng ký."],
     rejected: ["이번 신청은 승인되지 않았어요. 궁금한 점은 문의 메일로 알려 주세요.", "This application wasn't approved. Email us with any questions.", "Đơn này không được duyệt. Hãy email nếu có thắc mắc."],
     bad_code: ["인증코드가 맞지 않아요. 메일의 6자리 숫자를 다시 확인해 주세요.", "That code isn't right. Check the 6 digits in your email.", "Mã không đúng. Kiểm tra lại 6 số trong email."],
     code_expired: ["인증코드 유효 시간(10분)이 지났어요. 코드를 다시 받아 주세요.", "The code has expired (10 minutes). Request a new one.", "Mã đã hết hạn (10 phút). Hãy lấy mã mới."],

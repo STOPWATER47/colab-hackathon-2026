@@ -26,8 +26,51 @@
   ];
   const flowHTML = cur => `<ol class="flow" aria-label="${T("진행 단계", "Steps", "Các bước")}">${FLOW.map(([id, href, ttl, sub], i) =>
     `<li class="${id === cur ? "on" : ""}"><a href="${href}"><span class="n">${i + 1}</span><span class="t"><b>${T(...ttl)}</b><small>${T(...sub)}</small></span></a></li>`).join("")}</ol>`;
-  const heroHTML = (who, title, lead) => `<div class="page-head card"><span class="tag">${who}</span><h1>${title}</h1><p>${lead}</p></div>`;
+  const heroHTML = (who, title, lead) => `<div class="page-head card">${who ? `<span class="tag">${who}</span>` : ""}<h1>${title}</h1><p>${lead}</p></div>`;
 
+  /* ---------- 참가 신청 (마감) ---------- */
+  function viewClosed() {
+    app().innerHTML = heroHTML(T("참가 신청", "Apply", "Đăng ký"), T("참가 신청이 마감됐어요", "Applications are closed", "Đã hết hạn đăng ký"),
+      T("8팀이 확정됐어요. 참가팀 목록에서 볼 수 있어요.", "Eight teams have been confirmed. You can see them on the Teams page.", "Đã xác nhận 8 đội. Bạn có thể xem ở trang Các đội.")) +
+      `<div class="actions" style="margin-top:16px"><a class="btn btn-pri" href="#/teams">${T("참가팀 보기", "See the teams", "Xem các đội")}</a></div>`;
+  }
+
+  /* ---------- 참가팀 ---------- */
+  function viewTeams() {
+    const total = C.TEAMS.reduce((a, x) => a + x.members.length, 0);
+    app().innerHTML = heroHTML("", T("참가팀", "Teams", "Các đội"),
+      T(`${C.TEAMS.length}팀, 학생 ${total}명이 참가해요. 프로젝트 주제는 가제예요.`, `${C.TEAMS.length} teams, ${total} students. Project topics are tentative.`, `${C.TEAMS.length} đội, ${total} sinh viên. Chủ đề dự án là tạm thời.`)) +
+      `<ol class="team-list">${C.TEAMS.map(x => `<li class="panel"><span class="t-no">${T("팀", "Team", "Đội")} ${x.no}</span>
+        <h2 lang="en">${esc(x.topic)}</h2>${x.alt ? `<p class="t-alt" lang="en">${T("또는", "or", "hoặc")} ${esc(x.alt)}</p>` : ""}
+        <ul class="t-mem" lang="en">${x.members.map(([n, u]) => `<li><span>${esc(n)}</span><small>${esc(u)}</small></li>`).join("")}</ul></li>`).join("")}</ol>`;
+  }
+
+  /* ---------- 온라인 팀빌딩 ---------- */
+  function viewOnline() {
+    const now = new Date(); let curSet = false;
+    const rows = C.ONLINE_ROUNDS.map(r => {
+      const end = new Date(r.due + "T23:59:59+09:00");
+      const k = end < now ? "done" : (!curSet ? (curSet = true, "cur") : "next");
+      const lbl = k === "done" ? T("마감", "Closed", "Đã đóng") : k === "cur" ? T("진행중", "Now", "Đang diễn ra") : T("예정", "Upcoming", "Sắp tới");
+      const d = r.due.slice(5).replace("-", ".");
+      return `<li class="round" data-k="${k}"><div><span class="r-n">#${r.n}</span><span class="st" data-k="${k}">${lbl}</span></div>
+        <div class="r-body"><b>${T(`온라인 팀빌딩 #${r.n} 결과보고서`, `Online Co-Lab #${r.n} report`, `Báo cáo Co-Lab trực tuyến #${r.n}`)}</b>
+        <small>${T(`마감 ~${d}`, `Due ${d}`, `Hạn ${d}`)}</small></div>
+        <a class="btn ${k === "cur" ? "btn-pri" : "btn-line"} btn-sm" href="${C.ONLINE_FORM}" target="_blank" rel="noopener">${T("제출하기", "Submit", "Nộp")}</a></li>`;
+    }).join("");
+    app().innerHTML = heroHTML("", T("온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"),
+      T("팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Each team meets online three times and submits a report through Google Forms after each round.", "Mỗi đội họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần.")) +
+      `<div class="panel"><ol class="rounds">${rows}</ol></div>
+      <div class="panel"><h2>${T("평가에 반영돼요", "This counts toward judging", "Được tính vào điểm")}</h2>
+        <ul class="rules" style="margin-top:10px">
+          <li>${T("팀빌딩 참여도 10점: 3회 출석률(팀원 평균)", "Team-building participation, 10 pts: attendance at the 3 sessions (team average)", "Mức tham gia lập đội, 10 điểm: tỷ lệ tham dự 3 buổi (trung bình đội)")}</li>
+          <li>${T("사전 과제 결과물 15점: 문제 정의, 자료 조사, 아이디어 초안", "Pre-assignment deliverable, 15 pts: problem definition, research and initial idea", "Bài tập trước sự kiện, 15 điểm: xác định vấn đề, nghiên cứu và ý tưởng ban đầu")}</li>
+          <li>${T("기한 준수 및 온라인 소통 5점", "Deadline compliance & online communication, 5 pts", "Đúng hạn & trao đổi trực tuyến, 5 điểm")}</li>
+        </ul>
+        <p class="help" style="margin-top:10px">${T("과제는 문제 정의 → 조사 내용 → 아이디어 → 역할 분담 순서로 작성해요.", "Write the assignment in this order: problem definition → research → idea → role sharing.", "Viết bài theo thứ tự: xác định vấn đề → nghiên cứu → ý tưởng → phân vai.")}</p></div>`;
+  }
+
+  /* ---------- 참가 신청 (이전 화면, 메뉴에서는 뺐음) ---------- */
   /* ---------- 참가 신청 ---------- */
   const applyState = { done: null };
   function viewApply() {
@@ -108,8 +151,8 @@
   function viewLogin() {
     if (Session.get()) { location.hash = "#/my"; return; }
     const s = loginState, el = app();
-    el.innerHTML = heroHTML(T("승인된 학생 · 멘토 · 심사위원 · 운영팀", "Approved students, mentors, judges and organisers", "Sinh viên, cố vấn, giám khảo, BTC đã được duyệt"), T("로그인", "Log in", "Đăng nhập"),
-      T("비밀번호 없이, 신청한 이메일로 받은 6자리 코드로 로그인해요.", "No password — just the 6-digit code we email you.", "Không cần mật khẩu — chỉ cần mã 6 số gửi qua email."), "login") +
+    el.innerHTML = heroHTML("", T("로그인", "Log in", "Đăng nhập"),
+      T("비밀번호 없이, 등록된 이메일로 받은 6자리 코드로 로그인해요.", "No password — just the 6-digit code we email you.", "Không cần mật khẩu — chỉ cần mã 6 số gửi qua email."), "login") +
     `<div class="fn-body"><div class="main-col">
       <form class="panel narrow" id="lf" novalidate>
         <h2>${s.sent ? T("인증코드 입력", "Enter your code", "Nhập mã") : T("이메일로 로그인", "Log in with email", "Đăng nhập bằng email")}</h2>
@@ -119,11 +162,10 @@
           <div class="actions"><button class="btn btn-pri" type="submit" id="lBtn">${T("로그인", "Log in", "Đăng nhập")}</button>
             <button class="linkish" type="button" id="lResend">${T("코드 다시 받기", "Send a new code", "Gửi lại mã")}</button>
             <button class="linkish" type="button" id="lBack">${T("이메일 바꾸기", "Change email", "Đổi email")}</button></div>`
-        : `<div class="field"><label for="lEmail">${T("신청한 이메일", "Email you applied with", "Email đã đăng ký")}</label><input id="lEmail" type="email" autocomplete="email" value="${esc(s.email)}"></div>
+        : `<div class="field"><label for="lEmail">${T("등록된 이메일", "Registered email", "Email đã đăng ký")}</label><input id="lEmail" type="email" autocomplete="email" value="${esc(s.email)}"></div>
           <div class="actions"><button class="btn btn-pri" type="submit" id="lBtn">${T("인증코드 받기", "Send me a code", "Gửi mã cho tôi")}</button></div>`}
         <div class="msg" id="lMsg" role="status" tabindex="-1"></div>
-        ${s.sent ? `<p class="hint-line">${T("코드가 안 오면 스팸함을 확인하고, 1분 뒤 다시 받아 보세요.", "No code? Check spam, or request again after a minute.", "Không nhận được mã? Kiểm tra thư rác hoặc lấy lại sau 1 phút.")}</p>` : `<p class="hint-line">${T("승인된 이메일에만 코드가 가요.", "Codes go only to approved emails.", "Mã chỉ gửi đến email đã được duyệt.")}</p>`}
-        <p class="muted sm" style="margin-top:6px">${T("아직 신청 전인가요?", "Haven't applied yet?", "Chưa đăng ký?")} <a href="#/apply">${T("참가 신청", "Apply", "Đăng ký")}</a></p>
+        ${s.sent ? `<p class="hint-line">${T("코드가 안 오면 스팸함을 확인하고, 1분 뒤 다시 받아 보세요.", "No code? Check spam, or request again after a minute.", "Không nhận được mã? Kiểm tra thư rác hoặc lấy lại sau 1 phút.")}</p>` : `<p class="hint-line">${T("등록된 이메일에만 코드가 가요.", "Codes go only to registered emails.", "Mã chỉ gửi đến email đã đăng ký.")}</p>`}
       </form>
       ${window.IS_DEMO ? `<div class="panel narrow"><h2>${T("데모 계정", "Demo accounts", "Tài khoản demo")}</h2><p class="desc">${T("누르면 이메일이 채워져요.", "Click to fill in the email.", "Bấm để điền email.")}</p>
         <div class="acc-list">${C.DEMO_ACCOUNTS.map(a => `<button type="button" data-e="${a.email}"><b>${esc(t(a))}</b><span>${a.email}</span></button>`).join("")}</div>
@@ -138,7 +180,7 @@
       $("lBtn").disabled = true;
       const r = await api("requestCode", { email: s.email });
       $("lBtn").disabled = false;
-      if (!r.ok) { showMsg(m, "err", errText(r.error)); if (r.error === "no_application") m.insertAdjacentHTML("beforeend", ` <a href="#/apply">${T("참가 신청하기", "Apply", "Đăng ký")}</a>`); return false; }
+      if (!r.ok) { showMsg(m, "err", errText(r.error)); return false; }
       s.sent = true; s.demoCode = r.demoCode || ""; viewLogin(); $("lCode").focus();
       showMsg($("lMsg"), "ok", T("인증코드를 보냈어요.", "Code sent.", "Đã gửi mã.")); return true;
     };
@@ -175,11 +217,11 @@
     if (mode) MODE = mode;
     if (!Session.get()) {
       const sub = MODE === "submit";
-      app().innerHTML = heroHTML(sub ? T("결과물 제출", "Submit", "Nộp bài") : T("팀빌딩", "Team building", "Lập đội"), sub ? T("결과물 제출", "Submit", "Nộp bài") : T("팀빌딩", "Team building", "Lập đội"),
-        sub ? T("결과물은 팀으로 제출해요.", "Work is submitted as a team.", "Bài được nộp theo đội.") : T("팀장은 팀을 만들고, 팀원은 모집 중인 팀에 합류 신청해요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên xin tham gia.")) +
+      app().innerHTML = heroHTML("", sub ? T("최종결과물 제출", "Final submission", "Nộp bài cuối") : T("팀빌딩", "Team building", "Lập đội"),
+        sub ? T("12.28까지 최종 발표자료를 올려요.", "Upload your final presentation by 12.28.", "Nộp bài thuyết trình cuối trước 12.28.") : T("팀장은 팀을 만들고, 팀원은 모집 중인 팀에 합류 신청해요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên xin tham gia.")) +
         `<div class="panel need-login"><h2>${T("로그인이 필요해요", "Please log in", "Cần đăng nhập")}</h2>
-        <p class="desc">${sub ? T("제출은 승인된 참가자만 로그인해서 할 수 있어요.", "Only approved participants can submit after logging in.", "Chỉ người tham gia đã được duyệt mới nộp bài sau khi đăng nhập.") : T("팀빌딩은 승인된 참가자만 로그인해서 할 수 있어요.", "Only approved participants can form teams after logging in.", "Chỉ người tham gia đã được duyệt mới lập đội sau khi đăng nhập.")}</p>
-        <div class="actions"><a class="btn btn-pri" href="#/login">${T("로그인", "Log in", "Đăng nhập")}</a><a class="btn btn-line" href="#/apply">${T("아직 신청 전이에요", "I haven't applied yet", "Tôi chưa đăng ký")}</a></div></div>`;
+        <p class="desc">${sub ? T("참가자로 등록된 이메일로 로그인하면 제출할 수 있어요.", "Log in with your registered email to submit.", "Đăng nhập bằng email đã đăng ký để nộp bài.") : T("팀빌딩은 승인된 참가자만 로그인해서 할 수 있어요.", "Only approved participants can form teams after logging in.", "Chỉ người tham gia đã được duyệt mới lập đội sau khi đăng nhập.")}</p>
+        <div class="actions"><a class="btn btn-pri" href="#/login">${T("로그인", "Log in", "Đăng nhập")}</a></div></div>`;
       return;
     }
     if (reload || !ME) {
@@ -191,13 +233,13 @@
       D = d; if (ME.role !== "participant" && !sel && D.teams.length) sel = D.teams[0].teamId;
     }
     const lead = {
-      participant: MODE === "submit" ? T("팀원 누구나 결과물을 올릴 수 있어요. 단계별로 마지막에 올린 것이 심사 대상이에요.", "Any member can upload. The latest upload for each stage is judged.", "Thành viên nào cũng nộp được. Bản mới nhất mỗi giai đoạn sẽ được chấm.")
+      participant: MODE === "submit" ? T("12.28까지 최종 발표자료를 올려 주세요. 팀원 누구나 올릴 수 있고, 마지막에 올린 것이 심사 대상이에요.", "Upload your final presentation by 12.28. Any member can upload; the latest one is judged.", "Hãy nộp bài thuyết trình cuối trước 12.28. Thành viên nào cũng nộp được; bản mới nhất sẽ được chấm.")
         : D.team ? T("팀 정보와 팀원, 합류 신청, 멘토링 기록을 확인하세요.", "See your team, members, join requests and mentoring notes.", "Xem đội, thành viên, yêu cầu tham gia và ghi chú cố vấn.")
         : T("팀장이면 팀을 만들고, 팀원이면 모집 중인 팀에 합류 신청을 보내세요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên gửi yêu cầu tham gia."),
       mentor: T("팀을 고르고 멘토링 내용을 기록하세요.", "Pick a team and log your session.", "Chọn đội và ghi lại buổi cố vấn."),
       judge: T("팀을 고르고 항목별 점수를 입력하세요. 저장한 뒤에도 고칠 수 있어요.", "Pick a team and enter scores. You can change them later.", "Chọn đội và nhập điểm. Có thể sửa sau.")
     }[ME.role];
-    app().innerHTML = heroHTML(T(...ROLE[ME.role]) + (D.team ? " · " + esc(D.team.teamName) : ""), (ME.role === "participant" ? (MODE === "submit" ? T("결과물 제출", "Submit", "Nộp bài") : T("팀빌딩", "Team building", "Lập đội")) : T(`${esc(ME.name)}님, 반가워요`, `Hi, ${esc(ME.nameEn || ME.name)}`, `Xin chào, ${esc(ME.nameEn || ME.name)}`)), lead, ME.role === "participant" ? "my" : "") +
+    app().innerHTML = heroHTML(T(...ROLE[ME.role]) + (D.team ? " · " + esc(D.team.teamName) : ""), (ME.role === "participant" ? (MODE === "submit" ? T("최종결과물 제출", "Final submission", "Nộp bài cuối") : T("팀빌딩", "Team building", "Lập đội")) : T(`${esc(ME.name)}님, 반가워요`, `Hi, ${esc(ME.nameEn || ME.name)}`, `Xin chào, ${esc(ME.nameEn || ME.name)}`)), lead, ME.role === "participant" ? "my" : "") +
       `<div class="fn-body"><div class="main-col" id="view"></div><aside class="aside" id="side"></aside></div>`;
     ({ participant: MODE === "submit" ? (D.team ? renderTeam : renderNeedTeam) : (D.team ? renderTeam : renderNoTeam), mentor: renderMentor, judge: renderJudge })[ME.role]();
     /* 팀빌딩 화면과 제출 화면은 같은 데이터를 쓰고, 보이는 칸만 나눔 */
@@ -537,8 +579,8 @@
   }
 
   /* ---------- 라우터 ---------- */
-  const VIEWS = { apply: () => { applyState.done = null; viewApply(); if (window.maybeGuide) window.maybeGuide(); }, login: viewLogin, my: () => viewMy(true, "team"), team: () => viewMy(true, "team"), submit: () => viewMy(true, "submit"), admin: () => viewAdmin(true), board: () => viewBoard(true) };
-  const RERENDER = { apply: viewApply, login: viewLogin, my: () => ME && D ? viewMy(false) : viewMy(true), team: () => ME && D ? viewMy(false, "team") : viewMy(true, "team"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
+  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, login: viewLogin, my: () => viewMy(true, "team"), team: () => viewMy(true, "team"), submit: () => viewMy(true, "submit"), admin: () => viewAdmin(true), board: () => viewBoard(true) };
+  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, login: viewLogin, my: () => ME && D ? viewMy(false) : viewMy(true), team: () => ME && D ? viewMy(false, "team") : viewMy(true, "team"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
   let current = "";
   function route() {
     const h = location.hash, name = h.startsWith("#/") ? h.slice(2).split(/[?/]/)[0] : "";
@@ -557,7 +599,7 @@
       if (navA) navA.setAttribute("aria-current", "page");
       if (name !== "my") ME = name === "admin" ? ME : ME; // keep cache
       VIEWS[name](); window.scrollTo(0, 0);
-      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("제출", "Submit", "Nộp bài"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " — Co-Lab 2026";
+      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " — Co-Lab 2026";
     } else {
       document.title = "Global Co-Lab 2026 — Net-Zero Hackathon";
       const id = h.replace(/^#\/?/, "");

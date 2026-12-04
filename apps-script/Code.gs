@@ -374,10 +374,10 @@ var CORE = (function () {
 /* 홈페이지 assets/config.js 와 똑같이 맞춰 주세요 */
 var CRITERIA = { tb: 10, pre: 15, comm: 5, prob: 10, crea: 15, tech: 20, feas: 10, pres: 5, collab: 10 };
 var TIE = { group: ["prob", "crea", "tech", "feas", "pres"], last: "tech" };  /* 동점 시: Ⅱ 해커톤 결과 합 → 프로토타입 완성도 */
-var STAGES = ["plan", "mid", "final", "demo"];
-var LINK_ONLY = ["demo"];
+var STAGES = ["final"];
+var LINK_ONLY = [];
 var MAX_FILE_MB = 20;
-var TEAM_MAX = 4;
+var TEAM_MAX = 6;
 
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ""; }
 

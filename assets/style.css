@@ -520,3 +520,31 @@ body.over-photo .lang-btn,body.over-photo .menu-btn{background:rgba(255,255,255,
 body.over-photo .nav > a{white-space:nowrap}
 @media (max-width:1100px){body.over-photo .nav > a{padding:6px 11px;margin:0 1px}}
 .nav > a{white-space:nowrap}
+
+/* ---------- 참가팀 · 온라인 팀빌딩 ---------- */
+.team-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.team-list .panel{margin:0;display:flex;flex-direction:column;gap:8px}
+.team-list h2{font-size:16px;line-height:1.45;font-weight:700}
+.t-no{font-size:13px;font-weight:700;color:var(--accent)}
+.t-alt{font-size:13.5px;color:var(--ink-2)}
+.t-sch{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.sch{font-size:12.5px;color:var(--ink-2);background:var(--fill);border-radius:5px;padding:3px 8px}
+.sch b{color:var(--ink)}
+@media (max-width:760px){.team-list{grid-template-columns:minmax(0,1fr)}}
+.rounds{list-style:none}
+.round{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.round:first-child{border-top:0;padding-top:0}.round:last-child{padding-bottom:0}
+.r-n{font-size:20px;font-weight:800;margin-right:8px}
+.r-body b{display:block;font-size:15px}.r-body small{color:var(--ink-3);font-size:13px}
+.round[data-k="done"] .r-body,.round[data-k="done"] .r-n{color:var(--ink-3)}
+@media (max-width:560px){.round{grid-template-columns:minmax(0,1fr) auto}.round > div:first-child{grid-column:1/-1}}
+.aw-sp{display:block;font-size:12.5px;font-weight:500;color:var(--ink-2);margin-top:2px}
+.round .st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:5px;background:var(--fill);color:var(--ink-3);vertical-align:3px}
+.round .st[data-k="cur"]{background:var(--accent-soft);color:var(--accent)}
+.t-mem{list-style:none;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:6px}
+.t-mem li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.t-mem small{font-size:12px;color:var(--ink-3);font-weight:600}
+.host-logos{display:flex;align-items:center;gap:18px}.host-logos .host-logo{margin-right:0}
+.host .host-logos{flex-basis:100%}
+.t-mem{gap:9px}.t-mem li{flex-direction:column;gap:1px}.t-mem li span{font-weight:600}.t-mem small{font-weight:400;font-size:12.5px;color:var(--ink-2)}
+.host-logos{flex-wrap:wrap;min-width:0}.host-logos .host-logo{max-width:100%}@media (max-width:560px){.host-logos{gap:12px}.host-logos .host-logo{height:32px}}

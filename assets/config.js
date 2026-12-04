@@ -7,7 +7,7 @@ window.COLAB = {
   ENDPOINT: "",
 
   /* 팀 최대 인원 (apps-script/Code.gs 의 TEAM_MAX 와 같게) */
-  TEAM_MAX: 4,
+  TEAM_MAX: 6,
 
   /* D-day·카운트다운 기준: 최종 발표일 */
   DEPART: "2026-12-29T00:00:00+09:00",
@@ -15,12 +15,29 @@ window.COLAB = {
   /* 제출 파일 1개당 최대 용량(MB). Apps Script 요청 한도 때문에 25MB 이하를 권장합니다. */
   MAX_FILE_MB: 20,
 
-  /* 결과물 제출 단계 (apps-script/Code.gs 의 STAGES 와 같게)  — 마감일은 운영팀이 확정하면 due에 입력 (예: "2026-12-20") */
+  /* 최종결과물 제출 (apps-script/Code.gs 의 STAGES 와 같게) */
   STAGES: [
-    { id: "plan",  ko: "아이디어 기획서",   en: "Idea proposal",          vi: "Bản đề xuất ý tưởng",      due: "" },
-    { id: "mid",   ko: "중간 점검 자료",     en: "Mid-term check-in",      vi: "Tài liệu kiểm tra giữa kỳ", due: "" },
-    { id: "final", ko: "최종 발표 자료",     en: "Final presentation",     vi: "Bài thuyết trình cuối",     due: "2026-12-29" },
-    { id: "demo",  ko: "시연 영상·코드 링크", en: "Demo video / code link", vi: "Video demo / liên kết mã",  due: "2026-12-29", linkOnly: true }
+    { id: "final", ko: "최종 발표자료", en: "Final presentation", vi: "Bài thuyết trình cuối", due: "2026-12-28" }
+  ],
+
+  /* 온라인 팀빌딩: 회차별 결과보고서 (구글폼으로 제출) */
+  ONLINE_FORM: "https://forms.gle/UiLitH4rwZRSStrHA",
+  ONLINE_ROUNDS: [
+    { n: 1, due: "2026-12-10" },
+    { n: 2, due: "2026-12-17" },
+    { n: 3, due: "2026-12-24" }
+  ],
+
+  /* 참가팀 (공개 화면: 팀 번호, 주제(가제), 팀원 영문 이름과 전공) — 출처: 운영 시트 '최종팀구성' */
+  TEAMS: [
+    { no: 1, topic: "Satellite- and Drone-Based AI Platform for Detecting and Collecting Marine Litter", members: [["SONG LUNA", "Philosophy"], ["JEONG JISU", "Computer Engineering"], ["DANG HOANG SA", "AI & Data Science"], ["NGUYEN DINH BAO TRI", "AI & Data Science"]] },
+    { no: 2, topic: "Seasonal Complementarity Analysis of Solar and Wind Power for Filling Dry-Season Hydropower Gaps in Vietnam", members: [["KIM YEJIN", "Computer Engineering"], ["KIM EASEUL", "Computer Engineering"], ["LE THANH NHAN", "IC Design (Semiconductor)"], ["LE CANH ANH KHOA", "Computer Engineering"]] },
+    { no: 3, topic: "Region-Adaptive Smart Farm Control for Energy Optimization and Net Zero", members: [["MINJI KIM", "Architectural Engineering"], ["MA SOOJI", "Chemical Engineering"], ["KANG HYUNGYU", "Computer Engineering"], ["LE MANH THANG", "AI & Data Science"], ["DANG TIEU PHUONG", "AI & Data Science"]] },
+    { no: 4, topic: "AI-Based Surplus Power Forecasting and Flexibility Resource Allocation System for Reducing Renewable Energy Curtailment", members: [["KANG SEUNGJUN", "Computer Engineering"], ["KO SEUNGHYEON", "Computer Education"], ["TRINH DUONG GIANG", "Computer Engineering"], ["TRAN THI THUY DUONG", "Information Technology"]] },
+    { no: 5, topic: "Telecom Data-Based Carbon-Optimized Smart Charging", members: [["KIM BEOMJUN", "Computer Engineering"], ["MOON SEONGHO", "Computer Engineering"], ["HUYNH THI PHUOC", "Information Technology"], ["DO KIEU TRANG", "AI & Data Science"]] },
+    { no: 6, topic: "AI-Based Energy Consumption Forecasting and Smart Energy Management for Sustainable Buildings", alt: "AI-Powered Energy Monitoring and Decision Support for Low-Carbon University Buildings in Vietnam", members: [["Nawaporn Noksawang", "Energy Technology and Management"], ["Peeraphat Intharadet", "Data Science and Computational for Business and Industry"], ["NGUYEN VAN KHANG", "AI & Data Science"], ["VO LE QUANG MINH", "AI & Data Science"], ["KIM SUJEONG", "Tourism Development"]] },
+    { no: 7, topic: "AI-Based Carbon Emission Assessment and Agricultural Waste Valorization for a Circular Economy", alt: "AI-Powered Waste Assessment and Energy Recovery in Vietnam", members: [["Wannaporn Srisaart", "Energy Technology and Management"], ["Yapaka Nanoudon", "Data Science and Business and Industrial Computational Science"], ["HUYNH NGUYEN KHANH", "Computer Science"], ["DANG DAI KHIEM", "AI & Data Science"], ["SONG NARA", "Convergence Design"]] },
+    { no: 8, topic: "AI-Driven Green Logistics Optimization for Carbon Emission Reduction", members: [["Palinee Jirapastakoon", "Industrial Business and Logistics Administration"], ["Warayut Khamkhiao", "Industrial Business Administration and Logistics"], ["NGUYEN QUANG HUY", "AI & Data Science"], ["NGUYEN TRAN VIET HAO", "AI & Data Science"], ["JUNG HYEONJI", "Convergence Design"], ["LEE SEOKHO", "Civil Engineering"]] }
   ],
 
   /* 심사 기준 (공식, 100점) — 바꾸면 apps-script/Code.gs 의 CRITERIA·TIE 도 같이 */
