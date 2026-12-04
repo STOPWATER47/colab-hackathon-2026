@@ -516,17 +516,19 @@
     const id = (location.hash.split("/")[2] || "").split("?")[0];
     if (id) return viewPost(id);
     if (reload || !BOARD) { app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`; const my = SEQ; const r = await api("boardList"); if (my !== SEQ) return; BOARD = r.ok ? r.posts : []; }
-    const logged = !!Session.get(), list = BOARD.filter(x => !bq || x.title.toLowerCase().includes(bq.toLowerCase()));
+    const logged = !!Session.get();
+    const listHTML = () => { const list = BOARD.filter(x => !bq || x.title.toLowerCase().includes(bq.toLowerCase())); return list.length ? `<ul class="b-list">${list.map(x => `<li class="${x.notice ? "is-notice" : ""}"><a href="#/board/${x.id}">${av(x.author, x.notice)}<div class="b-main">
+          <div class="b-tags">${x.notice ? `<span class="tag-notice">${T("공지", "Notice", "Thông báo")}</span>` : `<span class="tag-gen">${T("일반", "General", "Chung")}</span>`}</div>
+          <b>${esc(x.title)}</b><span class="b-meta">${esc(x.author)} · ${ago(x.at)} <span class="b-c">${icoCmt} ${x.comments}</span></span></div></a></li>`).join("")}</ul>`
+        : `<p class="empty">${bq ? T("검색 결과가 없어요.", "No matching posts.", "Không có kết quả.") : T("아직 올라온 글이 없어요.", "No posts yet.", "Chưa có bài viết.")}</p>`; };
     app().innerHTML = boardHead() + `<div class="panel board">
       <div class="b-top"><h2>${T("게시판", "Board", "Bảng tin")} <span class="b-cnt">${BOARD.length}</span></h2>
         ${logged ? `<a class="btn btn-sm btn-pri" href="#/board/new">${T("글쓰기", "New post", "Viết bài")}</a>` : `<a class="btn btn-sm btn-line" href="#/login">${T("로그인하고 글쓰기", "Log in to post", "Đăng nhập để viết")}</a>`}</div>
       <input type="search" id="bSearch" class="b-search" placeholder="${T("게시글 검색…", "Search posts…", "Tìm bài viết…")}" value="${esc(bq)}">
-      ${list.length ? `<ul class="b-list">${list.map(x => `<li class="${x.notice ? "is-notice" : ""}"><a href="#/board/${x.id}">${av(x.author, x.notice)}<div class="b-main">
-          <div class="b-tags">${x.notice ? `<span class="tag-notice">${T("공지", "Notice", "Thông báo")}</span>` : `<span class="tag-gen">${T("일반", "General", "Chung")}</span>`}</div>
-          <b>${esc(x.title)}</b><span class="b-meta">${esc(x.author)} · ${ago(x.at)} <span class="b-c">${icoCmt} ${x.comments}</span></span></div></a></li>`).join("")}</ul>`
-        : `<p class="empty">${bq ? T("검색 결과가 없어요.", "No matching posts.", "Không có kết quả.") : T("아직 올라온 글이 없어요.", "No posts yet.", "Chưa có bài viết.")}</p>`}
+      <div id="bList">${listHTML()}</div>
     </div>`;
-    const sb = $("bSearch"); sb.oninput = () => { bq = sb.value; const pos = sb.selectionStart; viewBoard(false); const n = $("bSearch"); n.focus(); n.setSelectionRange(pos, pos); };
+    /* 한글 입력이 끊기지 않게 검색창은 다시 그리지 않고 목록만 바꿈 */
+    const sb = $("bSearch"); sb.oninput = () => { bq = sb.value; $("bList").innerHTML = listHTML(); };
   }
   async function viewPost(id) {
     const logged = !!Session.get();
