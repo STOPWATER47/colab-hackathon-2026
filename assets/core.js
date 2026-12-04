@@ -121,7 +121,14 @@ var CORE = (function () {
       db.add("Users", u); return u;
     }
 
-    return function handle(action, p) {
+    /* dash 응답에 내 정보도 같이 담아 왕복을 한 번 줄임 */
+    return function (action, p) {
+      var out = handle(action, p);
+      if (action === "dash" && out && out.ok) { var u = sessionUser(str((p || {}).token)); if (u) out.user = pubUser(u); }
+      return out;
+    };
+
+    function handle(action, p) {
       p = p || {};
 
       /* ---------- 로그인 없이 쓰는 것 ---------- */

@@ -122,7 +122,14 @@ var CORE = (function () {
       db.add("Users", u); return u;
     }
 
-    return function handle(action, p) {
+    /* dash 응답에 내 정보도 같이 담아 왕복을 한 번 줄임 */
+    return function (action, p) {
+      var out = handle(action, p);
+      if (action === "dash" && out && out.ok) { var u = sessionUser(str((p || {}).token)); if (u) out.user = pubUser(u); }
+      return out;
+    };
+
+    function handle(action, p) {
       p = p || {};
 
       /* ---------- 로그인 없이 쓰는 것 ---------- */
@@ -381,7 +388,8 @@ var TEAM_MAX = 6;
 
 /* 시트에 묶이지 않은(독립) 스크립트면 시트 ID를 적어 주세요. */
 var SHEET_ID = "";
-function ss_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive(); }
+var SS_ = null;
+function ss_() { return SS_ || (SS_ = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive()); }
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ""; }
 
 /* 처음 한 번 실행: 시트 탭과 머리글을 만듭니다. */
@@ -399,26 +407,36 @@ function setup() {
 }
 
 /* 시트를 표처럼 쓰는 저장소 */
-var memo_ = {};
+var memo_ = {}, sheets_ = {};
+/* 표 내용을 잠깐(5분) 캐시에 두어 시트 읽기를 줄임. 쓰면 바로 지움 */
+var CACHE_SEC = 300;
+function cache_() { return CacheService.getScriptCache(); }
 function clean_(v) { if (v == null) return ""; if (typeof v === "string" && /^[=+\-@]/.test(v)) return "'" + v; return v; }
 var sheetDB = {
-  sh: function (t) { return ss_().getSheetByName(t); },
+  sh: function (t) { return sheets_[t] || (sheets_[t] = ss_().getSheetByName(t)); },
   all: function (t) {
     if (!memo_[t]) {
-      var v = this.sh(t).getDataRange().getValues(), h = v.shift() || [];
-      memo_[t] = v.filter(function (r) { return r.join("") !== ""; }).map(function (r) {
-        var o = {}; h.forEach(function (k, i) { o[k] = r[i] instanceof Date ? r[i].toISOString() : String(r[i]); }); return o; });
+      var hit = null;
+      try { hit = cache_().get("t:" + t); } catch (e) {}
+      if (hit) memo_[t] = JSON.parse(hit);
+      else {
+        var v = this.sh(t).getDataRange().getValues(), h = v.shift() || [];
+        memo_[t] = v.filter(function (r) { return r.join("") !== ""; }).map(function (r) {
+          var o = {}; h.forEach(function (k, i) { o[k] = r[i] instanceof Date ? r[i].toISOString() : String(r[i]); }); return o; });
+        try { var j = JSON.stringify(memo_[t]); if (j.length < 90000) cache_().put("t:" + t, j, CACHE_SEC); } catch (e) {}
+      }
     }
     return memo_[t].map(function (o) { return Object.assign({}, o); });
   },
-  add: function (t, o) { this.sh(t).appendRow(CORE.TABLES[t].map(function (k) { return clean_(o[k]); })); delete memo_[t]; },
+  drop: function (t) { delete memo_[t]; try { cache_().remove("t:" + t); } catch (e) {} },
+  add: function (t, o) { this.sh(t).appendRow(CORE.TABLES[t].map(function (k) { return clean_(o[k]); })); this.drop(t); },
   patch: function (t, kf, kv, p) {
     var sh = this.sh(t), cols = CORE.TABLES[t], v = sh.getDataRange().getValues(), ki = cols.indexOf(kf);
     for (var r = 1; r < v.length; r++) if (String(v[r][ki]) === kv) {
       cols.forEach(function (k, i) { if (k in p) sh.getRange(r + 1, i + 1).setValue(clean_(p[k])); });
       break;
     }
-    delete memo_[t];
+    this.drop(t);
   }
 };
 
@@ -467,7 +485,8 @@ function doPost(e) {
   try {
     if (!prop_("SALT")) PropertiesService.getScriptProperties().setProperty("SALT", Utilities.getUuid());
     var p = JSON.parse(e.postData.contents || "{}");
-    lock.waitLock(20000);
+    var READ = { boardList: 1, boardGet: 1, me: 1, dash: 1 };
+    if (!READ[p.action]) lock.waitLock(20000);
     memo_ = {};
     var handle = CORE.make(sheetDB, {
       adminEmails: prop_("ADMIN_EMAILS").split(",").map(function (s) { return s.trim(); }).filter(String),

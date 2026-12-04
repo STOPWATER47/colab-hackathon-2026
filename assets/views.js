@@ -226,10 +226,11 @@
     if (reload || !ME) {
       app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`;
       const my = SEQ;
-      const me = await api("me"); if (my !== SEQ) return; if (!me.ok) { location.hash = "#/login"; return; }
-      ME = me.user;
-      if (ME.role === "admin") { location.hash = "#/admin"; return; }
-      const d = await api("dash"); if (my !== SEQ) return; if (!d.ok) { app().innerHTML = `<div class="card pad"><div class="msg show err">${esc(errText(d.error))}</div></div>`; return; }
+      const d = await api("dash"); if (my !== SEQ) return;
+      if (!d.ok && d.error === "auth") { location.hash = "#/login"; return; }
+      if (d.ok && !d.user) { const me = await api("me"); if (my !== SEQ) return; if (me.ok) d.user = me.user; }
+      if (d.user) { ME = d.user; if (ME.role === "admin") { location.hash = "#/admin"; return; } }
+      if (!d.ok) { app().innerHTML = `<div class="card pad"><div class="msg show err">${esc(errText(d.error))}</div></div>`; return; }
       D = d; if (ME.role !== "participant" && !sel && D.teams.length) sel = D.teams[0].teamId;
     }
     const lead = {
@@ -437,9 +438,10 @@
     if (reload || !A) {
       app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`;
       const my = SEQ;
-      const me = await api("me"); if (my !== SEQ) return; if (!me.ok) { location.hash = "#/login"; return; }
-      if (me.user.role !== "admin") { location.hash = "#/my"; return; }
-      const r = await api("dash"); if (my !== SEQ || !r.ok) return;
+      const r = await api("dash"); if (my !== SEQ) return;
+      if (!r.ok && r.error === "auth") { location.hash = "#/login"; return; }
+      if (r.user && r.user.role !== "admin") { location.hash = "#/my"; return; }
+      if (!r.ok) return;
       A = r;
     }
     const pend = A.users.filter(u => u.status === "pending").length, n = (r, s) => A.users.filter(x => x.role === r && x.status === s).length;
