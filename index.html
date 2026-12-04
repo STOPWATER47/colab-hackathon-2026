@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global Co-Lab 2026 — 넷제로 해커톤</title>
+<title>Global Co-Lab 넷제로 해커톤 2026</title>
 <meta name="description" content="Global Co-Lab 넷제로 해커톤 2026. 2026년 12월 27일~29일, 베트남 다낭 VKU.">
-<meta property="og:title" content="Global Co-Lab 2026 — 넷제로 해커톤">
+<meta property="og:title" content="Global Co-Lab 넷제로 해커톤 2026">
 <meta property="og:description" content="2026.12.27–12.29 · 베트남 다낭 VKU">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261205k">
-<script src="assets/config.js?v=20261205k"></script>
-<script src="assets/core.js?v=20261205k"></script>
-<script src="assets/app.js?v=20261205k" defer></script>
-<script src="assets/views.js?v=20261205k" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261205n">
+<script src="assets/config.js?v=20261205n"></script>
+<script src="assets/core.js?v=20261205n"></script>
+<script src="assets/app.js?v=20261205n" defer></script>
+<script src="assets/views.js?v=20261205n" defer></script>
 </head>
 <body>
 <section class="hero-full" id="heroBand" style="--img:url('https://images.unsplash.com/photo-1615743471589-1f7dc7b9ee59?auto=format&fit=crop&w=2000&q=80')">
@@ -55,13 +55,13 @@
       </ol>
       <a class="item" href="#/teams" data-en="Teams" data-vi="Các đội">참가팀</a>
       <a class="item" href="#/online" data-en="Online team building" data-vi="Lập đội trực tuyến">온라인 팀빌딩</a>
-      <a class="item" href="#/submit" data-en="Final submission" data-vi="Nộp bài cuối">최종결과물 제출</a>
+      <a class="item" data-sub-link href="#/submit" data-en="Final submission" data-vi="Nộp bài cuối">최종결과물 제출</a>
       <a class="item" href="#/board" data-en="Q&amp;A board" data-vi="Hỏi đáp">게시판</a>
       <a class="item" href="#/admin" id="sideAdmin" hidden data-en="Admin" data-vi="Quản trị">운영 관리</a>
     </nav>
     <div class="clock">
       <p class="c-label"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span data-en="Now (Korea)" data-vi="Bây giờ (Hàn Quốc)">현재 시간 (한국)</span></p>
-      <p class="c-time" id="nowTime">—</p>
+      <p class="c-time" id="nowTime"></p>
       <p class="c-date" id="nowDate"></p>
       <div class="c-rule"></div>
       <p class="c-label"><span data-en="Until the final pitches" data-vi="Đến chung kết">최종 발표까지</span></p>
@@ -97,17 +97,17 @@
       <h2 class="sec-h"><button class="sec-head" type="button" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z M12 2.5V6h3.5 M7.5 10h5 M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span data-en="Overview" data-vi="Tổng quan">대회 개요</span><i aria-hidden="true"></i></button></h2>
       <div class="sec-body prose">
         <h3 data-en="[Background &amp; aim]" data-vi="[Bối cảnh &amp; mục tiêu]">[배경 및 목적]</h3>
-        <p data-en="Identify local Net-Zero issues that Jeju and Vietnam share — energy, resource circulation, environment and more — and explore AI and digital solutions through joint Korean–Vietnamese student projects." data-vi="Phát hiện các vấn đề Net-Zero mang tính địa phương mà Jeju và Việt Nam cùng đối mặt — năng lượng, tuần hoàn tài nguyên, môi trường… — và tìm giải pháp dựa trên AI và công nghệ số thông qua dự án chung của sinh viên Hàn–Việt.">제주와 베트남이 공통적으로 직면한 에너지, 자원순환, 환경 등 Net-Zero 관련 지역 현안을 발굴하고, 한·베 학생 공동 프로젝트를 통해 AI·디지털 기반 해결방안을 모색해요.</p>
+        <p data-en="Identify local Net-Zero issues that Jeju and Vietnam share, such as energy, resource circulation and the environment, and explore AI and digital solutions through joint Korean–Vietnamese student projects." data-vi="Phát hiện các vấn đề Net-Zero mang tính địa phương mà Jeju và Việt Nam cùng đối mặt như năng lượng, tuần hoàn tài nguyên, môi trường, và tìm giải pháp dựa trên AI và công nghệ số thông qua dự án chung của sinh viên Hàn–Việt.">제주와 베트남이 공통적으로 직면한 에너지, 자원순환, 환경 등 Net-Zero 관련 지역 현안을 발굴하고, 한·베 학생 공동 프로젝트를 통해 AI·디지털 기반 해결방안을 모색해요.</p>
         <p data-en="&lt;b&gt;Event:&lt;/b&gt; AI Global BootCamp in Danang" data-vi="&lt;b&gt;Tên sự kiện:&lt;/b&gt; AI Global BootCamp in Danang"><b>행사명:</b> AI 글로벌 부트캠프 in Danang</p>
         <h3 data-en="[Topics]" data-vi="[Chủ đề]">[주제]</h3>
         <ul>
-          <li><b data-en="Areas" data-vi="Lĩnh vực">분야</b> — <span data-en="Energy · Resource circulation · Environment" data-vi="Năng lượng · Tuần hoàn tài nguyên · Môi trường">에너지 · 자원순환 · 환경</span></li>
-          <li><b data-en="Examples" data-vi="Ví dụ">예시</b> — <span data-en="optimising energy use in buildings and campuses; supporting waste sorting and recycling; services for eco-friendly mobility and daily life" data-vi="tối ưu hóa sử dụng năng lượng trong tòa nhà và khuôn viên; hỗ trợ phân loại và tái chế rác; dịch vụ di chuyển và sinh hoạt thân thiện với môi trường">건물·캠퍼스 에너지 사용 최적화, 폐기물 분류 및 재활용 지원, 친환경 이동·생활 실천 서비스</span></li>
+          <li><b data-en="Areas" data-vi="Lĩnh vực">분야</b>: <span data-en="Energy · Resource circulation · Environment" data-vi="Năng lượng · Tuần hoàn tài nguyên · Môi trường">에너지 · 자원순환 · 환경</span></li>
+          <li><b data-en="Examples" data-vi="Ví dụ">예시</b>: <span data-en="optimising energy use in buildings and campuses; supporting waste sorting and recycling; services for eco-friendly mobility and daily life" data-vi="tối ưu hóa sử dụng năng lượng trong tòa nhà và khuôn viên; hỗ trợ phân loại và tái chế rác; dịch vụ di chuyển và sinh hoạt thân thiện với môi trường">건물·캠퍼스 에너지 사용 최적화, 폐기물 분류 및 재활용 지원, 친환경 이동·생활 실천 서비스</span></li>
         </ul>
         <h3 data-en="[How it runs]" data-vi="[Cách thức]">[진행 방식]</h3>
         <ul>
-          <li><b data-en="Online Co-Lab" data-vi="Co-Lab trực tuyến">온라인 Co-Lab</b> — <span data-en="role sharing within each team, research into issues shared by Jeju and Vietnam, problem definition, ideation and solution design" data-vi="phân vai trong đội, tìm hiểu vấn đề chung của Jeju và Việt Nam, xác định vấn đề, đưa ra ý tưởng và thiết kế giải pháp">팀별 역할 분담, 제주·베트남 공통 현안 조사, 문제 정의, 아이디어 도출 및 해결방안 설계</span></li>
-          <li><b data-en="On-site joint workshop &amp; hackathon at VKU" data-vi="Hội thảo chung &amp; hackathon trực tiếp tại VKU">VKU 현지 공동 워크숍 및 해커톤</b> — <span data-en="building and testing prototypes together, refining results, final presentation and demo, sharing outcomes" data-vi="cùng phát triển và thử nghiệm nguyên mẫu, hoàn thiện kết quả, thuyết trình và trình diễn cuối, chia sẻ thành quả">프로토타입 공동 개발·테스트, 결과물 보완, 최종 발표·시연 및 성과 공유</span></li>
+          <li><b data-en="Online Co-Lab" data-vi="Co-Lab trực tuyến">온라인 Co-Lab</b>: <span data-en="role sharing within each team, research into issues shared by Jeju and Vietnam, problem definition, ideation and solution design" data-vi="phân vai trong đội, tìm hiểu vấn đề chung của Jeju và Việt Nam, xác định vấn đề, đưa ra ý tưởng và thiết kế giải pháp">팀별 역할 분담, 제주·베트남 공통 현안 조사, 문제 정의, 아이디어 도출 및 해결방안 설계</span></li>
+          <li><b data-en="On-site joint workshop &amp; hackathon at VKU" data-vi="Hội thảo chung &amp; hackathon trực tiếp tại VKU">VKU 현지 공동 워크숍 및 해커톤</b>: <span data-en="building and testing prototypes together, refining results, final presentation and demo, sharing outcomes" data-vi="cùng phát triển và thử nghiệm nguyên mẫu, hoàn thiện kết quả, thuyết trình và trình diễn cuối, chia sẻ thành quả">프로토타입 공동 개발·테스트, 결과물 보완, 최종 발표·시연 및 성과 공유</span></li>
         </ul>
         <h3 data-en="[Who can take part]" data-vi="[Đối tượng]">[참가 대상]</h3>
         <ul><li data-en="Students at a university in Korea or Southeast Asia" data-vi="Sinh viên đang học tại một trường đại học ở Hàn Quốc hoặc Đông Nam Á">한국 또는 동남아 대학 재학생</li>

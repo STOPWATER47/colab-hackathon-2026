@@ -86,7 +86,7 @@
       return;
     }
     el.innerHTML = heroHTML(T("학생 · 심사위원 · 멘토", "Students · judges · mentors", "Sinh viên · giám khảo · cố vấn"), T("참가 신청", "Apply", "Đăng ký"),
-      T("회원가입 없이 신청서만 쓰면 돼요. 운영팀이 승인하면 이메일 인증코드로 로그인해요.", "No sign-up — just this form. Once approved, you log in with a code sent to your email.", "Không cần tạo tài khoản — chỉ cần điền đơn. Khi được duyệt, bạn đăng nhập bằng mã gửi qua email."), "apply") +
+      T("회원가입 없이 신청서만 쓰면 돼요. 운영팀이 승인하면 이메일 인증코드로 로그인해요.", "No sign-up, just this form. Once approved, you log in with a code sent to your email.", "Không cần tạo tài khoản, chỉ cần điền đơn. Khi được duyệt, bạn đăng nhập bằng mã gửi qua email."), "apply") +
     `<div class="fn-body"><div class="main-col"><form id="af" novalidate>
       <div class="panel"><h2>${T("어떤 역할로 신청하나요?", "Apply as", "Đăng ký với vai trò")}</h2>
         <div class="role-pick" role="radiogroup">
@@ -98,7 +98,7 @@
         <div class="grid2">
           <div class="field"><label for="aName">${T("이름", "Name", "Họ tên")}<span class="req">*</span></label><input id="aName" type="text" maxlength="60" autocomplete="name"></div>
           <div class="field"><label for="aNameEn">${T("영문 이름", "Name in English", "Họ tên (tiếng Anh)")}<span class="req" data-only="participant">*</span></label><input id="aNameEn" type="text" maxlength="80" placeholder="Hong Gildong"><span class="hint">${T("명찰과 서로 부를 때 써요", "Used on name tags", "Dùng cho bảng tên")}</span></div>
-          <div class="field full"><label for="aEmail">${T("이메일", "Email", "Email")}<span class="req">*</span></label><input id="aEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@email.com"><span class="hint">${T("로그인 인증코드를 이 주소로 보내요. 자주 확인하는 메일로 적어 주세요.", "Your login code goes here — use an inbox you check.", "Mã đăng nhập sẽ gửi đến đây — hãy dùng email bạn hay kiểm tra.")}</span></div>
+          <div class="field full"><label for="aEmail">${T("이메일", "Email", "Email")}<span class="req">*</span></label><input id="aEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@email.com"><span class="hint">${T("로그인 인증코드를 이 주소로 보내요. 자주 확인하는 메일로 적어 주세요.", "Your login code goes here, so use an inbox you check.", "Mã đăng nhập sẽ gửi đến đây, hãy dùng email bạn hay kiểm tra.")}</span></div>
           <div class="field" data-for="participant"><label for="aSchool">${T("학교", "University", "Trường")}<span class="req">*</span></label><input id="aSchool" type="text" maxlength="80" list="schoolList" autocomplete="organization" placeholder="${T("예: 제주대학교", "e.g. Jeju National University", "VD: VKU")}"><datalist id="schoolList"><option value="Jeju National University (JNU)"><option value="VKU (Vietnam–Korea University of ICT)"></datalist><span class="hint">${T("학교 이름을 직접 적어 주세요", "Type your university's name", "Nhập tên trường của bạn")}</span></div>
           <div class="field" data-for="mentor judge" hidden><label for="aOrg">${T("소속", "Affiliation", "Đơn vị")}<span class="req">*</span></label><input id="aOrg" type="text" maxlength="80" placeholder="${T("학교, 회사 등", "University, company…", "Trường, công ty…")}"></div>
           <div class="field" data-for="participant"><label for="aInt">${T("관심 분야 (선택)", "Interest (optional)", "Lĩnh vực quan tâm (tùy chọn)")}</label>
@@ -148,15 +148,15 @@
   /* ---------- 로그인 (이메일 → 인증코드) ---------- */
   const loginState = { email: "", sent: false, demoCode: "" };
   function viewLogin() {
-    if (Session.get()) { location.hash = "#/my"; return; }
+    if (Session.get()) { let rl = ""; try { rl = localStorage.getItem("colab-role") || ""; } catch (e) {} location.hash = rl === "admin" ? "#/admin" : "#/my"; return; }
     const s = loginState, el = app();
     el.innerHTML = heroHTML("", T("로그인", "Log in", "Đăng nhập"),
-      T("비밀번호 없이, 등록된 이메일로 받은 6자리 코드로 로그인해요.", "No password — just the 6-digit code we email you.", "Không cần mật khẩu — chỉ cần mã 6 số gửi qua email."), "login") +
+      T("비밀번호 없이, 등록된 이메일로 받은 6자리 코드로 로그인해요.", "No password. Just the 6-digit code we email you.", "Không cần mật khẩu, chỉ cần mã 6 số gửi qua email."), "login") +
     `<div class="fn-body"><div class="main-col">
       <form class="panel narrow" id="lf" novalidate>
         <h2>${s.sent ? T("인증코드 입력", "Enter your code", "Nhập mã") : T("이메일로 로그인", "Log in with email", "Đăng nhập bằng email")}</h2>
         ${s.sent ? `<p class="desc">${T(`<b>${esc(s.email)}</b> 로 보낸 6자리 코드를 입력해 주세요. 10분 동안 쓸 수 있어요.`, `Enter the 6-digit code we sent to <b>${esc(s.email)}</b>. It works for 10 minutes.`, `Nhập mã 6 số đã gửi đến <b>${esc(s.email)}</b>. Mã dùng được trong 10 phút.`)}</p>
-          ${s.demoCode ? `<div class="notice" style="margin:0 0 14px"><span aria-hidden="true">●</span><span>${T("데모 모드라 메일 대신 여기 보여 드려요:", "Demo mode — here's your code:", "Chế độ demo — mã của bạn:")} <b class="mono">${s.demoCode}</b></span></div>` : ""}
+          ${s.demoCode ? `<div class="notice" style="margin:0 0 14px"><span>${T("데모 모드라 메일 대신 여기 보여 드려요:", "Demo mode, here's your code:", "Chế độ demo, mã của bạn:")} <b class="mono">${s.demoCode}</b></span></div>` : ""}
           <div class="field"><label for="lCode">${T("인증코드", "Code", "Mã")}</label><input id="lCode" class="code-in" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
           <div class="actions"><button class="btn btn-pri" type="submit" id="lBtn">${T("로그인", "Log in", "Đăng nhập")}</button>
             <button class="linkish" type="button" id="lResend">${T("코드 다시 받기", "Send a new code", "Gửi lại mã")}</button>
@@ -221,6 +221,7 @@
   let MODE = "team";
   async function viewMy(reload, mode) {
     if (mode) MODE = mode;
+    if (Session.get()) { let rl = ""; try { rl = localStorage.getItem("colab-role") || ""; } catch (e) {} if (rl === "admin") { location.hash = "#/review"; return; } }
     if (!Session.get()) {
       const sub = MODE === "submit";
       app().innerHTML = heroHTML("", sub ? T("최종결과물 제출", "Final submission", "Nộp bài cuối") : T("팀빌딩", "Team building", "Lập đội"),
@@ -471,7 +472,7 @@
     ${rows.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("역할", "Role", "Vai trò")}</th><th>${T("이름", "Name", "Họ tên")}</th><th>${T("이메일", "Email", "Email")}</th><th>${T("팀", "Team", "Đội")}</th><th>${T("신청일", "Applied", "Ngày")}</th><th>${T("상태", "Status", "Trạng thái")}</th><th></th></tr></thead><tbody>
       ${rows.map(u => `<tr><td><span class="role-chip" data-r="${u.role}">${T(...ROLE[u.role])}</span></td>
         <td><b>${esc(u.name)}</b>${u.nameEn ? `<div class="muted sm">${esc(u.nameEn)}</div>` : ""}${u.interest ? `<div class="muted sm">${T(...(INTEREST[u.interest] || [u.interest, u.interest, u.interest]))}</div>` : ""}</td>
-        <td class="sm">${esc(u.email)}</td><td class="sm">${u.teamId && teamOf(u.teamId) ? esc(teamOf(u.teamId).teamName) : "–"}</td><td class="sm">${day(u.createdAt)}</td>
+        <td class="sm">${esc(u.email)}</td><td class="sm">${u.teamId && teamOf(u.teamId) ? esc(teamOf(u.teamId).teamName) : ""}</td><td class="sm">${day(u.createdAt)}</td>
         <td><span class="badge-st" data-k="${u.status}">${T(...STAT[u.status])}</span></td>
         <td class="act">${u.status !== "approved" ? `<button type="button" class="btn-s ok" data-uid="${u.uid}" data-s="approved">${T("승인", "Approve", "Duyệt")}</button>` : ""}${u.status === "pending" ? `<button type="button" class="btn-s" data-uid="${u.uid}" data-s="rejected">${T("반려", "Reject", "Từ chối")}</button>` : ""}${u.status !== "pending" ? `<button type="button" class="btn-s ghost" data-uid="${u.uid}" data-s="pending">${T("대기로", "Undo", "Hoàn tác")}</button>` : ""}</td></tr>`).join("")}
       </tbody></table></div>` : `<p class="empty">${filter === "pending" ? T("기다리는 신청이 없어요.", "No pending applications.", "Không có đơn chờ duyệt.") : T("해당하는 사람이 없어요.", "Nothing here.", "Không có mục nào.")}</p>`}
@@ -523,7 +524,7 @@
     $("pane").innerHTML = A.teams.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("팀", "Team", "Đội")}</th><th>${T("팀원", "Members", "Thành viên")}</th>${C.STAGES.map(s => `<th>${esc(t(s))}</th>`).join("")}<th class="n">${T("멘토링", "Mentoring", "Cố vấn")}</th></tr></thead><tbody>
       ${A.teams.map(tm => { const f = latest(tm.teamId); return `<tr><td><b>${esc(tm.teamName)}</b><div class="muted sm">${esc(tm.title)}</div></td>
         <td class="sm mem">${tm.members.map(m => `<span>${esc(m.name)}</span>`).join("")}</td>
-        ${C.STAGES.map(s => `<td class="sm">${f[s.id] ? `✓ ${fileLink(f[s.id])}<div class="muted">${day(f[s.id].at)}</div>` : `<span class="muted">–</span>`}</td>`).join("")}
+        ${C.STAGES.map(s => `<td class="sm">${f[s.id] ? `✓ ${fileLink(f[s.id])}<div class="muted">${day(f[s.id].at)}</div>` : `<span class="muted">${T("미제출", "Not yet", "Chưa nộp")}</span>`}</td>`).join("")}
         <td class="n">${A.mentoring.filter(m => m.teamId === tm.teamId).length}</td></tr>`; }).join("")}</tbody></table></div>`
       : `<p class="empty">${T("아직 만들어진 팀이 없어요.", "No teams yet.", "Chưa có đội nào.")}</p>`;
   }
@@ -533,14 +534,19 @@
       : `<p class="empty">${T("아직 멘토링 기록이 없어요.", "No mentoring notes yet.", "Chưa có ghi chú cố vấn.")}</p>`;
   }
   function paneResults() {
-    const R = A.results, fx = v => v == null ? "–" : String(Math.round(v * 100) / 100);
-    $("pane").innerHTML = `<div class="notice" style="margin:0 0 16px"><span aria-hidden="true">●</span><span>${T("비공개 — 운영팀만 볼 수 있어요. 순위는 심사위원 합계 점수의 평균이에요.", "Private — organisers only. Ranked by the average of judges' totals.", "Riêng tư — chỉ BTC. Xếp hạng theo trung bình tổng điểm của giám khảo.")}</span></div>
-    ${R.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>#</th><th>${T("팀", "Team", "Đội")}</th>${C.CRITERIA.map(c => `<th class="n">${esc(t(c))}<div class="muted">/${c.max}</div></th>`).join("")}<th class="n">${T("평균", "Avg", "TB")}</th><th class="n">${T("심사 수", "Judges", "Số GK")}</th></tr></thead><tbody>
-      ${R.map((x, i) => `<tr><td>${x.avg == null ? "–" : i + 1}</td><td><b>${esc(x.teamName)}</b><div class="muted sm">${esc(x.title)}</div>
+    const R = A.results, fx = v => v == null ? "" : String(Math.round(v * 100) / 100);
+    /* 항목이 많아 표가 넘치므로 영역(Ⅰ·Ⅱ·Ⅲ)별 합계만 보이고, 항목별 점수는 팀을 펼치면 보임 */
+    const G = C.CRITERIA_GROUPS, gsum = (x, g) => { const ids = C.CRITERIA.filter(c => c.g === g.id).map(c => c.id); if (ids.every(id => x.per[id] == null)) return null; return ids.reduce((a, id) => a + (x.per[id] || 0), 0); };
+    $("pane").innerHTML = `<p class="desc" style="margin:0 0 16px">${T("운영팀만 볼 수 있어요. 순위는 심사위원별 합계 점수의 평균으로 정하고, 점수가 들어온 팀부터 순위가 붙어요.", "Only organisers can see this. Teams are ranked by the average of each judge's total, once they have scores.", "Chỉ ban tổ chức xem được. Xếp hạng theo trung bình tổng điểm của từng giám khảo, khi đội đã có điểm.")}</p>
+    ${R.length && !R.some(x => x.avg != null) ? `<p class="empty" style="margin:0 0 12px">${T("아직 들어온 점수가 없어요.", "No scores yet.", "Chưa có điểm.")}</p>` : ""}
+    ${R.length ? `<div class="tbl-wrap"><table class="adm res"><thead><tr><th class="nw">${T("순위", "Rank", "Hạng")}</th><th class="tm">${T("팀", "Team", "Đội")}</th>${G.map(g => `<th class="n">${esc(t(g))}<div class="muted">/${g.max}</div></th>`).join("")}<th class="n nw">${T("평균", "Avg", "TB")}<div class="muted">/100</div></th><th class="n nw">${T("심사 수", "Judges", "Số GK")}</th></tr></thead><tbody>
+      ${R.map((x, i) => `<tr><td>${x.avg == null ? "" : i + 1}</td><td class="tm"><b>${esc(x.teamName)}</b><div class="muted sm">${esc(x.title)}</div>
+        ${x.avg != null ? `<details class="mem"><summary>${T("항목별 점수", "By criterion", "Theo tiêu chí")}</summary><ul class="crit-mini">${C.CRITERIA.map(c => `<li><span>${esc(t(c))}</span><b>${fx(x.per[c.id])}<span class="muted"> /${c.max}</span></b></li>`).join("")}</ul></details>` : ""}
         ${x.detail.length ? `<details class="mem"><summary>${T("심사위원별", "By judge", "Theo giám khảo")}</summary>${x.detail.map(d => `${esc(d.judge)} · <b>${d.total}</b>${d.comment ? `<div class="muted">${esc(d.comment)}</div>` : ""}`).join("<br>")}</details>` : ""}</td>
-        ${C.CRITERIA.map(c => `<td class="n">${fx(x.per[c.id])}</td>`).join("")}<td class="n"><b>${fx(x.avg)}</b></td><td class="n">${x.judges}</td></tr>`).join("")}</tbody></table></div>`
+        ${G.map(g => `<td class="n">${fx(gsum(x, g))}</td>`).join("")}<td class="n"><b>${fx(x.avg)}</b></td><td class="n">${x.judges}</td></tr>`).join("")}</tbody></table></div>`
       : `<p class="empty">${T("팀이 생기고 점수가 들어오면 여기에 쌓여요.", "Results appear once teams are scored.", "Kết quả sẽ hiện khi các đội được chấm.")}</p>`}`;
   }
+
 
 
   /* ---------- 게시판 (문의) — 글 + 댓글 ---------- */
@@ -639,8 +645,9 @@
     team: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     submit: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     admin: fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true)),
+    review: () => { tab = "teams"; fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true))(); },
     board: () => { const id = (location.hash.split("/")[2] || "").split("?")[0]; if (!id && BOARD) { viewBoard(false); refreshBg("board"); } else viewBoard(true); } };
-  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
+  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), review: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
   let current = "";
   function route() {
     const h = location.hash, name = h.startsWith("#/") ? h.slice(2).split(/[?/]/)[0] : "";
@@ -659,9 +666,9 @@
       if (navA) navA.setAttribute("aria-current", "page");
       if (name !== "my") ME = name === "admin" ? ME : ME; // keep cache
       VIEWS[name](); window.scrollTo(0, 0);
-      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " — Co-Lab 2026";
+      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
     } else {
-      document.title = "Global Co-Lab 2026 — Net-Zero Hackathon";
+      document.title = T("Global Co-Lab 넷제로 해커톤 2026", "Global Co-Lab Net-Zero Hackathon 2026", "Hackathon Net-Zero Global Co-Lab 2026");
       const id = h.replace(/^#\/?/, "");
       const el = id && document.getElementById(id);
       if (el) { const sec = el.closest(".isec"); if (sec && sec.classList.contains("closed")) sec.querySelector(".sec-head").click(); setTimeout(() => el.scrollIntoView(), 0); }

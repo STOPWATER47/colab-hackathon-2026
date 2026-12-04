@@ -20,7 +20,7 @@
     <a class="brand" href="#">Co-Lab<b>2026</b></a>
     <button class="menu-btn" aria-label="메뉴 / Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="#1E211E" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <nav class="nav" id="nav">${navItems.map(([h, ko, en, vi]) =>
-      `<a href="${h}" data-en="${en}" data-vi="${vi}">${ko}</a>`).join("")}<span class="nav-auth" id="navAuth"></span></nav>
+      `<a href="${h}"${h === "#/submit" ? " data-sub-link" : ""} data-en="${en}" data-vi="${vi}">${ko}</a>`).join("")}<span class="nav-auth" id="navAuth"></span></nav>
     <div class="lang">
       <button class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="언어 선택 / Chọn ngôn ngữ / Language"><img alt="" src="assets/flags/kr.svg"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <ul class="lang-menu" role="menu" hidden>
@@ -35,7 +35,7 @@
   if (DEMO) {
     const bar = document.createElement("div");
     bar.className = "demo-bar";
-    bar.innerHTML = '<span data-en="<b>Demo mode</b> — not connected yet. Everything is saved only in this browser. <a href=\'#/login\'>Demo accounts</a>" data-vi="<b>Chế độ demo</b> — chưa kết nối. Dữ liệu chỉ lưu trên trình duyệt này. <a href=\'#/login\'>Tài khoản demo</a>"><b>데모 모드</b> — 아직 서버 연결 전이라 입력값은 이 브라우저에만 저장돼요. <a href="#/login">데모 계정 보기</a></span>';
+    bar.innerHTML = '<span data-en="<b>Demo mode</b>: not connected yet. Everything is saved only in this browser. <a href=\'#/login\'>Demo accounts</a>" data-vi="<b>Chế độ demo</b>: chưa kết nối. Dữ liệu chỉ lưu trên trình duyệt này. <a href=\'#/login\'>Tài khoản demo</a>"><b>데모 모드</b>: 아직 서버 연결 전이라 입력값은 이 브라우저에만 저장돼요. <a href="#/login">데모 계정 보기</a></span>';
     header.after(bar);
   }
   const mb = header.querySelector(".menu-btn"), nav = header.querySelector("#nav");
@@ -162,6 +162,10 @@
       : `<a href="#/login" class="btn btn-pri btn-sm" data-en="Log in" data-vi="Đăng nhập">로그인</a>`;
     let role = ""; try { role = Session.get() ? localStorage.getItem("colab-role") || "" : ""; } catch (e) {}
     const sa = document.getElementById("sideAdmin"); if (sa) sa.hidden = role !== "admin";
+    /* 역할별로 "최종결과물 제출" 메뉴를 알맞게: 운영자는 조회, 멘토·심사위원은 자기 화면 */
+    const SUB = { "": ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"], participant: ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
+      admin: ["#/review", "최종결과물 조회", "Final submissions", "Xem bài nộp"], judge: ["#/my", "심사 점수 입력", "Scoring", "Chấm điểm"], mentor: ["#/my", "멘토링 기록", "Mentoring log", "Ghi chép cố vấn"] }[role] || ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"];
+    document.querySelectorAll('[data-sub-link]').forEach(el => { el.setAttribute("href", SUB[0]); el.dataset.ko = SUB[1]; el.dataset.en = SUB[2]; el.dataset.vi = SUB[3]; el.textContent = SUB[1]; });
     const out = slot.querySelector(".nav-out");
     if (out) out.addEventListener("click", async () => { await api("logout"); Session.clear(); try { localStorage.removeItem("colab-role"); } catch (e) {} window.updateNavAuth(); location.hash = "#/"; });
     window.reTranslate && window.reTranslate();
