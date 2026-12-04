@@ -490,20 +490,23 @@
     const L = A.admins || [];
     $("pane").innerHTML = `<div class="chips">${F.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}</div>
       <p class="desc" style="margin:14px 0 10px">${T("운영자는 이 이메일로 로그인하면 운영 관리 화면을 봐요. 참가자·멘토·심사위원으로 등록된 이메일은 운영자로 넣을 수 없어요.", "Organisers see this page after logging in with these emails. Emails already registered as students, mentors or judges can't be added.", "Ban tổ chức đăng nhập bằng các email này để xem trang quản lý. Không thể thêm email đã đăng ký là sinh viên, cố vấn hoặc giám khảo.")}</p>
-      ${L.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("이메일", "Email", "Email")}</th><th>${T("로그인", "Logged in", "Đã đăng nhập")}</th><th></th></tr></thead><tbody>
-        ${L.map(a => `<tr><td>${esc(a.email)}${a.me ? ` <span class="muted sm">${T("(나)", "(you)", "(bạn)")}</span>` : ""}</td><td class="sm">${a.joined ? T("했음", "Yes", "Rồi") : T("아직", "Not yet", "Chưa")}</td>
-          <td class="act">${a.me || L.length < 2 ? "" : `<button type="button" class="btn-s" data-rm="${esc(a.email)}">${T("빼기", "Remove", "Gỡ")}</button>`}</td></tr>`).join("")}
+      ${L.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("이름", "Name", "Họ tên")}</th><th>${T("역할", "Role", "Vai trò")}</th><th>${T("이메일", "Email", "Email")}</th><th></th></tr></thead><tbody>
+        ${L.map(a => `<tr><td><b>${esc(a.name)}</b>${a.me ? ` <span class="muted sm">${T("(나)", "(you)", "(bạn)")}</span>` : ""}</td><td>${esc(a.title)}</td><td class="sm">${esc(a.email)}</td>
+          <td class="act">${a.owner || a.me || L.length < 2 ? "" : `<button type="button" class="btn-s" data-rm="${esc(a.email)}">${T("빼기", "Remove", "Gỡ")}</button>`}</td></tr>`).join("")}
       </tbody></table></div>` : `<p class="empty">${T("서버를 새로 배포하면 여기에 운영자 목록이 보여요.", "The organiser list appears after the server update.", "Danh sách sẽ hiện sau khi cập nhật máy chủ.")}</p>`}
-      <form id="af" class="inline-add" novalidate style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-        <div class="field" style="flex:1;min-width:220px;margin:0"><label for="aEmail">${T("운영자 추가 (이메일)", "Add an organiser (email)", "Thêm ban tổ chức (email)")}</label><input id="aEmail" type="email" maxlength="120" autocomplete="off"></div>
+      <h3 style="margin:22px 0 0;font-size:15px">${T("운영자 추가", "Add an organiser", "Thêm ban tổ chức")}</h3>
+      <form id="af" class="inline-add" novalidate style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div class="field" style="flex:1;min-width:140px;margin:0"><label for="aName">${T("이름", "Name", "Họ tên")}</label><input id="aName" type="text" maxlength="60"></div>
+        <div class="field" style="width:120px;margin:0"><label for="aTitle">${T("역할", "Role", "Vai trò")}</label><input id="aTitle" type="text" maxlength="30" placeholder="PM, PL…"></div>
+        <div class="field" style="flex:1.4;min-width:200px;margin:0"><label for="aEmail">${T("이메일", "Email", "Email")}</label><input id="aEmail" type="email" maxlength="120" autocomplete="off"></div>
         <button class="btn btn-pri" type="submit" id="aBtn">${T("추가", "Add", "Thêm")}</button></form>
       <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
     $("pane").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; paneApprove(); });
     const msg = r => r.error === "exists" ? T("이미 운영자거나 다른 역할로 등록된 이메일이에요.", "Already an organiser or registered in another role.", "Email đã là ban tổ chức hoặc đã đăng ký vai trò khác.") : errText(r.error);
     $("af").onsubmit = async ev => {
-      ev.preventDefault(); const email = $("aEmail").value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg($("aMsg"), "err", T("올바른 이메일을 적어 주세요.", "Enter a valid email.", "Nhập email hợp lệ."));
-      $("aBtn").disabled = true; const r = await api("adminAdd", { email }); $("aBtn").disabled = false;
+      ev.preventDefault(); const email = $("aEmail").value.trim(), name = $("aName").value.trim(), title = $("aTitle").value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg($("aMsg"), "err", T("이름과 올바른 이메일을 적어 주세요.", "Enter a name and a valid email.", "Nhập họ tên và email hợp lệ."));
+      $("aBtn").disabled = true; const r = await api("adminAdd", { email, name, title }); $("aBtn").disabled = false;
       if (!r.ok) return showMsg($("aMsg"), "err", msg(r));
       viewAdmin(true);
     };

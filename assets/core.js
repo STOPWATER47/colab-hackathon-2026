@@ -22,6 +22,8 @@ var CORE = (function () {
 
   function make(db, cfg) {
     var admins = (cfg.adminEmails || []).map(lower);
+    /* 운영자 이름·역할(PM, PL 등)과, 빼거나 바꿀 수 없는 기본 운영자 */
+    var adminInfo = cfg.adminInfo || {}, owners = (cfg.ownerEmails || []).map(lower);
     var teamMax = cfg.teamMax || 4;
 
     function users() { return db.all("Users"); }
@@ -200,7 +202,7 @@ var CORE = (function () {
           var mine = {}; db.all("Scores").forEach(function (s) { if (s.judgeUid === me.uid) mine[s.teamId] = { scores: parse(s.scoresJson, {}), comment: s.comment, at: s.at }; });
           return { ok: true, scores: mine, teams: activeTeams(false).map(function (t) { t.files = latestByStage(filesFor(t.teamId)); return t; }) };
         }
-        if (me.role === "admin") return { ok: true, admins: admins.map(function (e) { var u = byEmail(e); return { email: e, joined: !!u, me: e === lower(me.email) }; }), users: users().map(pubUser), teams: activeTeams(true), files: filesFor(""),
+        if (me.role === "admin") return { ok: true, admins: admins.map(function (e) { var x = adminInfo[e] || {}; return { email: e, name: x.name || "", title: x.title || "", owner: owners.indexOf(e) >= 0, me: e === lower(me.email) }; }), users: users().map(pubUser), teams: activeTeams(true), files: filesFor(""),
           mentoring: mentoring(function () { return true; }), results: results() };
         return err("forbidden");
       }
@@ -338,12 +340,13 @@ var CORE = (function () {
         if (action === "adminAdd") {
           if (admins.indexOf(ae) >= 0) return err("exists");
           var other = byEmail(ae); if (other && other.role !== "admin") return err("exists");
-          admins.push(ae);
+          if (!str(p.name)) return err("bad_input");
+          admins.push(ae); adminInfo[ae] = { name: str(p.name, 60), title: str(p.title, 30) };
         } else {
-          if (ae === lower(me.email) || admins.length < 2) return err("forbidden");
-          var k = admins.indexOf(ae); if (k < 0) return err("not_found"); admins.splice(k, 1);
+          if (owners.indexOf(ae) >= 0 || ae === lower(me.email) || admins.length < 2) return err("forbidden");
+          var k = admins.indexOf(ae); if (k < 0) return err("not_found"); admins.splice(k, 1); delete adminInfo[ae];
         }
-        cfg.saveAdmins(admins.slice());
+        cfg.saveAdmins(admins.slice(), adminInfo);
         return { ok: true };
       }
       /* 운영자가 멘토·심사위원을 바로 등록 (신청 마감 후용) */
