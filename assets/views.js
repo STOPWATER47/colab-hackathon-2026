@@ -497,7 +497,7 @@
       <h3 style="margin:22px 0 0;font-size:15px">${T("운영자 추가", "Add an organiser", "Thêm ban tổ chức")}</h3>
       <form id="af" class="inline-add" novalidate style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
         <div class="field" style="flex:1;min-width:140px;margin:0"><label for="aName">${T("이름", "Name", "Họ tên")}</label><input id="aName" type="text" maxlength="60"></div>
-        <div class="field" style="width:120px;margin:0"><label for="aTitle">${T("역할", "Role", "Vai trò")}</label><input id="aTitle" type="text" maxlength="30" placeholder="PM, PL…"></div>
+        <div class="field" style="width:120px;margin:0"><label for="aTitle">${T("역할", "Role", "Vai trò")}</label><input id="aTitle" type="text" maxlength="30" placeholder="${T("인솔자", "Chaperone", "Trưởng đoàn")}"></div>
         <div class="field" style="flex:1.4;min-width:200px;margin:0"><label for="aEmail">${T("이메일", "Email", "Email")}</label><input id="aEmail" type="email" maxlength="120" autocomplete="off"></div>
         <button class="btn btn-pri" type="submit" id="aBtn">${T("추가", "Add", "Thêm")}</button></form>
       <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
