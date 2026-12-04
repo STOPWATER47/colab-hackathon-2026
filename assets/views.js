@@ -440,7 +440,7 @@
   }
 
   /* ---------- 운영 관리 ---------- */
-  let A = Keep.get("admin"), tab = "approve", filter = "pending";
+  let A = Keep.get("admin"), tab = "teams", filter = "pending";
   async function viewAdmin(reload) {
     if (!Session.get()) { location.hash = "#/login"; return; }
     if (reload || !A) {
@@ -454,10 +454,10 @@
     }
     const pend = A.users.filter(u => u.status === "pending").length, n = (r, s) => A.users.filter(x => x.role === r && x.status === s).length;
     app().innerHTML = `<div class="page-head card"><span class="tag">${T("운영팀 전용", "Organisers only", "Chỉ ban tổ chức")}</span>
-      <h1>${T("운영 관리", "Admin", "Quản trị")}</h1><p>${T("신청 승인, 팀·제출, 멘토링, 심사 결과를 봐요. 심사 결과는 이 화면에서만 보여요.", "Approve applications and follow teams, uploads, mentoring and results. Results are shown only here.", "Duyệt đơn, theo dõi đội, bài nộp, cố vấn và kết quả. Kết quả chỉ hiển thị tại đây.")}</p></div>
+      <h1>${T("운영 관리", "Admin", "Quản trị")}</h1><p>${T("팀별 제출물, 심사 결과, 멘토링 기록을 보고 멘토·심사위원을 관리해요. 심사 결과는 이 화면에서만 보여요.", "See team uploads, results and mentoring notes, and manage mentors and judges. Results are shown only here.", "Xem bài nộp, kết quả và ghi chú cố vấn của các đội, quản lý cố vấn và giám khảo. Kết quả chỉ hiển thị ở đây.")}</p></div>
       <div class="stats stats4">${[[T("승인 대기", "Pending", "Chờ duyệt"), pend], [T("팀", "Teams", "Đội"), A.teams.length], [T("참가 학생", "Students", "Sinh viên"), n("participant", "approved")], [T("멘토 · 심사위원", "Mentors · judges", "Cố vấn · GK"), n("mentor", "approved") + n("judge", "approved")]]
         .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-      <div class="admin-body"><div class="tabs" role="tablist">${[["approve", T("신청·승인", "Applications", "Đơn đăng ký"), pend], ["people", T("멘토·심사위원", "Mentors & judges", "Cố vấn & giám khảo")], ["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["results", T("심사 결과", "Results", "Kết quả")]]
+      <div class="admin-body"><div class="tabs" role="tablist">${[["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["results", T("심사 결과", "Results", "Kết quả")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["people", T("멘토·심사위원", "Mentors & judges", "Cố vấn & giám khảo")], ["approve", T("신청·승인", "Applications", "Đơn đăng ký"), pend]]
         .map(([k, l, c]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}${c ? ` <b class="cnt">${c}</b>` : ""}</button>`).join("")}</div>
       <div class="panel" id="pane" role="tabpanel"></div></div>`;
     app().querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; viewAdmin(false); });

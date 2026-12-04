@@ -165,7 +165,7 @@
     /* 역할별로 "최종결과물 제출" 메뉴를 알맞게: 운영자는 조회, 멘토·심사위원은 자기 화면 */
     const SUB = { "": ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"], participant: ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
       admin: ["#/review", "최종결과물 조회", "Final submissions", "Xem bài nộp"], judge: ["#/my", "심사 점수 입력", "Scoring", "Chấm điểm"], mentor: ["#/my", "멘토링 기록", "Mentoring log", "Ghi chép cố vấn"] }[role] || ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"];
-    document.querySelectorAll('[data-sub-link]').forEach(el => { el.setAttribute("href", SUB[0]); el.dataset.ko = SUB[1]; el.dataset.en = SUB[2]; el.dataset.vi = SUB[3]; el.textContent = SUB[1]; });
+    document.querySelectorAll('[data-sub-link]').forEach(el => { el.hidden = role === "admin"; el.setAttribute("href", SUB[0]); el.dataset.ko = SUB[1]; el.dataset.en = SUB[2]; el.dataset.vi = SUB[3]; el.textContent = SUB[1]; });
     const out = slot.querySelector(".nav-out");
     if (out) out.addEventListener("click", async () => { await api("logout"); Session.clear(); try { localStorage.removeItem("colab-role"); } catch (e) {} window.updateNavAuth(); location.hash = "#/"; });
     window.reTranslate && window.reTranslate();

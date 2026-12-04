@@ -274,11 +274,13 @@ textarea{min-height:110px;resize:vertical}
 .empty{color:var(--ink-3);font-size:14px;padding:4px 0}
 .kv{display:grid;grid-template-columns:88px 1fr;gap:8px 16px;font-size:14.5px}
 .kv dt{color:var(--ink-3)}
-/* 역할·상태 표시는 색 없이 회색 바탕 + 진한 글씨로 차분하게 */
-.badge-st{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:5px;background:var(--fill);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
-.badge-st[data-k="pending"]{background:#fff}
-.badge-st[data-k="rejected"]{color:var(--ink-3);background:#fff}
-.role-chip{font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--fill);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.badge-st{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:5px;background:var(--fill);color:var(--ink-2);white-space:nowrap}
+.badge-st[data-k="pending"]{background:var(--warn-soft);color:var(--warn)}
+.badge-st[data-k="approved"]{background:var(--ok-soft);color:var(--ok)}
+.badge-st[data-k="rejected"]{background:var(--danger-soft);color:var(--danger)}
+.role-chip{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--fill);color:var(--ink-2);white-space:nowrap}
+.role-chip[data-r="participant"]{background:var(--accent-soft);color:var(--accent)}
+.role-chip[data-r="mentor"]{background:#EEF0F2;color:var(--ink)}
 .acc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:12px}
 .acc-list button{text-align:left;font:inherit;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;padding:9px 12px;cursor:pointer;display:flex;flex-direction:column}
 .acc-list button:hover{border-color:var(--accent)}
