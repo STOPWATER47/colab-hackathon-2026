@@ -225,10 +225,11 @@
     }
     if (reload || !ME) {
       app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`;
-      const me = await api("me"); if (!me.ok) { location.hash = "#/login"; return; }
+      const my = SEQ;
+      const me = await api("me"); if (my !== SEQ) return; if (!me.ok) { location.hash = "#/login"; return; }
       ME = me.user;
       if (ME.role === "admin") { location.hash = "#/admin"; return; }
-      const d = await api("dash"); if (!d.ok) { app().innerHTML = `<div class="card pad"><div class="msg show err">${esc(errText(d.error))}</div></div>`; return; }
+      const d = await api("dash"); if (my !== SEQ) return; if (!d.ok) { app().innerHTML = `<div class="card pad"><div class="msg show err">${esc(errText(d.error))}</div></div>`; return; }
       D = d; if (ME.role !== "participant" && !sel && D.teams.length) sel = D.teams[0].teamId;
     }
     const lead = {
@@ -246,8 +247,8 @@
   }
   function renderNeedTeam() {
     $("view").innerHTML = `<div class="panel"><h2>${T("아직 팀이 없어요", "You're not in a team yet", "Bạn chưa có đội")}</h2>
-      <p class="desc">${T("결과물은 팀으로 제출해요. 먼저 팀빌딩에서 팀을 만들거나 합류해 주세요.", "Work is submitted as a team. Create or join a team first.", "Bài được nộp theo đội. Hãy tạo hoặc tham gia đội trước.")}</p>
-      <a class="btn btn-pri" href="#/team">${T("팀빌딩으로", "Go to team building", "Đến lập đội")}</a></div>`;
+      <p class="desc">${T("결과물은 팀으로 제출해요. 등록된 팀이 없으면 게시판에 문의해 주세요.", "Work is submitted as a team. If you aren't listed in a team, ask on the board.", "Bài được nộp theo đội. Nếu bạn chưa có đội, hãy hỏi trên bảng tin.")}</p>
+      <a class="btn btn-pri" href="#/board">${T("게시판", "Board", "Bảng tin")}</a></div>`;
   }
 
   function renderNoTeam() {
@@ -435,9 +436,10 @@
     if (!Session.get()) { location.hash = "#/login"; return; }
     if (reload || !A) {
       app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`;
-      const me = await api("me"); if (!me.ok) { location.hash = "#/login"; return; }
+      const my = SEQ;
+      const me = await api("me"); if (my !== SEQ) return; if (!me.ok) { location.hash = "#/login"; return; }
       if (me.user.role !== "admin") { location.hash = "#/my"; return; }
-      const r = await api("dash"); if (!r.ok) return;
+      const r = await api("dash"); if (my !== SEQ || !r.ok) return;
       A = r;
     }
     const pend = A.users.filter(u => u.status === "pending").length, n = (r, s) => A.users.filter(x => x.role === r && x.status === s).length;
@@ -500,6 +502,7 @@
 
   /* ---------- 게시판 (문의) — 글 + 댓글 ---------- */
   let BOARD = null, bq = "";
+  let SEQ = 0; /* 화면을 옮기면 늦게 도착한 응답은 버림 */
   const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000);
     if (m < 60) return T(`${Math.max(1, m)}분 전`, `${Math.max(1, m)} min ago`, `${Math.max(1, m)} phút trước`);
     const h = Math.round(m / 60); if (h < 24) return T(`${h}시간 전`, `${h} h ago`, `${h} giờ trước`);
@@ -512,7 +515,7 @@
   async function viewBoard(reload) {
     const id = (location.hash.split("/")[2] || "").split("?")[0];
     if (id) return viewPost(id);
-    if (reload || !BOARD) { app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`; const r = await api("boardList"); BOARD = r.ok ? r.posts : []; }
+    if (reload || !BOARD) { app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`; const my = SEQ; const r = await api("boardList"); if (my !== SEQ) return; BOARD = r.ok ? r.posts : []; }
     const logged = !!Session.get(), list = BOARD.filter(x => !bq || x.title.toLowerCase().includes(bq.toLowerCase()));
     app().innerHTML = boardHead() + `<div class="panel board">
       <div class="b-top"><h2>${T("게시판", "Board", "Bảng tin")} <span class="b-cnt">${BOARD.length}</span></h2>
@@ -546,7 +549,7 @@
       return;
     }
     app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`;
-    const r = await api("boardGet", { id });
+    const my = SEQ; const r = await api("boardGet", { id }); if (my !== SEQ) return;
     if (!r.ok) { app().innerHTML = boardHead() + `<div class="panel"><p class="empty">${T("글을 찾지 못했어요.", "Post not found.", "Không tìm thấy bài viết.")}</p><a class="linkish" href="#/board">${T("목록으로", "Back to list", "Về danh sách")}</a></div>`; return; }
     renderPost(r.post);
   }
@@ -578,8 +581,8 @@
   }
 
   /* ---------- 라우터 ---------- */
-  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, login: viewLogin, my: () => viewMy(true, "team"), team: () => viewMy(true, "team"), submit: () => viewMy(true, "submit"), admin: () => viewAdmin(true), board: () => viewBoard(true) };
-  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, login: viewLogin, my: () => ME && D ? viewMy(false) : viewMy(true), team: () => ME && D ? viewMy(false, "team") : viewMy(true, "team"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
+  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, login: viewLogin, my: () => viewMy(true, "submit"), team: () => viewMy(true, "submit"), submit: () => viewMy(true, "submit"), admin: () => viewAdmin(true), board: () => viewBoard(true) };
+  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
   let current = "";
   function route() {
     const h = location.hash, name = h.startsWith("#/") ? h.slice(2).split(/[?/]/)[0] : "";
@@ -592,7 +595,7 @@
     document.querySelectorAll("#nav a").forEach(a => a.removeAttribute("aria-current"));
     document.querySelectorAll(".side-nav .item, .stepper a").forEach(a => a.classList.remove("on"));
     if (isView) { const si = document.querySelector(`.side-nav .item[href="#/${name === "login" ? "my" : name}"]`); if (si) si.classList.add("on"); }
-    current = isView ? name : "";
+    current = isView ? name : ""; SEQ++;
     if (isView) {
       const navA = document.querySelector(`#nav a[href="#/${name}"]`) || (name === "admin" ? document.querySelector('#nav a[href="#/my"]') : null);
       if (navA) navA.setAttribute("aria-current", "page");
