@@ -131,7 +131,7 @@
   };
   const fnv = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); };
   const demoHandle = DEMO ? CORE.make(demoDB, {
-    adminEmails: ["admin@demo.kr"], criteria: Object.fromEntries(C.CRITERIA.map(c => [c.id, c.max])),
+    adminEmails: ["admin@demo.kr"], saveAdmins: () => {}, criteria: Object.fromEntries(C.CRITERIA.map(c => [c.id, c.max])),
     tie: { group: C.CRITERIA.filter(c => c.g === "hack").map(c => c.id), last: "tech" },
     stages: C.STAGES.map(s => s.id), linkOnly: C.STAGES.filter(s => s.linkOnly).map(s => s.id), maxFileMB: C.MAX_FILE_MB, teamMax: C.TEAM_MAX,
     saveFile: (t, st, name, mime, b64) => ({ url: "#demo-file", size: Math.round(b64.length * 0.75) }),

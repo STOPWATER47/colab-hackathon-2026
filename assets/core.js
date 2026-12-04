@@ -200,7 +200,7 @@ var CORE = (function () {
           var mine = {}; db.all("Scores").forEach(function (s) { if (s.judgeUid === me.uid) mine[s.teamId] = { scores: parse(s.scoresJson, {}), comment: s.comment, at: s.at }; });
           return { ok: true, scores: mine, teams: activeTeams(false).map(function (t) { t.files = latestByStage(filesFor(t.teamId)); return t; }) };
         }
-        if (me.role === "admin") return { ok: true, users: users().map(pubUser), teams: activeTeams(true), files: filesFor(""),
+        if (me.role === "admin") return { ok: true, admins: admins.map(function (e) { var u = byEmail(e); return { email: e, joined: !!u, me: e === lower(me.email) }; }), users: users().map(pubUser), teams: activeTeams(true), files: filesFor(""),
           mentoring: mentoring(function () { return true; }), results: results() };
         return err("forbidden");
       }
@@ -329,6 +329,23 @@ var CORE = (function () {
         return { ok: true, total: total };
       }
 
+      /* 운영자 추가·삭제 (운영자 이메일 목록은 서버 설정에 저장) */
+      if (action === "adminAdd" || action === "adminRemove") {
+        if (me.role !== "admin") return err("forbidden");
+        if (typeof cfg.saveAdmins !== "function") return err("bad_input");
+        var ae = lower(str(p.email, 120));
+        if (!validEmail(ae)) return err("bad_input");
+        if (action === "adminAdd") {
+          if (admins.indexOf(ae) >= 0) return err("exists");
+          var other = byEmail(ae); if (other && other.role !== "admin") return err("exists");
+          admins.push(ae);
+        } else {
+          if (ae === lower(me.email) || admins.length < 2) return err("forbidden");
+          var k = admins.indexOf(ae); if (k < 0) return err("not_found"); admins.splice(k, 1);
+        }
+        cfg.saveAdmins(admins.slice());
+        return { ok: true };
+      }
       /* 운영자가 멘토·심사위원을 바로 등록 (신청 마감 후용) */
       if (action === "addPerson") {
         if (me.role !== "admin") return err("forbidden");

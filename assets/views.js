@@ -465,7 +465,8 @@
   }
   const teamOf = id => A.teams.find(t => t.teamId === id);
   function paneApprove() {
-    const F = [["pending", T("대기 중", "Pending", "Chờ duyệt")], ["all", T("전체", "All", "Tất cả")], ["participant", T("학생", "Students", "Sinh viên")], ["mentor", T("멘토", "Mentors", "Cố vấn")], ["judge", T("심사위원", "Judges", "Giám khảo")]];
+    const F = [["pending", T("대기 중", "Pending", "Chờ duyệt")], ["all", T("전체", "All", "Tất cả")], ["participant", T("학생", "Students", "Sinh viên")], ["mentor", T("멘토", "Mentors", "Cố vấn")], ["judge", T("심사위원", "Judges", "Giám khảo")], ["admin", T("운영", "Organisers", "Ban tổ chức")]];
+    if (filter === "admin") return paneAdmins(F);
     const rows = A.users.filter(u => u.role !== "admin").filter(u => filter === "all" ? true : filter === "pending" ? u.status === "pending" : u.role === filter)
       .sort((a, b) => (b.status === "pending") - (a.status === "pending") || (a.createdAt < b.createdAt ? 1 : -1));
     $("pane").innerHTML = `<div class="chips">${F.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}</div>
@@ -482,6 +483,33 @@
       $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = true);
       const r = await api("setStatus", { uid: b.dataset.uid, status: b.dataset.s });
       if (!r.ok) { $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = false); return showMsg($("aMsg"), "err", errText(r.error)); }
+      viewAdmin(true);
+    });
+  }
+  function paneAdmins(F) {
+    const L = A.admins || [];
+    $("pane").innerHTML = `<div class="chips">${F.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}</div>
+      <p class="desc" style="margin:14px 0 10px">${T("운영자는 이 이메일로 로그인하면 운영 관리 화면을 봐요. 참가자·멘토·심사위원으로 등록된 이메일은 운영자로 넣을 수 없어요.", "Organisers see this page after logging in with these emails. Emails already registered as students, mentors or judges can't be added.", "Ban tổ chức đăng nhập bằng các email này để xem trang quản lý. Không thể thêm email đã đăng ký là sinh viên, cố vấn hoặc giám khảo.")}</p>
+      ${L.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("이메일", "Email", "Email")}</th><th>${T("로그인", "Logged in", "Đã đăng nhập")}</th><th></th></tr></thead><tbody>
+        ${L.map(a => `<tr><td>${esc(a.email)}${a.me ? ` <span class="muted sm">${T("(나)", "(you)", "(bạn)")}</span>` : ""}</td><td class="sm">${a.joined ? T("했음", "Yes", "Rồi") : T("아직", "Not yet", "Chưa")}</td>
+          <td class="act">${a.me || L.length < 2 ? "" : `<button type="button" class="btn-s" data-rm="${esc(a.email)}">${T("빼기", "Remove", "Gỡ")}</button>`}</td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="empty">${T("서버를 새로 배포하면 여기에 운영자 목록이 보여요.", "The organiser list appears after the server update.", "Danh sách sẽ hiện sau khi cập nhật máy chủ.")}</p>`}
+      <form id="af" class="inline-add" novalidate style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div class="field" style="flex:1;min-width:220px;margin:0"><label for="aEmail">${T("운영자 추가 (이메일)", "Add an organiser (email)", "Thêm ban tổ chức (email)")}</label><input id="aEmail" type="email" maxlength="120" autocomplete="off"></div>
+        <button class="btn btn-pri" type="submit" id="aBtn">${T("추가", "Add", "Thêm")}</button></form>
+      <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
+    $("pane").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; paneApprove(); });
+    const msg = r => r.error === "exists" ? T("이미 운영자거나 다른 역할로 등록된 이메일이에요.", "Already an organiser or registered in another role.", "Email đã là ban tổ chức hoặc đã đăng ký vai trò khác.") : errText(r.error);
+    $("af").onsubmit = async ev => {
+      ev.preventDefault(); const email = $("aEmail").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg($("aMsg"), "err", T("올바른 이메일을 적어 주세요.", "Enter a valid email.", "Nhập email hợp lệ."));
+      $("aBtn").disabled = true; const r = await api("adminAdd", { email }); $("aBtn").disabled = false;
+      if (!r.ok) return showMsg($("aMsg"), "err", msg(r));
+      viewAdmin(true);
+    };
+    $("pane").querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+      b.disabled = true; const r = await api("adminRemove", { email: b.dataset.rm });
+      if (!r.ok) { b.disabled = false; return showMsg($("aMsg"), "err", msg(r)); }
       viewAdmin(true);
     });
   }
