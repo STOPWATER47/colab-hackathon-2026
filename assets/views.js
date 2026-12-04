@@ -304,17 +304,17 @@
       <ul class="members-list">${tm.members.map(m => `<li><span class="av">${esc((m.nameEn || m.name).slice(0, 1))}</span><span><b>${esc(m.name)}</b>${m.uid === tm.leaderUid ? ` <span class="role-chip" data-r="participant">${T("팀장", "Lead", "Trưởng nhóm")}</span>` : ""}<br><span class="muted sm">${esc(m.nameEn)} · ${esc(m.school)}</span></span></li>`).join("")}</ul>
       <div class="msg" id="tMsg" role="status" tabindex="-1"></div></div>
     <form class="panel" id="up" data-sec="sub" novalidate><h2>${T("결과물 올리기", "Upload your work", "Nộp bài")}</h2>
-      <p class="desc">${T("팀원 누구나 올릴 수 있어요. 다시 올리면 이전 것도 남고, 단계별로 가장 마지막 것이 심사 대상이에요.", "Any member can upload. Earlier uploads are kept; the latest per stage is judged.", "Thành viên nào cũng nộp được. Bản cũ vẫn lưu; bản mới nhất mỗi giai đoạn sẽ được chấm.")}</p>
-      <div class="field"><span class="lbl">${T("단계", "Stage", "Giai đoạn")}</span><div class="radio-row">${C.STAGES.map((s, i) => `<label><input type="radio" name="stage" value="${s.id}"${i === 0 ? " checked" : ""}>${esc(t(s))}${latest[s.id] ? " ✓" : ""}</label>`).join("")}</div></div>
+      <p class="desc">${T("팀원 누구나 올릴 수 있어요. 다시 올리면 이전 것도 남고, 가장 마지막 것이 심사 대상이에요.", "Any member can upload. Earlier uploads are kept; the latest one is judged.", "Thành viên nào cũng nộp được. Bản cũ vẫn lưu; bản mới nhất sẽ được chấm.")}</p>
+      <div class="field"${C.STAGES.length < 2 ? " hidden" : ""}><span class="lbl">${T("단계", "Stage", "Giai đoạn")}</span><div class="radio-row">${C.STAGES.map((s, i) => `<label><input type="radio" name="stage" value="${s.id}"${i === 0 ? " checked" : ""}>${esc(t(s))}${latest[s.id] ? " ✓" : ""}</label>`).join("")}</div></div>
       <div class="field" style="margin-top:16px"><span class="lbl">${T("올리는 방법", "How", "Cách nộp")}</span><div class="radio-row">
         <label><input type="radio" name="kind" value="file" checked>${T("파일", "File", "Tệp")}</label><label><input type="radio" name="kind" value="link">${T("링크", "Link", "Liên kết")}</label></div></div>
-      <div class="field" id="fileBox" style="margin-top:16px"><div class="file"><input type="file" id="file" accept=".pdf,.ppt,.pptx,.key,.zip,.hwp,.docx,.mp4,.mov"><span class="st" id="fileSt">PDF · PPT · ZIP · ${C.MAX_FILE_MB}MB ${T("이하", "max", "tối đa")}</span></div>
+      <div class="field" id="fileBox" style="margin-top:16px"><div class="file"><input type="file" id="file" class="vh" accept=".pdf,.ppt,.pptx,.key,.zip,.hwp,.docx,.mp4,.mov"><label for="file" class="btn btn-sm btn-line">${T("파일 선택", "Choose file", "Chọn tệp")}</label><span class="fname" id="fileName">${T("선택된 파일 없음", "No file chosen", "Chưa chọn tệp")}</span><span class="st" id="fileSt">PDF · PPT · ZIP · ${C.MAX_FILE_MB}MB ${T("이하", "max", "tối đa")}</span></div>
         <span class="hint">${T("영상이나 큰 파일은 유튜브(일부 공개)·구글 드라이브·깃허브 링크로 올려 주세요.", "For videos or large files, share a YouTube (unlisted), Google Drive or GitHub link.", "Video hoặc tệp lớn: gửi liên kết YouTube (không công khai), Google Drive hoặc GitHub.")}</span></div>
       <div class="field" id="linkBox" style="margin-top:16px" hidden><label for="link">${T("링크 주소", "Link", "Liên kết")}</label><input type="text" id="link" placeholder="https://"></div>
       <div class="actions" style="margin-top:18px"><button class="btn btn-pri" type="submit" id="upBtn">${T("올리기", "Upload", "Nộp")}</button></div>
       <div class="msg" id="upMsg" role="status" tabindex="-1"></div></form>
     <div class="panel" data-sec="sub"><h2>${T("제출 내역", "Submitted", "Đã nộp")}</h2>
-      ${D.files.length ? `<p class="desc">${T("★ 표시가 단계별 심사 대상이에요.", "★ marks what is judged for each stage.", "★ là bản được chấm của mỗi giai đoạn.")}</p><ul class="sub-list">${D.files.map(f =>
+      ${D.files.length ? `<p class="desc">${T("★ 표시가 심사 대상이에요.", "★ marks the one that is judged.", "★ là bản sẽ được chấm.")}</p><ul class="sub-list">${D.files.map(f =>
         `<li><span>${latest[f.stage] === f ? "★ " : ""}<b>${esc(stageName(f.stage))}</b> · ${fileLink(f)}</span><span class="when">${esc(f.by)} · ${when(f.at)}</span></li>`).join("")}</ul>`
         : `<p class="empty">${T("아직 올린 결과물이 없어요.", "Nothing uploaded yet.", "Chưa nộp gì.")}</p>`}</div>
     <div class="panel" data-sec="team"><h2>${T("멘토링 기록", "Mentoring notes", "Ghi chú cố vấn")}</h2>
@@ -347,7 +347,7 @@
       const isLink = f.kind.value === "link"; $("fileBox").hidden = isLink; $("linkBox").hidden = !isLink;
     };
     f.querySelectorAll("[name=stage],[name=kind]").forEach(x => x.onchange = syncKind); syncKind();
-    $("file").onchange = () => { const x = $("file").files[0]; $("fileSt").textContent = x ? `${x.name} · ${(x.size / 1048576).toFixed(1)}MB` : ""; };
+    $("file").onchange = () => { const x = $("file").files[0]; $("fileName").textContent = x ? `${x.name} · ${(x.size / 1048576).toFixed(1)}MB` : T("선택된 파일 없음", "No file chosen", "Chưa chọn tệp"); };
     f.onsubmit = async ev => {
       ev.preventDefault();
       const m = $("upMsg"), p = { stage: f.stage.value };
