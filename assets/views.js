@@ -6,7 +6,6 @@
   const C = window.COLAB;
   const $ = id => document.getElementById(id);
   const app = () => $("app"), home = () => $("home");
-  const CONTACT = "wl5839@naver.com";
   const lang = () => window.COLAB_LANG || "ko";
   const fmt = (s, o) => s ? new Date(s).toLocaleString(lang() === "ko" ? "ko-KR" : lang() === "vi" ? "vi-VN" : "en-GB", o) : "";
   const when = s => fmt(s, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
