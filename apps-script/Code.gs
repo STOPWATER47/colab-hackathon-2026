@@ -379,11 +379,14 @@ var LINK_ONLY = [];
 var MAX_FILE_MB = 20;
 var TEAM_MAX = 6;
 
+/* 시트에 묶이지 않은(독립) 스크립트면 시트 ID를 적어 주세요. */
+var SHEET_ID = "";
+function ss_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive(); }
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ""; }
 
 /* 처음 한 번 실행: 시트 탭과 머리글을 만듭니다. */
 function setup() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = ss_();
   Object.keys(CORE.TABLES).forEach(function (name) {
     var sh = ss.getSheetByName(name) || ss.insertSheet(name), cols = CORE.TABLES[name];
     sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight("bold");
@@ -399,7 +402,7 @@ function setup() {
 var memo_ = {};
 function clean_(v) { if (v == null) return ""; if (typeof v === "string" && /^[=+\-@]/.test(v)) return "'" + v; return v; }
 var sheetDB = {
-  sh: function (t) { return SpreadsheetApp.getActive().getSheetByName(t); },
+  sh: function (t) { return ss_().getSheetByName(t); },
   all: function (t) {
     if (!memo_[t]) {
       var v = this.sh(t).getDataRange().getValues(), h = v.shift() || [];

@@ -4,7 +4,7 @@
 window.COLAB = {
   /* Apps Script 웹 앱 주소 (README의 "백엔드 연결" 참고).
      비워 두면 '데모 모드'로 동작합니다: 입력값이 이 브라우저에만 저장되고 서버로 가지 않습니다. */
-  ENDPOINT: "",
+  ENDPOINT: "https://script.google.com/macros/s/AKfycbx6E5i0dpDpNPaEDdFxsEf6ogJUgt__b61AtpqOsgGN7TRXNLJkxrEKsSkC5M63IcVY8w/exec",
 
   /* 팀 최대 인원 (apps-script/Code.gs 의 TEAM_MAX 와 같게) */
   TEAM_MAX: 6,
