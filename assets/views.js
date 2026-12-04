@@ -515,7 +515,7 @@
     const latest = id => { const o = {}; A.files.filter(f => f.teamId === id).forEach(f => { if (!o[f.stage]) o[f.stage] = f; }); return o; };
     $("pane").innerHTML = A.teams.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("팀", "Team", "Đội")}</th><th>${T("팀원", "Members", "Thành viên")}</th>${C.STAGES.map(s => `<th>${esc(t(s))}</th>`).join("")}<th class="n">${T("멘토링", "Mentoring", "Cố vấn")}</th></tr></thead><tbody>
       ${A.teams.map(tm => { const f = latest(tm.teamId); return `<tr><td><b>${esc(tm.teamName)}</b><div class="muted sm">${esc(tm.title)}</div></td>
-        <td class="sm">${tm.members.map(m => esc(m.name)).join("<br>")}</td>
+        <td class="sm mem">${tm.members.map(m => `<span>${esc(m.name)}</span>`).join("")}</td>
         ${C.STAGES.map(s => `<td class="sm">${f[s.id] ? `✓ ${fileLink(f[s.id])}<div class="muted">${day(f[s.id].at)}</div>` : `<span class="muted">–</span>`}</td>`).join("")}
         <td class="n">${A.mentoring.filter(m => m.teamId === tm.teamId).length}</td></tr>`; }).join("")}</tbody></table></div>`
       : `<p class="empty">${T("아직 만들어진 팀이 없어요.", "No teams yet.", "Chưa có đội nào.")}</p>`;
