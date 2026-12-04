@@ -498,6 +498,11 @@ function doPost(e) {
     var READ = { boardList: 1, boardGet: 1, me: 1, dash: 1 };
     if (!READ[p.action]) lock.waitLock(20000);
     memo_ = {};
+    /* 캐시에 있는 표를 한 번에 꺼내 둠 (표마다 따로 부르면 느림) */
+    try {
+      var keys = Object.keys(CORE.TABLES).map(function (t) { return "t:" + t; }), got = cache_().getAll(keys);
+      Object.keys(got).forEach(function (k) { memo_[k.slice(2)] = JSON.parse(got[k]); });
+    } catch (x) {}
     var handle = CORE.make(sheetDB, {
       adminEmails: prop_("ADMIN_EMAILS").split(",").map(function (s) { return s.trim(); }).filter(String),
       criteria: CRITERIA, tie: TIE, stages: STAGES, linkOnly: LINK_ONLY, maxFileMB: MAX_FILE_MB, teamMax: TEAM_MAX,

@@ -210,7 +210,14 @@
   }
 
   /* ---------- 내 페이지 ---------- */
+  /* 이 탭에서 한 번 받은 화면 데이터를 보관: 다시 열 때 바로 보여 주고 뒤에서 새로 받아 옴 */
+  const Keep = {
+    get(k) { try { const v = JSON.parse(sessionStorage.getItem("c:" + k) || "null"); return v && v.t === Session.get() ? v.d : null; } catch (e) { return null; } },
+    set(k, d) { try { sessionStorage.setItem("c:" + k, JSON.stringify({ t: Session.get(), d })); } catch (e) {} }
+  };
+  const busyTyping = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && app().contains(a)); };
   let ME = null, D = null, sel = null, leaveArmed = false;
+  { const m = Keep.get("my"); if (m && m.user) { D = m; ME = m.user; } }
   let MODE = "team";
   async function viewMy(reload, mode) {
     if (mode) MODE = mode;
@@ -231,7 +238,7 @@
       if (d.ok && !d.user) { const me = await api("me"); if (my !== SEQ) return; if (me.ok) d.user = me.user; }
       if (d.user) { ME = d.user; if (ME.role === "admin") { location.hash = "#/admin"; return; } }
       if (!d.ok) { app().innerHTML = `<div class="card pad"><div class="msg show err">${esc(errText(d.error))}</div></div>`; return; }
-      D = d; if (ME.role !== "participant" && !sel && D.teams.length) sel = D.teams[0].teamId;
+      D = d; Keep.set("my", d); if (ME.role !== "participant" && !sel && D.teams.length) sel = D.teams[0].teamId;
     }
     const lead = {
       participant: MODE === "submit" ? T("12.28까지 최종 발표자료를 올려 주세요. 팀원 누구나 올릴 수 있고, 마지막에 올린 것이 심사 대상이에요.", "Upload your final presentation by 12.28. Any member can upload; the latest one is judged.", "Hãy nộp bài thuyết trình cuối trước 12.28. Thành viên nào cũng nộp được; bản mới nhất sẽ được chấm.")
@@ -432,7 +439,7 @@
   }
 
   /* ---------- 운영 관리 ---------- */
-  let A = null, tab = "approve", filter = "pending";
+  let A = Keep.get("admin"), tab = "approve", filter = "pending";
   async function viewAdmin(reload) {
     if (!Session.get()) { location.hash = "#/login"; return; }
     if (reload || !A) {
@@ -442,7 +449,7 @@
       if (!r.ok && r.error === "auth") { location.hash = "#/login"; return; }
       if (r.user && r.user.role !== "admin") { location.hash = "#/my"; return; }
       if (!r.ok) return;
-      A = r;
+      A = r; Keep.set("admin", r);
     }
     const pend = A.users.filter(u => u.status === "pending").length, n = (r, s) => A.users.filter(x => x.role === r && x.status === s).length;
     app().innerHTML = `<div class="page-head card"><span class="tag">${T("운영팀 전용", "Organisers only", "Chỉ ban tổ chức")}</span>
@@ -537,7 +544,7 @@
 
 
   /* ---------- 게시판 (문의) — 글 + 댓글 ---------- */
-  let BOARD = null, bq = "";
+  let BOARD = Keep.get("board"), bq = "";
   let SEQ = 0; /* 화면을 옮기면 늦게 도착한 응답은 버림 */
   const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000);
     if (m < 60) return T(`${Math.max(1, m)}분 전`, `${Math.max(1, m)} min ago`, `${Math.max(1, m)} phút trước`);
@@ -551,7 +558,7 @@
   async function viewBoard(reload) {
     const id = (location.hash.split("/")[2] || "").split("?")[0];
     if (id) return viewPost(id);
-    if (reload || !BOARD) { app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`; const my = SEQ; const r = await api("boardList"); if (my !== SEQ) return; BOARD = r.ok ? r.posts : []; }
+    if (reload || !BOARD) { app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`; const my = SEQ; const r = await api("boardList"); if (my !== SEQ) return; BOARD = r.ok ? r.posts : []; if (r.ok) Keep.set("board", BOARD); }
     const logged = !!Session.get();
     const listHTML = () => { const list = BOARD.filter(x => !bq || x.title.toLowerCase().includes(bq.toLowerCase())); return list.length ? `<ul class="b-list">${list.map(x => `<li class="${x.notice ? "is-notice" : ""}"><a href="#/board/${x.id}">${av(x.author, x.notice)}<div class="b-main">
           <div class="b-tags">${x.notice ? `<span class="tag-notice">${T("공지", "Notice", "Thông báo")}</span>` : `<span class="tag-gen">${T("일반", "General", "Chung")}</span>`}</div>
@@ -619,7 +626,20 @@
   }
 
   /* ---------- 라우터 ---------- */
-  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, login: viewLogin, my: () => viewMy(true, "submit"), team: () => viewMy(true, "submit"), submit: () => viewMy(true, "submit"), admin: () => viewAdmin(true), board: () => viewBoard(true) };
+  async function refreshBg(kind) {
+    const my = SEQ;
+    const r = await api(kind === "board" ? "boardList" : "dash"); if (my !== SEQ || !r.ok) return;
+    if (kind === "board") { BOARD = r.posts; Keep.set("board", BOARD); if (!busyTyping()) viewBoard(false); return; }
+    if (kind === "admin") { if (r.user && r.user.role !== "admin") return; A = r; Keep.set("admin", r); if (!busyTyping()) viewAdmin(false); return; }
+    if (r.user) ME = r.user; D = r; Keep.set("my", r); if (!busyTyping()) viewMy(false, "submit");
+  }
+  /* 보관된 데이터가 있으면 먼저 그리고, 최신 데이터는 뒤에서 받아 옴 */
+  const fast = (has, draw, kind, full) => () => { if (has() && Session.get()) { draw(); refreshBg(kind); } else full(); };
+  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, login: viewLogin, my: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
+    team: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
+    submit: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
+    admin: fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true)),
+    board: () => { const id = (location.hash.split("/")[2] || "").split("?")[0]; if (!id && BOARD) { viewBoard(false); refreshBg("board"); } else viewBoard(true); } };
   const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
   let current = "";
   function route() {
@@ -654,6 +674,7 @@
     document.body.classList.toggle("over-photo", !!(onHome && hero && !hero.hidden && window.scrollY < hero.offsetHeight - 70));
   }
   window.addEventListener("scroll", syncTop, { passive: true });
+  document.addEventListener("sessionchange", () => { ME = null; D = null; A = null; sel = null; });
   window.addEventListener("hashchange", route);
   document.addEventListener("DOMContentLoaded", route);
   document.addEventListener("langchange", () => { if (current) RERENDER[current](); });

@@ -81,8 +81,8 @@
   const TKEY = "colab-token";
   window.Session = {
     get() { try { return localStorage.getItem(TKEY) || ""; } catch (e) { return ""; } },
-    set(t) { try { localStorage.setItem(TKEY, t); } catch (e) {} },
-    clear() { try { localStorage.removeItem(TKEY); } catch (e) {} }
+    set(t) { try { localStorage.setItem(TKEY, t); sessionStorage.clear(); } catch (e) {} document.dispatchEvent(new Event("sessionchange")); },
+    clear() { try { localStorage.removeItem(TKEY); sessionStorage.clear(); } catch (e) {} document.dispatchEvent(new Event("sessionchange")); }
   };
   const DKEY = "colab-demo-v6";
   function seed() {
