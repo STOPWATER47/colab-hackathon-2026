@@ -11,11 +11,11 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261205f">
-<script src="assets/config.js?v=20261205f"></script>
-<script src="assets/core.js?v=20261205f"></script>
-<script src="assets/app.js?v=20261205f" defer></script>
-<script src="assets/views.js?v=20261205f" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261205g">
+<script src="assets/config.js?v=20261205g"></script>
+<script src="assets/core.js?v=20261205g"></script>
+<script src="assets/app.js?v=20261205g" defer></script>
+<script src="assets/views.js?v=20261205g" defer></script>
 </head>
 <body>
 <section class="hero-full" id="heroBand" style="--img:url('https://images.unsplash.com/photo-1615743471589-1f7dc7b9ee59?auto=format&fit=crop&w=2000&q=80')">
@@ -89,8 +89,8 @@
     </div>
 
     <div class="callout">
-      <span><b id="nowStageSub"></b> <span class="muted" data-en="is under way." data-vi="đang diễn ra.">진행 중이에요.</span></span>
-      <a class="btn btn-pri" href="#/online" data-en="Submit a report" data-vi="Nộp báo cáo">결과보고서 제출</a>
+      <span><b id="nowStageSub"></b> <span class="muted" id="nowStageTail">진행 중이에요.</span></span>
+      <a class="btn btn-pri" id="nowBtn" href="#/online" data-en="Submit a report" data-vi="Nộp báo cáo">결과보고서 제출</a>
     </div>
 
     <section class="isec" id="about">
@@ -154,9 +154,9 @@
       <li data-end="2026-12-10"><div class="d">~ 12.10</div><span class="dot"></span><div><h3 data-en="Online Co-Lab #1" data-vi="Co-Lab trực tuyến #1">온라인 팀빌딩 #1 <span class="where" data-en="Online" data-vi="Trực tuyến">온라인</span></h3><p data-en="Report due" data-vi="Hạn nộp báo cáo">결과보고서 제출</p></div></li>
       <li data-end="2026-12-17"><div class="d">~ 12.17</div><span class="dot"></span><div><h3 data-en="Online Co-Lab #2" data-vi="Co-Lab trực tuyến #2">온라인 팀빌딩 #2 <span class="where" data-en="Online" data-vi="Trực tuyến">온라인</span></h3><p data-en="Report due" data-vi="Hạn nộp báo cáo">결과보고서 제출</p></div></li>
       <li data-end="2026-12-24"><div class="d">~ 12.24</div><span class="dot"></span><div><h3 data-en="Online Co-Lab #3" data-vi="Co-Lab trực tuyến #3">온라인 팀빌딩 #3 <span class="where" data-en="Online" data-vi="Trực tuyến">온라인</span></h3><p data-en="Report due" data-vi="Hạn nộp báo cáo">결과보고서 제출</p></div></li>
-      <li data-end="2026-12-27"><div class="d">12.27<small data-en="Sun" data-vi="CN">일</small></div><span class="dot"></span><div><h3 data-en="Global CoLab project hackathon (round 1)" data-vi="Hackathon dự án Global CoLab (vòng 1)">글로벌 CoLab 프로젝트 해커톤 (1차) <span class="where">VKU</span></h3><p data-en="Global CoLab project intensive sprint" data-vi="Chạy nước rút tập trung dự án Global CoLab">글로벌 CoLab 프로젝트 집중 스프린트</p></div></li>
-      <li data-end="2026-12-28"><div class="d">12.28<small data-en="Mon" data-vi="T2">월</small></div><span class="dot"></span><div><h3 data-en="Global CoLab project hackathon (round 2)" data-vi="Hackathon dự án Global CoLab (vòng 2)">글로벌 CoLab 프로젝트 해커톤 (2차) <span class="where">VKU</span></h3><p data-en="Preparing final presentation materials and rehearsal · final presentation due" data-vi="Chuẩn bị tài liệu thuyết trình cuối và tổng duyệt · hạn nộp bài thuyết trình">최종 발표 자료 준비 및 리허설, 최종 발표자료 제출 마감</p></div></li>
-      <li data-end="2026-12-29"><div class="d">12.29<small data-en="Tue" data-vi="T3">화</small></div><span class="dot"></span><div><h3 data-en="Final results presentation and awards" data-vi="Buổi trình bày kết quả cuối cùng và trao giải">최종 성과 발표회 및 시상 <span class="where">VKU</span></h3><p data-en="Team project mentoring &amp; finishing development" data-vi="Cố vấn dự án theo đội &amp; hoàn thiện phát triển">팀별 프로젝트 멘토링 &amp; 개발 완성</p></div></li>
+      <li data-start="2026-12-27" data-end="2026-12-27"><div class="d">12.27<small data-en="Sun" data-vi="CN">일</small></div><span class="dot"></span><div><h3 data-en="Global CoLab project hackathon (round 1)" data-vi="Hackathon dự án Global CoLab (vòng 1)">글로벌 CoLab 프로젝트 해커톤 (1차) <span class="where">VKU</span></h3><p data-en="Global CoLab project intensive sprint" data-vi="Chạy nước rút tập trung dự án Global CoLab">글로벌 CoLab 프로젝트 집중 스프린트</p></div></li>
+      <li data-start="2026-12-28" data-end="2026-12-28"><div class="d">12.28<small data-en="Mon" data-vi="T2">월</small></div><span class="dot"></span><div><h3 data-en="Global CoLab project hackathon (round 2)" data-vi="Hackathon dự án Global CoLab (vòng 2)">글로벌 CoLab 프로젝트 해커톤 (2차) <span class="where">VKU</span></h3><p data-en="Preparing final presentation materials and rehearsal · final presentation due" data-vi="Chuẩn bị tài liệu thuyết trình cuối và tổng duyệt · hạn nộp bài thuyết trình">최종 발표 자료 준비 및 리허설, 최종 발표자료 제출 마감</p></div></li>
+      <li data-start="2026-12-29" data-end="2026-12-29"><div class="d">12.29<small data-en="Tue" data-vi="T3">화</small></div><span class="dot"></span><div><h3 data-en="Final results presentation and awards" data-vi="Buổi trình bày kết quả cuối cùng và trao giải">최종 성과 발표회 및 시상 <span class="where">VKU</span></h3><p data-en="Team project mentoring &amp; finishing development" data-vi="Cố vấn dự án theo đội &amp; hoàn thiện phát triển">팀별 프로젝트 멘토링 &amp; 개발 완성</p></div></li>
     </ol></div>
     </section>
 
@@ -189,18 +189,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const days = Math.ceil((new Date(C.DEPART) - now) / 864e5);
   document.getElementById("dday").textContent = days > 0 ? "D-" + days : (days === 0 ? "D-DAY" : "D+" + (-days));
   const items = [...document.querySelectorAll("#timeline li")];
-  const cur = items.find(li => new Date(li.dataset.end + "T23:59:59+09:00") >= now);
+  /* 하루짜리 일정(data-start)은 그날만 진행중, 그 전에는 예정 */
+  const started = li => !li.dataset.start || now >= new Date(li.dataset.start + "T00:00:00+09:00");
+  const upcoming = items.find(li => new Date(li.dataset.end + "T23:59:59+09:00") >= now);
+  const cur = upcoming && started(upcoming) ? upcoming : null;
   function labelStages() {
     let curSet = false;
     items.forEach(li => {
       const end = new Date(li.dataset.end + "T23:59:59+09:00");
       let st = li.querySelector(".st"); if (!st) { st = document.createElement("span"); st.className = "st"; li.querySelector("h3").append(st); }
-      const k = end < now ? "done" : (!curSet ? (curSet = true, "cur") : "next");
+      const k = end < now ? "done" : (!curSet && started(li) ? (curSet = true, "cur") : (curSet = true, "next"));
       li.dataset.k = k;
       st.dataset.k = k; st.textContent = k === "done" ? T("완료", "Done", "Xong") : k === "cur" ? T("진행중", "Now", "Đang diễn ra") : T("예정", "Upcoming", "Sắp tới");
     });
-    const h = cur && cur.querySelector("h3");
-    document.getElementById("nowStageSub").textContent = h ? [...h.childNodes].filter(n => !(n.classList && (n.classList.contains("st") || n.classList.contains("where")))).map(n => n.textContent).join("").trim() : T("모든 일정", "Everything", "Mọi lịch trình");
+    const h = (cur || upcoming) && (cur || upcoming).querySelector("h3");
+    const tail = document.getElementById("nowStageTail");
+    /* 온라인 팀빌딩이 끝나면(12.24 이후) 버튼을 최종결과물 제출로 */
+    const nb = document.getElementById("nowBtn");
+    if (nb && now > new Date("2026-12-24T23:59:59+09:00")) { nb.href = "#/submit"; nb.textContent = T("최종결과물 제출", "Final submission", "Nộp bài cuối"); }
+    if (tail) tail.textContent = cur ? T("진행 중이에요.", "is under way.", "đang diễn ra.") : upcoming ? T("곧 시작해요.", "starts soon.", "sắp bắt đầu.") : "";
+    document.getElementById("nowStageSub").textContent = h ? [...h.childNodes].filter(n => !(n.classList && (n.classList.contains("st") || n.classList.contains("where")))).map(n => n.textContent).join("").trim() : T("모든 일정이 끝났어요.", "Everything is done.", "Mọi lịch trình đã kết thúc.");
   }
   labelStages(); document.addEventListener("langchange", labelStages);
   const dep = new Date(C.DEPART), cdb = [...document.querySelectorAll("#cd b")];
