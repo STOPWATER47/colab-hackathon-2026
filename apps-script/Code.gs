@@ -330,6 +330,16 @@ var CORE = (function () {
         return { ok: true, total: total };
       }
 
+      /* 운영자가 멘토·심사위원을 바로 등록 (신청 마감 후용) */
+      if (action === "addPerson") {
+        if (me.role !== "admin") return err("forbidden");
+        var role2 = str(p.role), em2 = lower(str(p.email, 120));
+        if (["mentor", "judge"].indexOf(role2) < 0 || !validEmail(em2) || !str(p.name)) return err("bad_input");
+        if (byEmail(em2) || admins.indexOf(em2) >= 0) return err("exists");
+        db.add("Users", { uid: newUid(), email: em2, name: str(p.name, 60), nameEn: str(p.nameEn, 80), school: str(p.org, 80), role: role2,
+          interest: "", status: "approved", teamId: "", createdAt: nowIso(), decidedAt: nowIso() });
+        return { ok: true };
+      }
       if (action === "setStatus") {
         if (me.role !== "admin") return err("forbidden");
         var target = byUid(str(p.uid)), ns = str(p.status);

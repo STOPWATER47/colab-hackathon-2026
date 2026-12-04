@@ -449,11 +449,11 @@
       <h1>${T("운영 관리", "Admin", "Quản trị")}</h1><p>${T("신청 승인, 팀·제출, 멘토링, 심사 결과를 봐요. 심사 결과는 이 화면에서만 보여요.", "Approve applications and follow teams, uploads, mentoring and results. Results are shown only here.", "Duyệt đơn, theo dõi đội, bài nộp, cố vấn và kết quả. Kết quả chỉ hiển thị tại đây.")}</p></div>
       <div class="stats stats4">${[[T("승인 대기", "Pending", "Chờ duyệt"), pend], [T("팀", "Teams", "Đội"), A.teams.length], [T("참가 학생", "Students", "Sinh viên"), n("participant", "approved")], [T("멘토 · 심사위원", "Mentors · judges", "Cố vấn · GK"), n("mentor", "approved") + n("judge", "approved")]]
         .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-      <div class="admin-body"><div class="tabs" role="tablist">${[["approve", T("신청·승인", "Applications", "Đơn đăng ký"), pend], ["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["results", T("심사 결과", "Results", "Kết quả")]]
+      <div class="admin-body"><div class="tabs" role="tablist">${[["approve", T("신청·승인", "Applications", "Đơn đăng ký"), pend], ["people", T("멘토·심사위원", "Mentors & judges", "Cố vấn & giám khảo")], ["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["results", T("심사 결과", "Results", "Kết quả")]]
         .map(([k, l, c]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}${c ? ` <b class="cnt">${c}</b>` : ""}</button>`).join("")}</div>
       <div class="panel" id="pane" role="tabpanel"></div></div>`;
     app().querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; viewAdmin(false); });
-    ({ approve: paneApprove, teams: paneTeams, mentoring: paneMentoring, results: paneResults })[tab]();
+    ({ approve: paneApprove, people: panePeople, teams: paneTeams, mentoring: paneMentoring, results: paneResults })[tab]();
   }
   const teamOf = id => A.teams.find(t => t.teamId === id);
   function paneApprove() {
@@ -470,6 +470,40 @@
       </tbody></table></div>` : `<p class="empty">${filter === "pending" ? T("기다리는 신청이 없어요.", "No pending applications.", "Không có đơn chờ duyệt.") : T("해당하는 사람이 없어요.", "Nothing here.", "Không có mục nào.")}</p>`}
     <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
     $("pane").querySelectorAll(".chips button").forEach(b => b.onclick = () => { filter = b.dataset.f; paneApprove(); });
+    $("pane").querySelectorAll(".btn-s").forEach(b => b.onclick = async () => {
+      $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = true);
+      const r = await api("setStatus", { uid: b.dataset.uid, status: b.dataset.s });
+      if (!r.ok) { $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = false); return showMsg($("aMsg"), "err", errText(r.error)); }
+      viewAdmin(true);
+    });
+  }
+  function panePeople() {
+    const ppl = A.users.filter(u => u.role === "mentor" || u.role === "judge").sort((a, b) => (a.role > b.role ? 1 : -1) || (a.name > b.name ? 1 : -1));
+    $("pane").innerHTML = `<form id="pf" novalidate><h2>${T("멘토·심사위원 추가", "Add a mentor or judge", "Thêm cố vấn hoặc giám khảo")}</h2>
+      <p class="desc">${T("등록하면 바로 그 이메일로 로그인할 수 있어요. 심사위원은 점수 입력, 멘토는 멘토링 기록 화면이 열려요.", "Once added, they can log in with that email right away. Judges get the scoring page, mentors the mentoring log.", "Sau khi thêm, họ có thể đăng nhập ngay bằng email đó. Giám khảo chấm điểm, cố vấn ghi chép buổi cố vấn.")}</p>
+      <div class="radio-row" style="margin-top:12px"><label><input type="radio" name="prole" value="judge" checked>${T("심사위원", "Judge", "Giám khảo")}</label><label><input type="radio" name="prole" value="mentor">${T("멘토", "Mentor", "Cố vấn")}</label></div>
+      <div class="grid2" style="margin-top:12px"><div class="field"><label for="pName">${T("이름", "Name", "Họ tên")}<span class="req">*</span></label><input id="pName" type="text" maxlength="60"></div>
+        <div class="field"><label for="pEmail">${T("이메일", "Email", "Email")}<span class="req">*</span></label><input id="pEmail" type="email" maxlength="120" autocomplete="off"></div>
+        <div class="field"><label for="pOrg">${T("소속 (선택)", "Organisation (optional)", "Đơn vị (không bắt buộc)")}</label><input id="pOrg" type="text" maxlength="80"></div></div>
+      <div class="actions" style="margin-top:14px"><button class="btn btn-pri" type="submit" id="pBtn">${T("추가", "Add", "Thêm")}</button></div>
+      <div class="msg" id="pMsg" role="status" tabindex="-1"></div></form>
+      <h2 style="margin-top:28px">${T("등록된 멘토·심사위원", "Registered mentors & judges", "Cố vấn & giám khảo đã đăng ký")} <span class="b-cnt">${ppl.length}</span></h2>
+      ${ppl.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("역할", "Role", "Vai trò")}</th><th>${T("이름", "Name", "Họ tên")}</th><th>${T("이메일", "Email", "Email")}</th><th>${T("상태", "Status", "Trạng thái")}</th><th></th></tr></thead><tbody>
+        ${ppl.map(u => `<tr><td><span class="role-chip" data-r="${u.role}">${T(...ROLE[u.role])}</span></td><td><b>${esc(u.name)}</b>${u.school ? `<div class="muted sm">${esc(u.school)}</div>` : ""}</td><td class="sm">${esc(u.email)}</td>
+          <td><span class="badge-st" data-k="${u.status}">${T(...STAT[u.status])}</span></td>
+          <td class="act">${u.status === "approved" ? `<button type="button" class="btn-s" data-uid="${u.uid}" data-s="rejected">${T("로그인 막기", "Disable", "Khóa")}</button>` : `<button type="button" class="btn-s ok" data-uid="${u.uid}" data-s="approved">${u.status === "pending" ? T("승인", "Approve", "Duyệt") : T("다시 허용", "Enable", "Mở lại")}</button>`}</td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="empty">${T("아직 등록된 사람이 없어요.", "No one yet.", "Chưa có ai.")}</p>`}
+      <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
+    $("pf").onsubmit = async ev => {
+      ev.preventDefault(); const m = $("pMsg");
+      const role = $("pane").querySelector("input[name=prole]:checked").value, name = $("pName").value.trim(), email = $("pEmail").value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg(m, "err", T("이름과 올바른 이메일을 적어 주세요.", "Enter a name and a valid email.", "Nhập họ tên và email hợp lệ."));
+      $("pBtn").disabled = true;
+      const r = await api("addPerson", { role, name, email, org: $("pOrg").value });
+      $("pBtn").disabled = false;
+      if (!r.ok) return showMsg(m, "err", r.error === "exists" ? T("이미 등록된 이메일이에요.", "This email is already registered.", "Email này đã được đăng ký.") : errText(r.error));
+      await viewAdmin(true);
+    };
     $("pane").querySelectorAll(".btn-s").forEach(b => b.onclick = async () => {
       $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = true);
       const r = await api("setStatus", { uid: b.dataset.uid, status: b.dataset.s });
