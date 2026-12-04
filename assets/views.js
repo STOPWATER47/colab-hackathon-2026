@@ -302,7 +302,7 @@
         <div class="field"><label for="eTitle">${T("프로젝트 제목", "Project title", "Tên dự án")}</label><input id="eTitle" type="text" maxlength="120" value="${esc(tm.title)}"></div>
         <div class="actions full"><button class="btn btn-pri" type="submit">${T("저장", "Save", "Lưu")}</button></div></form>
       <p class="sm muted" style="margin-top:14px">${T(`팀원 ${tm.members.length}/${D.teamMax}명`, `${tm.members.length}/${D.teamMax} members`, `${tm.members.length}/${D.teamMax} thành viên`)}</p>
-      <ul class="members-list">${tm.members.map(m => `<li><span class="av">${esc((m.nameEn || m.name).slice(0, 1))}</span><span><b>${esc(m.name)}</b>${m.uid === tm.leaderUid ? ` <span class="role-chip" data-r="participant">${T("팀장", "Lead", "Trưởng nhóm")}</span>` : ""}<br><span class="muted sm">${esc(m.nameEn)} · ${esc(m.school)}</span></span></li>`).join("")}</ul>
+      <ul class="members-list">${tm.members.map(m => `<li><span class="av">${esc((m.nameEn || m.name).slice(0, 1))}</span><span><b>${esc(m.name)}</b>${m.uid === tm.leaderUid ? ` <span class="role-chip" data-r="participant">${T("팀장", "Lead", "Trưởng nhóm")}</span>` : ""}</span></li>`).join("")}</ul>
       <div class="msg" id="tMsg" role="status" tabindex="-1"></div></div>
     <form class="panel" id="up" data-sec="sub" novalidate><h2>${T("결과물 올리기", "Upload your work", "Nộp bài")}</h2>
       <p class="desc">${T("팀원 누구나 올릴 수 있어요. 다시 올리면 이전 것도 남고, 가장 마지막 것이 심사 대상이에요.", "Any member can upload. Earlier uploads are kept; the latest one is judged.", "Thành viên nào cũng nộp được. Bản cũ vẫn lưu; bản mới nhất sẽ được chấm.")}</p>
@@ -368,7 +368,7 @@
 
   const teamBtns = (list, done) => `<div class="team-list" role="group">${list.map(tm => `<button type="button" data-id="${tm.teamId}" aria-pressed="${sel === tm.teamId}" class="${done(tm.teamId) ? "done" : ""}">${esc(tm.teamName)}</button>`).join("")}</div>`;
   const bindTeams = fn => app().querySelectorAll(".team-list button").forEach(b => b.onclick = () => { sel = b.dataset.id; fn(); });
-  const membersLine = tm => tm.members.map(m => `${esc(m.nameEn || m.name)} <span class="muted">(${esc(m.school)})</span>`).join(", ");
+  const membersLine = tm => tm.members.map(m => esc(m.nameEn || m.name)).join(", ");
 
   function renderMentor() {
     const tn = id => (D.teams.find(x => x.teamId === id) || {}).teamName || id, tm = D.teams.find(x => x.teamId === sel);
@@ -461,10 +461,10 @@
     const rows = A.users.filter(u => u.role !== "admin").filter(u => filter === "all" ? true : filter === "pending" ? u.status === "pending" : u.role === filter)
       .sort((a, b) => (b.status === "pending") - (a.status === "pending") || (a.createdAt < b.createdAt ? 1 : -1));
     $("pane").innerHTML = `<div class="chips">${F.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}</div>
-    ${rows.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("역할", "Role", "Vai trò")}</th><th>${T("이름", "Name", "Họ tên")}</th><th>${T("학교·소속", "University", "Trường")}</th><th>${T("이메일", "Email", "Email")}</th><th>${T("팀", "Team", "Đội")}</th><th>${T("신청일", "Applied", "Ngày")}</th><th>${T("상태", "Status", "Trạng thái")}</th><th></th></tr></thead><tbody>
+    ${rows.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("역할", "Role", "Vai trò")}</th><th>${T("이름", "Name", "Họ tên")}</th><th>${T("이메일", "Email", "Email")}</th><th>${T("팀", "Team", "Đội")}</th><th>${T("신청일", "Applied", "Ngày")}</th><th>${T("상태", "Status", "Trạng thái")}</th><th></th></tr></thead><tbody>
       ${rows.map(u => `<tr><td><span class="role-chip" data-r="${u.role}">${T(...ROLE[u.role])}</span></td>
         <td><b>${esc(u.name)}</b>${u.nameEn ? `<div class="muted sm">${esc(u.nameEn)}</div>` : ""}${u.interest ? `<div class="muted sm">${T(...(INTEREST[u.interest] || [u.interest, u.interest, u.interest]))}</div>` : ""}</td>
-        <td>${esc(u.school)}</td><td class="sm">${esc(u.email)}</td><td class="sm">${u.teamId && teamOf(u.teamId) ? esc(teamOf(u.teamId).teamName) : "–"}</td><td class="sm">${day(u.createdAt)}</td>
+        <td class="sm">${esc(u.email)}</td><td class="sm">${u.teamId && teamOf(u.teamId) ? esc(teamOf(u.teamId).teamName) : "–"}</td><td class="sm">${day(u.createdAt)}</td>
         <td><span class="badge-st" data-k="${u.status}">${T(...STAT[u.status])}</span></td>
         <td class="act">${u.status !== "approved" ? `<button type="button" class="btn-s ok" data-uid="${u.uid}" data-s="approved">${T("승인", "Approve", "Duyệt")}</button>` : ""}${u.status === "pending" ? `<button type="button" class="btn-s" data-uid="${u.uid}" data-s="rejected">${T("반려", "Reject", "Từ chối")}</button>` : ""}${u.status !== "pending" ? `<button type="button" class="btn-s ghost" data-uid="${u.uid}" data-s="pending">${T("대기로", "Undo", "Hoàn tác")}</button>` : ""}</td></tr>`).join("")}
       </tbody></table></div>` : `<p class="empty">${filter === "pending" ? T("기다리는 신청이 없어요.", "No pending applications.", "Không có đơn chờ duyệt.") : T("해당하는 사람이 없어요.", "Nothing here.", "Không có mục nào.")}</p>`}
@@ -481,7 +481,7 @@
     const latest = id => { const o = {}; A.files.filter(f => f.teamId === id).forEach(f => { if (!o[f.stage]) o[f.stage] = f; }); return o; };
     $("pane").innerHTML = A.teams.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("팀", "Team", "Đội")}</th><th>${T("팀원", "Members", "Thành viên")}</th>${C.STAGES.map(s => `<th>${esc(t(s))}</th>`).join("")}<th class="n">${T("멘토링", "Mentoring", "Cố vấn")}</th></tr></thead><tbody>
       ${A.teams.map(tm => { const f = latest(tm.teamId); return `<tr><td><b>${esc(tm.teamName)}</b><div class="muted sm">${esc(tm.title)}</div></td>
-        <td class="sm">${tm.members.map(m => `${esc(m.name)} <span class="muted">${esc(m.school)}</span>`).join("<br>")}</td>
+        <td class="sm">${tm.members.map(m => esc(m.name)).join("<br>")}</td>
         ${C.STAGES.map(s => `<td class="sm">${f[s.id] ? `✓ ${fileLink(f[s.id])}<div class="muted">${day(f[s.id].at)}</div>` : `<span class="muted">–</span>`}</td>`).join("")}
         <td class="n">${A.mentoring.filter(m => m.teamId === tm.teamId).length}</td></tr>`; }).join("")}</tbody></table></div>`
       : `<p class="empty">${T("아직 만들어진 팀이 없어요.", "No teams yet.", "Chưa có đội nào.")}</p>`;
