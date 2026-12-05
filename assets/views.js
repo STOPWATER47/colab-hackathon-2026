@@ -6,7 +6,7 @@
   const C = window.COLAB;
   const $ = id => document.getElementById(id);
   const app = () => $("app"), home = () => $("home");
-  const lang = () => window.COLAB_LANG || "ko";
+  const lang = () => window.COLAB_LANG || "en";
   const fmt = (s, o) => s ? new Date(s).toLocaleString(lang() === "ko" ? "ko-KR" : lang() === "vi" ? "vi-VN" : "en-GB", o) : "";
   const when = s => fmt(s, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const day = s => fmt(s, { month: "short", day: "numeric" });
@@ -203,7 +203,7 @@
       Session.set(r.token); Object.assign(s, { sent: false, demoCode: "" }); updateNavAuth();
       if (r.dash && r.dash.ok) { if (r.user.role === "admin") { A = r.dash; Keep.set("admin", r.dash); } else { D = r.dash; ME = r.dash.user || r.user; Keep.set("my", r.dash); } }
       location.hash = r.user.role === "admin" ? "#/admin" : "#/my";
-      api("boardList").then(b => { if (b.ok) { BOARD = b.posts; Keep.set("board", BOARD); } }); /* 게시판 미리 받아 두기 */
+      api("boardList").then(b => { if (b.ok) gotBoard(b.posts); }); /* 게시판 미리 받아 두기 */
     };
     if (s.sent) {
       $("lResend").onclick = request;
@@ -600,7 +600,25 @@
 
 
   /* ---------- 게시판 (문의) — 글 + 댓글 ---------- */
-  let BOARD = Keep.get("board"), bq = "", POSTS = {};
+  /* 게시판은 공개 데이터라 브라우저에 오래 보관해 두고 (다음 방문에도) 바로 보여 준 뒤 뒤에서 새로 받음 */
+  const Pub = {
+    get(k) { try { return JSON.parse(localStorage.getItem("cp:" + k) || "null"); } catch (e) { return null; } },
+    set(k, d) { try { localStorage.setItem("cp:" + k, JSON.stringify(d)); } catch (e) {} }
+  };
+  let BOARD = Keep.get("board") || Pub.get("board"), bq = "", POSTS = Pub.get("posts") || {};
+  const savePosts = () => { const keep = {}; Object.keys(POSTS).slice(-30).forEach(k => keep[k] = POSTS[k]); Pub.set("posts", keep); };
+  const gotBoard = posts => { BOARD = posts; Keep.set("board", BOARD); Pub.set("board", BOARD); prefetchPosts(); };
+  /* 목록 위쪽 글 몇 개는 미리 받아 둠: 글을 눌렀을 때 기다리지 않게 */
+  let prefetching = false;
+  function prefetchPosts() {
+    if (prefetching || !BOARD) return; prefetching = true;
+    /* 아직 없거나 댓글 수가 달라진 글만 받음 */
+    const ids = BOARD.slice(0, 8).filter(x => !POSTS[x.id] || POSTS[x.id].comments.length !== x.comments).map(x => x.id);
+    if (!ids.length) { prefetching = false; return; }
+    Promise.all(ids.map(id => api("boardGet", { id }).then(r => { if (r.ok) POSTS[id] = r.post; }))).then(() => { savePosts(); prefetching = false; });
+  }
+  /* 첫 화면이 뜬 뒤 조용히 게시판을 받아 둠 (서버도 미리 깨워 둠) */
+  setTimeout(() => { if (!/^#\/board/.test(location.hash)) api("boardList").then(b => { if (b.ok) gotBoard(b.posts); }); }, 400);
   let SEQ = 0; /* 화면을 옮기면 늦게 도착한 응답은 버림 */
   const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000);
     if (m < 60) return T(`${Math.max(1, m)}분 전`, `${Math.max(1, m)} min ago`, `${Math.max(1, m)} phút trước`);
@@ -614,7 +632,7 @@
   async function viewBoard(reload) {
     const id = (location.hash.split("/")[2] || "").split("?")[0];
     if (id) return viewPost(id);
-    if (reload || !BOARD) { app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`; const my = SEQ; const r = await api("boardList"); if (my !== SEQ) return; BOARD = r.ok ? r.posts : []; if (r.ok) Keep.set("board", BOARD); }
+    if (reload || !BOARD) { app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`; const my = SEQ; const r = await api("boardList"); if (my !== SEQ) return; if (r.ok) gotBoard(r.posts); else BOARD = []; }
     const logged = !!Session.get();
     const listHTML = () => { const list = BOARD.filter(x => !bq || x.title.toLowerCase().includes(bq.toLowerCase())); return list.length ? `<ul class="b-list">${list.map(x => `<li class="${x.notice ? "is-notice" : ""}"><a href="#/board/${x.id}">${av(x.author, x.notice)}<div class="b-main">
           <div class="b-tags">${x.notice ? `<span class="tag-notice">${T("공지", "Notice", "Thông báo")}</span>` : `<span class="tag-gen">${T("일반", "General", "Chung")}</span>`}</div>
@@ -650,8 +668,8 @@
       return;
     }
     app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`;
-    if (POSTS[id]) { const pp = POSTS[id]; delete POSTS[id]; return renderPost(pp); }
-    const my = SEQ; const r = await api("boardGet", { id }); if (my !== SEQ) return;
+    if (POSTS[id]) { renderPost(POSTS[id]); const my0 = SEQ; api("boardGet", { id }).then(r => { if (my0 !== SEQ || !r.ok || busyTyping()) return; POSTS[id] = r.post; savePosts(); renderPost(r.post); }); return; }
+    const my = SEQ; const r = await api("boardGet", { id }); if (my !== SEQ) return; if (r.ok) { POSTS[id] = r.post; savePosts(); }
     if (!r.ok) { app().innerHTML = boardHead() + `<div class="panel"><p class="empty">${T("글을 찾지 못했어요.", "Post not found.", "Không tìm thấy bài viết.")}</p><a class="linkish" href="#/board">${T("목록으로", "Back to list", "Về danh sách")}</a></div>`; return; }
     renderPost(r.post);
   }
@@ -676,17 +694,17 @@
       if (!$("cBody").value.trim()) return $("cBody").focus();
       const r = await api("boardComment", { id: x.id, body: $("cBody").value });
       if (!r.ok) return showMsg($("cMsg"), "err", errText(r.error));
-      renderPost(r.post);
+      POSTS[x.id] = r.post; savePosts(); renderPost(r.post);
     };
-    app().querySelectorAll("[data-cdel]").forEach(b => b.onclick = async () => { const r = await api("commentDelete", { id: b.dataset.cdel }); if (r.ok) renderPost(r.post); });
-    const pd = $("pDel"); if (pd) pd.onclick = async () => { const r = await api("boardDelete", { id: x.id }); if (r.ok) { if (BOARD) BOARD = BOARD.filter(z => z.id !== x.id); location.hash = "#/board"; } };
+    app().querySelectorAll("[data-cdel]").forEach(b => b.onclick = async () => { const r = await api("commentDelete", { id: b.dataset.cdel }); if (r.ok) { POSTS[x.id] = r.post; savePosts(); renderPost(r.post); } });
+    const pd = $("pDel"); if (pd) pd.onclick = async () => { const r = await api("boardDelete", { id: x.id }); if (r.ok) { if (BOARD) gotBoard(BOARD.filter(z => z.id !== x.id)); delete POSTS[x.id]; savePosts(); location.hash = "#/board"; } };
   }
 
   /* ---------- 라우터 ---------- */
   async function refreshBg(kind) {
     const my = SEQ;
     const r = await api(kind === "board" ? "boardList" : "dash"); if (my !== SEQ || !r.ok) return;
-    if (kind === "board") { BOARD = r.posts; Keep.set("board", BOARD); if (!busyTyping()) viewBoard(false); return; }
+    if (kind === "board") { gotBoard(r.posts); if (!busyTyping() && !(location.hash.split("/")[2])) viewBoard(false); return; }
     if (kind === "admin") { if (r.user && r.user.role !== "admin") return; A = r; Keep.set("admin", r); if (!busyTyping()) viewAdmin(false); return; }
     if (r.user) ME = r.user; D = r; Keep.set("my", r); if (!busyTyping()) viewMy(false, "submit");
   }

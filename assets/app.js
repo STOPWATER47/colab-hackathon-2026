@@ -22,11 +22,11 @@
     <nav class="nav" id="nav">${navItems.map(([h, ko, en, vi]) =>
       `<a href="${h}"${h === "#/submit" ? " data-sub-link" : ""} data-en="${en}" data-vi="${vi}">${ko}</a>`).join("")}<span class="nav-auth" id="navAuth"></span></nav>
     <div class="lang">
-      <button class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="언어 선택 / Chọn ngôn ngữ / Language"><img alt="" src="assets/flags/kr.svg"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language / Chọn ngôn ngữ / 언어 선택"><img alt="" src="assets/flags/gb.svg"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <ul class="lang-menu" role="menu" hidden>
-        <li><button role="menuitemradio" data-l="ko" aria-checked="false"><img alt="" src="assets/flags/kr.svg">한국어</button></li>
-        <li><button role="menuitemradio" data-l="vi" aria-checked="false"><img alt="" src="assets/flags/vn.svg">Tiếng Việt</button></li>
         <li><button role="menuitemradio" data-l="en" aria-checked="false"><img alt="" src="assets/flags/gb.svg">English</button></li>
+        <li><button role="menuitemradio" data-l="vi" aria-checked="false"><img alt="" src="assets/flags/vn.svg">Tiếng Việt</button></li>
+        <li><button role="menuitemradio" data-l="ko" aria-checked="false"><img alt="" src="assets/flags/kr.svg">한국어</button></li>
       </ul>
     </div></div>`;
   document.body.prepend(header);
@@ -59,7 +59,6 @@
     });
     header.querySelectorAll(".lang-menu button").forEach(b => b.setAttribute("aria-checked", b.dataset.l === l));
     header.querySelector(".lang-btn img").src = `assets/flags/${FLAG[l]}.svg`;
-    store.set("colab-lang", l);
     window.COLAB_LANG = l;
     document.dispatchEvent(new CustomEvent("langchange", { detail: l }));
   }
@@ -67,14 +66,14 @@
   const lb = header.querySelector(".lang-btn"), lm = header.querySelector(".lang-menu");
   const openMenu = o => { lm.hidden = !o; lb.setAttribute("aria-expanded", o); if (o) lm.querySelector('[aria-checked="true"]')?.focus(); };
   lb.addEventListener("click", e => { e.stopPropagation(); openMenu(lm.hidden); });
-  lm.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.l); openMenu(false); lb.focus(); }));
+  lm.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.l); store.set("colab-lang-pick", b.dataset.l); openMenu(false); lb.focus(); }));
   document.addEventListener("click", e => { if (!lm.hidden && !header.querySelector(".lang").contains(e.target)) openMenu(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !lm.hidden) { openMenu(false); lb.focus(); } });
-  window.t = (o, p = "") => { const l = window.COLAB_LANG || "ko"; return o[p + l] || o[p + "en"] || o[p + "ko"]; };
-  window.T = (ko, en, vi) => { const l = window.COLAB_LANG || "ko"; return l === "ko" ? ko : l === "vi" ? (vi || en) : en; };
-  window.reTranslate = () => setLang(window.COLAB_LANG || "ko");
+  window.t = (o, p = "") => { const l = window.COLAB_LANG || "en"; return o[p + l] || o[p + "en"] || o[p + "ko"]; };
+  window.T = (ko, en, vi) => { const l = window.COLAB_LANG || "en"; return l === "ko" ? ko : l === "vi" ? (vi || en) : en; };
+  window.reTranslate = () => setLang(window.COLAB_LANG || "en");
   const q = new URLSearchParams(location.search).get("lang");
-  document.addEventListener("DOMContentLoaded", () => setLang(["ko", "vi", "en"].includes(q) ? q : store.get("colab-lang", "ko")));
+  document.addEventListener("DOMContentLoaded", () => setLang(["ko", "vi", "en"].includes(q) ? q : store.get("colab-lang-pick", "en")));
 
   /* ---------- 서버 연결 (Apps Script). 주소가 비어 있으면 데모 모드: 같은 로직을 이 브라우저 안에서 ---------- */
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -139,7 +138,7 @@
   }) : null;
 
   window.api = async function (action, payload = {}) {
-    const body = { action, token: Session.get(), lang: window.COLAB_LANG || "ko", ...payload };
+    const body = { action, token: Session.get(), lang: window.COLAB_LANG || "en", ...payload };
     let r;
     if (DEMO) {
       await sleep(250);
