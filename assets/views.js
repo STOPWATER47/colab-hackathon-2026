@@ -15,7 +15,7 @@
   const fileLink = f => f.url && !f.url.startsWith("#") ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name);
   const ROLE = { participant: ["참가 학생", "Student", "Sinh viên"], judge: ["심사위원", "Judge", "Giám khảo"], mentor: ["멘토", "Mentor", "Cố vấn"], admin: ["운영팀", "Organiser", "Ban tổ chức"] };
   const STAT = { pending: ["승인 대기", "Pending", "Chờ duyệt"], approved: ["승인", "Approved", "Đã duyệt"], rejected: ["반려", "Rejected", "Từ chối"] };
-  const INTEREST = { energy: ["에너지", "Energy", "Năng lượng"], circular: ["자원순환", "Circular economy", "Tuần hoàn tài nguyên"], env: ["환경", "Environment", "Môi trường"], undecided: ["아직 모름", "Not sure yet", "Chưa chắc"] };
+  const INTEREST = { energy: ["에너지", "Energy", "Năng lượng"], circular: ["자원순환", "Circular economy", "Tuần hoàn tài nguyên"], env: ["환경", "Environment", "Môi trường"], undecided: ["아직 모름", "Not sure yet", "Chưa xác định"] };
   const contactBox = () => `<div class="box"><p class="help">${T("문의", "Questions?", "Thắc mắc?")} · <a href="#/board">${T("게시판", "Q&A board", "Hỏi đáp")}</a></p></div>`;
 
   const FLOW = [
@@ -51,18 +51,18 @@
       const end = new Date(r.due + "T23:59:59+09:00");
       const k = end < now ? "done" : (!curSet ? (curSet = true, "cur") : "next");
       const lbl = k === "done" ? T("마감", "Closed", "Đã đóng") : k === "cur" ? T("진행중", "Now", "Đang diễn ra") : T("예정", "Upcoming", "Sắp tới");
-      const d = r.due.slice(5).replace("-", ".");
+      const d = r.due.slice(5).replace("-", "."), dv = r.due.slice(8) + "/" + r.due.slice(5, 7);
       return `<li class="round" data-k="${k}"><div><span class="r-n">#${r.n}</span><span class="st" data-k="${k}">${lbl}</span></div>
         <div class="r-body"><b>${T(`온라인 팀빌딩 #${r.n} 결과보고서`, `Online Co-Lab #${r.n} report`, `Báo cáo Co-Lab trực tuyến #${r.n}`)}</b>
-        <small>${T(`마감 ${d} 23:59 (한국 시간)`, `Due ${d}, 23:59 (Korea time)`, `Hạn 23:59 ngày ${d} (giờ Hàn Quốc)`)}</small></div>
+        <small>${T(`마감 ${d} 23:59 (한국 시간)`, `Due ${d}, 23:59 (Korea time)`, `Hạn 23:59 ngày ${dv} (giờ Hàn Quốc)`)}</small></div>
         <a class="btn ${k === "cur" ? "btn-pri" : "btn-line"} btn-sm" href="${C.ONLINE_FORM}" target="_blank" rel="noopener">${T("제출하기", "Submit", "Nộp")}</a></li>`;
     }).join("");
-    app().innerHTML = heroHTML("", T("온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"),
+    app().innerHTML = heroHTML("", T("온라인 팀빌딩", "Online team building", "Hoạt động nhóm trực tuyến"),
       T("팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Each team meets online three times and submits a report through Google Forms after each round.", "Mỗi đội họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần.")) +
       `<div class="panel"><ol class="rounds">${rows}</ol></div>
       <div class="panel"><h2>${T("평가에 반영돼요", "This counts toward judging", "Được tính vào điểm")}</h2>
         <ul class="rules" style="margin-top:10px">
-          <li>${T("팀빌딩 참여도 10점: 3회 출석률(팀원 평균)", "Team-building participation, 10 pts: attendance at the 3 sessions (team average)", "Mức tham gia lập đội, 10 điểm: tỷ lệ tham dự 3 buổi (trung bình đội)")}</li>
+          <li>${T("팀빌딩 참여도 10점: 3회 출석률(팀원 평균)", "Team-building participation, 10 pts: attendance at the 3 sessions (team average)", "Mức tham gia hoạt động nhóm, 10 điểm: tỷ lệ tham dự 3 buổi (trung bình đội)")}</li>
           <li>${T("사전 과제 결과물 15점: 문제 정의, 자료 조사, 아이디어 초안", "Pre-assignment deliverable, 15 pts: problem definition, research and initial idea", "Bài tập trước sự kiện, 15 điểm: xác định vấn đề, nghiên cứu và ý tưởng ban đầu")}</li>
           <li>${T("기한 준수 및 온라인 소통 5점", "Deadline compliance & online communication, 5 pts", "Đúng hạn & trao đổi trực tuyến, 5 điểm")}</li>
         </ul>
@@ -99,7 +99,7 @@
           <div class="field"><label for="aName">${T("이름", "Name", "Họ tên")}<span class="req">*</span></label><input id="aName" type="text" maxlength="60" autocomplete="name"></div>
           <div class="field"><label for="aNameEn">${T("영문 이름", "Name in English", "Họ tên (tiếng Anh)")}<span class="req" data-only="participant">*</span></label><input id="aNameEn" type="text" maxlength="80" placeholder="Hong Gildong"><span class="hint">${T("명찰과 서로 부를 때 써요", "Used on name tags", "Dùng cho bảng tên")}</span></div>
           <div class="field full"><label for="aEmail">${T("이메일", "Email", "Email")}<span class="req">*</span></label><input id="aEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@email.com"><span class="hint">${T("로그인 인증코드를 이 주소로 보내요. 자주 확인하는 메일로 적어 주세요.", "Your login code goes here, so use an inbox you check.", "Mã đăng nhập sẽ gửi đến đây, hãy dùng email bạn hay kiểm tra.")}</span></div>
-          <div class="field" data-for="participant"><label for="aSchool">${T("학교", "University", "Trường")}<span class="req">*</span></label><input id="aSchool" type="text" maxlength="80" list="schoolList" autocomplete="organization" placeholder="${T("예: 제주대학교", "e.g. Jeju National University", "VD: VKU")}"><datalist id="schoolList"><option value="Jeju National University (JNU)"><option value="VKU (Vietnam–Korea University of ICT)"></datalist><span class="hint">${T("학교 이름을 직접 적어 주세요", "Type your university's name", "Nhập tên trường của bạn")}</span></div>
+          <div class="field" data-for="participant"><label for="aSchool">${T("학교", "University", "Trường")}<span class="req">*</span></label><input id="aSchool" type="text" maxlength="80" list="schoolList" autocomplete="organization" placeholder="${T("예: 제주대학교", "e.g. Jeju National University", "VD: Đại học Quốc gia Jeju")}"><datalist id="schoolList"><option value="Jeju National University (JNU)"><option value="VKU (Vietnam–Korea University of ICT)"></datalist><span class="hint">${T("학교 이름을 직접 적어 주세요", "Type your university's name", "Nhập tên trường của bạn")}</span></div>
           <div class="field" data-for="mentor judge" hidden><label for="aOrg">${T("소속", "Affiliation", "Đơn vị")}<span class="req">*</span></label><input id="aOrg" type="text" maxlength="80" placeholder="${T("학교, 회사 등", "University, company…", "Trường, công ty…")}"></div>
           <div class="field" data-for="participant"><label for="aInt">${T("관심 분야 (선택)", "Interest (optional)", "Lĩnh vực quan tâm (tùy chọn)")}</label>
             <select id="aInt"><option value="">–</option>${Object.keys(INTEREST).map(k => `<option value="${k}">${T(...INTEREST[k])}</option>`).join("")}</select><span class="hint">${T("팀을 짤 때 서로 참고해요", "Helps when forming teams", "Giúp khi lập đội")}</span></div>
@@ -231,7 +231,7 @@
     if (!Session.get()) {
       const sub = MODE === "submit";
       app().innerHTML = heroHTML("", sub ? T("최종결과물 제출", "Final submission", "Nộp bài cuối") : T("팀빌딩", "Team building", "Lập đội"),
-        sub ? T("12.28 23:59(한국 시간)까지 최종 발표자료를 올려요.", "Upload your final presentation by 12.28, 23:59 (Korea time).", "Nộp bài thuyết trình cuối trước 23:59 ngày 12.28 (giờ Hàn Quốc).") : T("팀장은 팀을 만들고, 팀원은 모집 중인 팀에 합류 신청해요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên xin tham gia.")) +
+        sub ? T("12.28 23:59(한국 시간)까지 최종 발표자료를 올려요.", "Upload your final presentation by 12.28, 23:59 (Korea time).", "Nộp bài thuyết trình cuối trước 23:59 ngày 28/12 (giờ Hàn Quốc).") : T("팀장은 팀을 만들고, 팀원은 모집 중인 팀에 합류 신청해요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên xin tham gia.")) +
         `<div class="panel need-login"><h2>${T("로그인이 필요해요", "Please log in", "Cần đăng nhập")}</h2>
         <p class="desc">${sub ? T("참가자로 등록된 이메일로 로그인하면 제출할 수 있어요.", "Log in with your registered email to submit.", "Đăng nhập bằng email đã đăng ký để nộp bài.") : T("팀빌딩은 승인된 참가자만 로그인해서 할 수 있어요.", "Only approved participants can form teams after logging in.", "Chỉ người tham gia đã được duyệt mới lập đội sau khi đăng nhập.")}</p>
         <div class="actions"><a class="btn btn-pri" href="#/login">${T("로그인", "Log in", "Đăng nhập")}</a></div></div>`;
@@ -248,7 +248,7 @@
       D = d; Keep.set("my", d); if (ME.role !== "participant" && !sel && D.teams.length) sel = D.teams[0].teamId;
     }
     const lead = {
-      participant: MODE === "submit" ? T("12.28 23:59(한국 시간)까지 최종 발표자료를 올려 주세요. 팀원 누구나 올릴 수 있고, 마지막에 올린 것이 심사 대상이에요.", "Upload your final presentation by 12.28, 23:59 (Korea time). Any member can upload; the latest one is judged.", "Hãy nộp bài thuyết trình cuối trước 23:59 ngày 12.28 (giờ Hàn Quốc). Thành viên nào cũng nộp được; bản mới nhất sẽ được chấm.")
+      participant: MODE === "submit" ? T("12.28 23:59(한국 시간)까지 최종 발표자료를 올려 주세요. 팀원 누구나 올릴 수 있고, 마지막에 올린 것이 심사 대상이에요.", "Upload your final presentation by 12.28, 23:59 (Korea time). Any member can upload; the latest one is judged.", "Hãy nộp bài thuyết trình cuối trước 23:59 ngày 28/12 (giờ Hàn Quốc). Thành viên nào cũng nộp được; bản mới nhất sẽ được chấm.")
         : D.team ? T("팀 정보와 팀원, 합류 신청, 멘토링 기록을 확인하세요.", "See your team, members, join requests and mentoring notes.", "Xem đội, thành viên, yêu cầu tham gia và ghi chú cố vấn.")
         : T("팀장이면 팀을 만들고, 팀원이면 모집 중인 팀에 합류 신청을 보내세요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên gửi yêu cầu tham gia."),
       mentor: T("팀을 고르고 멘토링 내용을 기록하세요.", "Pick a team and log your session.", "Chọn đội và ghi lại buổi cố vấn."),
@@ -319,7 +319,7 @@
       <ul class="members-list">${tm.members.map(m => `<li><span class="av">${esc((m.nameEn || m.name).slice(0, 1))}</span><span><b>${esc(m.name)}</b>${m.uid === tm.leaderUid ? ` <span class="role-chip" data-r="participant">${T("팀장", "Lead", "Trưởng nhóm")}</span>` : ""}</span></li>`).join("")}</ul>
       <div class="msg" id="tMsg" role="status" tabindex="-1"></div></div>
     ${C.STAGES.every(st => st.due && Date.now() > new Date(st.due + "T23:59:59+09:00").getTime())
-      ? `<div class="panel" data-sec="sub"><h2>${T("제출이 마감됐어요", "Submissions are closed", "Đã hết hạn nộp bài")}</h2><p class="desc">${T("최종 발표자료 제출은 12.28 23:59(한국 시간)에 마감됐어요. 아래에서 낸 파일을 확인할 수 있어요.", "Final presentations closed on 12.28 at 23:59 (Korea time). You can still see what your team submitted below.", "Hạn nộp đã kết thúc lúc 23:59 ngày 12.28 (giờ Hàn Quốc). Bạn vẫn xem được bài đã nộp bên dưới.")}</p></div>`
+      ? `<div class="panel" data-sec="sub"><h2>${T("제출이 마감됐어요", "Submissions are closed", "Đã hết hạn nộp bài")}</h2><p class="desc">${T("최종 발표자료 제출은 12.28 23:59(한국 시간)에 마감됐어요. 아래에서 낸 파일을 확인할 수 있어요.", "Final presentations closed on 12.28 at 23:59 (Korea time). You can still see what your team submitted below.", "Hạn nộp đã kết thúc lúc 23:59 ngày 28/12 (giờ Hàn Quốc). Bạn vẫn xem được bài đã nộp bên dưới.")}</p></div>`
       : ""}
     <form class="panel" id="up" data-sec="${C.STAGES.every(st => st.due && Date.now() > new Date(st.due + "T23:59:59+09:00").getTime()) ? "closed" : "sub"}" novalidate><h2>${T("결과물 올리기", "Upload your work", "Nộp bài")}</h2>
       <p class="desc">${T("팀원 누구나 올릴 수 있어요. 다시 올리면 이전 것도 남고, 가장 마지막 것이 심사 대상이에요.", "Any member can upload. Earlier uploads are kept; the latest one is judged.", "Thành viên nào cũng nộp được. Bản cũ vẫn lưu; bản mới nhất sẽ được chấm.")}</p>
@@ -339,7 +339,7 @@
       ${D.mentoring.length ? `<ul class="notes">${D.mentoring.map(r => `<li><div class="n-meta"><b>${esc(r.date)}</b> · ${modeName(r.mode)} · ${esc(r.mentorName)}</div><p>${esc(r.content)}</p></li>`).join("")}</ul>`
         : `<p class="empty">${T("멘토가 기록을 남기면 여기에 보여요.", "Notes from mentors will appear here.", "Ghi chú của cố vấn sẽ hiện ở đây.")}</p>`}</div>
     <p class="leave" data-sec="team"><button class="linkish danger" type="button" id="leave">${T("팀 나가기", "Leave team", "Rời đội")}</button></p>`;
-    $("side").innerHTML = `<div class="box"><h3>${T("단계별 마감", "Deadlines", "Hạn nộp")}</h3><dl>${C.STAGES.map(s => `<dt>${esc(t(s))}</dt><dd>${s.due ? s.due.slice(5).replace("-", ".") : T("추후 공지", "TBA", "Sẽ thông báo")}</dd>`).join("")}</dl></div>
+    $("side").innerHTML = `<div class="box"><h3>${T("단계별 마감", "Deadlines", "Hạn nộp")}</h3><dl>${C.STAGES.map(s => `<dt>${esc(t(s))}</dt><dd>${s.due ? (lang() === "vi" ? s.due.slice(8) + "/" + s.due.slice(5, 7) : s.due.slice(5).replace("-", ".")) : T("추후 공지", "TBA", "Sẽ thông báo")}</dd>`).join("")}</dl></div>
       <div class="box"><h3>${T("알아두기", "Good to know", "Lưu ý")}</h3><ul><li>${T("올린 파일은 심사위원이 볼 수 있어요", "Judges can open your uploads", "Giám khảo xem được tệp đã nộp")}</li><li>${T("멘토링 기록은 우리 팀과 운영팀만 봐요", "Only your team and organisers see mentoring notes", "Chỉ đội bạn và BTC xem ghi chú cố vấn")}</li></ul></div>` + contactBox();
 
     if (isLead) $("tEditBtn").onclick = () => { $("tEdit").hidden = !$("tEdit").hidden; };
@@ -474,7 +474,7 @@
     const pend = A.users.filter(u => u.status === "pending").length, n = (r, s) => A.users.filter(x => x.role === r && x.status === s).length;
     app().innerHTML = `<div class="page-head card"><span class="tag">${T("운영팀 전용", "Organisers only", "Chỉ ban tổ chức")}</span>
       <h1>${T("운영 관리", "Admin", "Quản trị")}</h1><p>${T("팀별 제출물, 심사 결과, 멘토링 기록을 보고 멘토·심사위원을 관리해요. 심사 결과는 이 화면에서만 보여요.", "See team uploads, results and mentoring notes, and manage mentors and judges. Results are shown only here.", "Xem bài nộp, kết quả và ghi chú cố vấn của các đội, quản lý cố vấn và giám khảo. Kết quả chỉ hiển thị ở đây.")}</p></div>
-      <div class="stats stats4">${[[T("승인 대기", "Pending", "Chờ duyệt"), pend], [T("팀", "Teams", "Đội"), A.teams.length], [T("참가 학생", "Students", "Sinh viên"), n("participant", "approved")], [T("멘토 · 심사위원", "Mentors · judges", "Cố vấn · GK"), n("mentor", "approved") + n("judge", "approved")]]
+      <div class="stats stats4">${[[T("승인 대기", "Pending", "Chờ duyệt"), pend], [T("팀", "Teams", "Đội"), A.teams.length], [T("참가 학생", "Students", "Sinh viên"), n("participant", "approved")], [T("멘토 · 심사위원", "Mentors · judges", "Cố vấn · Giám khảo"), n("mentor", "approved") + n("judge", "approved")]]
         .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
       <div class="admin-body"><div class="tabs" role="tablist">${[["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["results", T("심사 결과", "Results", "Kết quả")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["people", T("사람 관리", "People", "Thành viên"), pend]]
         .map(([k, l, c]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}${c ? ` <b class="cnt">${c}</b>` : ""}</button>`).join("")}</div>
@@ -589,7 +589,7 @@
     const G = C.CRITERIA_GROUPS, gsum = (x, g) => { const ids = C.CRITERIA.filter(c => c.g === g.id).map(c => c.id); if (ids.every(id => x.per[id] == null)) return null; return ids.reduce((a, id) => a + (x.per[id] || 0), 0); };
     $("pane").innerHTML = `<p class="desc" style="margin:0 0 16px">${T("운영팀만 볼 수 있어요. 순위는 심사위원별 합계 점수의 평균으로 정하고, 점수가 들어온 팀부터 순위가 붙어요.", "Only organisers can see this. Teams are ranked by the average of each judge's total, once they have scores.", "Chỉ ban tổ chức xem được. Xếp hạng theo trung bình tổng điểm của từng giám khảo, khi đội đã có điểm.")}</p>
     ${R.length && !R.some(x => x.avg != null) ? `<p class="empty" style="margin:0 0 12px">${T("아직 들어온 점수가 없어요.", "No scores yet.", "Chưa có điểm.")}</p>` : ""}
-    ${R.length ? `<div class="tbl-wrap"><table class="adm res"><thead><tr><th class="nw">${T("순위", "Rank", "Hạng")}</th><th class="tm">${T("팀", "Team", "Đội")}</th>${G.map(g => `<th class="n">${esc(t(g))}<div class="muted">/${g.max}</div></th>`).join("")}<th class="n nw">${T("평균", "Avg", "TB")}<div class="muted">/100</div></th><th class="n nw">${T("심사 수", "Judges", "Số GK")}</th></tr></thead><tbody>
+    ${R.length ? `<div class="tbl-wrap"><table class="adm res"><thead><tr><th class="nw">${T("순위", "Rank", "Hạng")}</th><th class="tm">${T("팀", "Team", "Đội")}</th>${G.map(g => `<th class="n">${esc(t(g))}<div class="muted">/${g.max}</div></th>`).join("")}<th class="n nw">${T("평균", "Avg", "TB")}<div class="muted">/100</div></th><th class="n nw">${T("심사 수", "Judges", "Số giám khảo")}</th></tr></thead><tbody>
       ${R.map((x, i) => `<tr><td>${x.avg == null ? "" : i + 1}</td><td class="tm"><b>${esc(x.teamName)}</b><div class="muted sm">${esc(x.title)}</div>
         ${x.avg != null ? `<details class="mem"><summary>${T("항목별 점수", "By criterion", "Theo tiêu chí")}</summary><ul class="crit-mini">${C.CRITERIA.map(c => `<li><span>${esc(t(c))}</span><b>${fx(x.per[c.id])}<span class="muted"> /${c.max}</span></b></li>`).join("")}</ul></details>` : ""}
         ${x.detail.length ? `<details class="mem"><summary>${T("심사위원별", "By judge", "Theo giám khảo")}</summary>${x.detail.map(d => `${esc(d.judge)} · <b>${d.total}</b>${d.comment ? `<div class="muted">${esc(d.comment)}</div>` : ""}`).join("<br>")}</details>` : ""}</td>
@@ -676,7 +676,7 @@
   function renderPost(x) {
     const logged = !!Session.get();
     app().innerHTML = `<div class="panel post">
-      <a class="linkish back" href="#/board">← ${T("목록", "All posts", "Danh sách")}</a>
+      <a class="linkish back" href="#/board">← ${T("목록", "All posts", "Tất cả bài viết")}</a>
       <div class="b-tags" style="margin-top:14px">${x.notice ? `<span class="tag-notice">${T("공지", "Notice", "Thông báo")}</span>` : `<span class="tag-gen">${T("일반", "General", "Chung")}</span>`}</div>
       <h1 class="post-t">${esc(x.title)}</h1>
       <div class="post-by">${av(x.author, x.notice)}<span><b>${esc(x.author)}</b><span class="b-meta">${when(x.at)}</span></span>
@@ -735,7 +735,7 @@
       if (navA) navA.setAttribute("aria-current", "page");
       if (name !== "my") ME = name === "admin" ? ME : ME; // keep cache
       VIEWS[name](); window.scrollTo(0, 0);
-      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
+      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("온라인 팀빌딩", "Online team building", "Hoạt động nhóm trực tuyến"), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
     } else {
       document.title = T("Global Co-Lab 넷제로 해커톤 2026", "Global Co-Lab Net-Zero Hackathon 2026", "Hackathon Net-Zero Global Co-Lab 2026");
       const id = h.replace(/^#\/?/, "");

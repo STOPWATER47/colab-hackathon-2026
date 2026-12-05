@@ -10,7 +10,7 @@
   const navItems = [
     ["#about", "대회안내", "About", "Thông tin"],
     ["#/teams", "참가팀", "Teams", "Các đội"],
-    ["#/online", "온라인 팀빌딩", "Online team building", "Lập đội trực tuyến"],
+    ["#/online", "온라인 팀빌딩", "Online team building", "Hoạt động nhóm trực tuyến"],
     ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
     ["#/board", "게시판", "Q&A board", "Hỏi đáp"]
   ];
@@ -43,7 +43,7 @@
   nav.addEventListener("click", e => { if (e.target.closest("a")) { nav.classList.remove("open"); mb.setAttribute("aria-expanded", false); } });
 
   const footer = document.createElement("footer");
-  footer.innerHTML = `<div class="wrap"><span>© 2026 Global Co-Lab</span><span><span data-en="Hosted by Jeju National University · Vietnam-Korea University of Information and Communication Technology (VKU)" data-vi="Chủ trì: Đại học Quốc gia Jeju · Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (VKU)">주최 제주대학교 · 다낭 정보통신기술대학교(VKU)</span> · <span data-en="Organised by JNU Glocal University Project Group" data-vi="Tổ chức: Ban Dự án Glocal, ĐH Quốc gia Jeju">주관 제주대학교 글로컬사업단</span> · <span data-en="Sponsored by JNU Center for AI Convergence · SW교육혁신센터" data-vi="Tài trợ: Trung tâm Hội tụ AI, ĐH Quốc gia Jeju · SW교육혁신센터">후원 제주대학교 AI융합원 · SW교육혁신센터</span></span><span><a href="#/board" data-en="Questions: Q&amp;A board" data-vi="Hỏi đáp: bảng câu hỏi">문의는 게시판으로</a></span></div>`;
+  footer.innerHTML = `<div class="wrap"><span>© 2026 Global Co-Lab</span><span><span data-en="Hosted by Jeju National University · Vietnam-Korea University of Information and Communication Technology (VKU)" data-vi="Chủ trì: Đại học Quốc gia Jeju · Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (VKU)">주최 제주대학교 · 다낭 정보통신기술대학교(VKU)</span> · <span data-en="Organised by JNU Glocal University Project Group" data-vi="Tổ chức: Ban Dự án Đại học Glocal, ĐH Quốc gia Jeju">주관 제주대학교 글로컬사업단</span> · <span data-en="Sponsored by JNU Center for AI Convergence · SW Education Innovation Center" data-vi="Tài trợ: Trung tâm Hội tụ AI, ĐH Quốc gia Jeju · Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)">후원 제주대학교 AI융합원 · SW교육혁신센터</span></span><span><a href="#/board" data-en="Questions: Q&amp;A board" data-vi="Hỏi đáp: bảng câu hỏi">문의는 게시판으로</a></span></div>`;
   document.body.append(footer);
 
   /* ---------- 언어: 한국어 / 베트남어 / 영어 (국기 버튼) ---------- */
@@ -173,9 +173,9 @@
 
   /* 참가 가이드 팝업 (메인 첫 방문 시) */
   const GUIDE = [
-    ["온라인 팀빌딩 #1~#3", "Online team building #1–#3", "Lập đội trực tuyến #1–#3", "팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Meet online three times as a team and submit a report through Google Forms after each round.", "Họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần."],
-    ["현지 해커톤", "On-site hackathon", "Hackathon trực tiếp", "12.27~12.29, 다낭 VKU에서 진행해요.", "12.27–12.29 at VKU, Da Nang.", "12.27–12.29 tại VKU, Đà Nẵng."],
-    ["최종결과물 제출", "Final submission", "Nộp bài cuối", "로그인해서 12.28 23:59(한국 시간)까지 최종 발표자료를 올려요.", "Log in and upload your final presentation by 12.28, 23:59 (Korea time).", "Đăng nhập và nộp bài thuyết trình cuối trước 23:59 ngày 12.28 (giờ Hàn Quốc)."]
+    ["온라인 팀빌딩 #1~#3", "Online team building #1–#3", "Hoạt động nhóm trực tuyến #1–#3", "팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Meet online three times as a team and submit a report through Google Forms after each round.", "Họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần."],
+    ["현지 해커톤", "On-site hackathon", "Hackathon trực tiếp", "12.27~12.29, 다낭 VKU에서 진행해요.", "12.27–12.29 at VKU, Da Nang.", "27–29/12 tại VKU, Đà Nẵng."],
+    ["최종결과물 제출", "Final submission", "Nộp bài cuối", "로그인해서 12.28 23:59(한국 시간)까지 최종 발표자료를 올려요.", "Log in and upload your final presentation by 12.28, 23:59 (Korea time).", "Đăng nhập và nộp bài thuyết trình cuối trước 23:59 ngày 28/12 (giờ Hàn Quốc)."]
   ];
   function openGuide() {
     let d = document.getElementById("guide");
