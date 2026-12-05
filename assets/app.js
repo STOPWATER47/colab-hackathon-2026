@@ -133,7 +133,7 @@
   const demoHandle = DEMO ? CORE.make(demoDB, {
     adminEmails: ["admin@demo.kr"], ownerEmails: ["admin@demo.kr"], adminInfo: { "admin@demo.kr": { name: "운영팀", title: "PM" } }, saveAdmins: () => {}, criteria: Object.fromEntries(C.CRITERIA.map(c => [c.id, c.max])),
     tie: { group: C.CRITERIA.filter(c => c.g === "hack").map(c => c.id), last: "tech" },
-    stages: C.STAGES.map(s => s.id), linkOnly: C.STAGES.filter(s => s.linkOnly).map(s => s.id), maxFileMB: C.MAX_FILE_MB, teamMax: C.TEAM_MAX,
+    stages: C.STAGES.map(s => s.id), stageDue: Object.fromEntries(C.STAGES.filter(s => s.due).map(s => [s.id, s.due])), linkOnly: C.STAGES.filter(s => s.linkOnly).map(s => s.id), maxFileMB: C.MAX_FILE_MB, teamMax: C.TEAM_MAX,
     saveFile: (t, st, name, mime, b64) => ({ url: "#demo-file", size: Math.round(b64.length * 0.75) }),
     sendCode: () => {}, hash: fnv, random: rnd, exposeCode: true
   }) : null;
@@ -176,7 +176,7 @@
   const GUIDE = [
     ["온라인 팀빌딩 #1~#3", "Online team building #1–#3", "Lập đội trực tuyến #1–#3", "팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Meet online three times as a team and submit a report through Google Forms after each round.", "Họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần."],
     ["현지 해커톤", "On-site hackathon", "Hackathon trực tiếp", "12.27~12.29, 다낭 VKU에서 진행해요.", "12.27–12.29 at VKU, Da Nang.", "12.27–12.29 tại VKU, Đà Nẵng."],
-    ["최종결과물 제출", "Final submission", "Nộp bài cuối", "로그인해서 12.28까지 최종 발표자료를 올려요.", "Log in and upload your final presentation by 12.28.", "Đăng nhập và nộp bài thuyết trình cuối trước 12.28."]
+    ["최종결과물 제출", "Final submission", "Nộp bài cuối", "로그인해서 12.28 23:59(한국 시간)까지 최종 발표자료를 올려요.", "Log in and upload your final presentation by 12.28, 23:59 (Korea time).", "Đăng nhập và nộp bài thuyết trình cuối trước 23:59 ngày 12.28 (giờ Hàn Quốc)."]
   ];
   function openGuide() {
     let d = document.getElementById("guide");
@@ -228,7 +228,8 @@
     leader_only: ["팀장만 할 수 있어요.", "Only the team lead can do this.", "Chỉ trưởng nhóm mới làm được."],
     gone: ["신청한 사람이 이미 다른 팀에 들어갔거나 신청을 취소했어요.", "That person has joined another team or cancelled.", "Người này đã vào đội khác hoặc đã hủy."],
     has_team: ["이미 팀에 들어가 있어요.", "You're already in a team.", "Bạn đã ở trong một đội."],
-    no_team: ["먼저 팀을 만들거나 팀에 들어가 주세요.", "Create or join a team first.", "Hãy tạo hoặc tham gia đội trước."],
+    no_team: ["등록된 팀이 없어요. 게시판으로 문의해 주세요.", "You're not on a team. Please ask on the board.", "Bạn chưa có đội. Hãy hỏi trên bảng tin."],
+    closed: ["제출 마감이 지났어요.", "The submission deadline has passed.", "Đã hết hạn nộp bài."],
     bad_invite: ["초대코드를 찾지 못했어요. 6자리를 다시 확인해 주세요.", "Invite code not found. Check the 6 characters.", "Không tìm thấy mã mời. Kiểm tra lại 6 ký tự."],
     team_full: ["이 팀은 이미 인원이 다 찼어요.", "This team is already full.", "Đội này đã đủ người."],
     not_approved: ["아직 승인 전이에요. 운영팀이 승인하면 이용할 수 있어요.", "Not approved yet. You can use this once the organisers approve you.", "Chưa được duyệt. Bạn có thể dùng khi ban tổ chức duyệt."],

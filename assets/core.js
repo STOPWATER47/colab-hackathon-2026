@@ -293,6 +293,9 @@ var CORE = (function () {
         if (!me.teamId) return err("no_team");
         var stage = str(p.stage);
         if ((cfg.stages || []).indexOf(stage) < 0) return err("bad_input");
+        /* 마감(한국 시간 그날 23:59:59) 뒤에는 제출 불가 */
+        var due = (cfg.stageDue || {})[stage];
+        if (due && Date.now() > new Date(due + "T23:59:59+09:00").getTime()) return err("closed");
         var f = { at: nowIso(), teamId: me.teamId, stage: stage, kind: "", name: "", url: "", size: 0, byUid: me.uid };
         if (p.link) {
           var l = str(p.link, 500); if (!/^https?:\/\//i.test(l)) return err("bad_link");

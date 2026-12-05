@@ -294,6 +294,9 @@ var CORE = (function () {
         if (!me.teamId) return err("no_team");
         var stage = str(p.stage);
         if ((cfg.stages || []).indexOf(stage) < 0) return err("bad_input");
+        /* 마감(한국 시간 그날 23:59:59) 뒤에는 제출 불가 */
+        var due = (cfg.stageDue || {})[stage];
+        if (due && Date.now() > new Date(due + "T23:59:59+09:00").getTime()) return err("closed");
         var f = { at: nowIso(), teamId: me.teamId, stage: stage, kind: "", name: "", url: "", size: 0, byUid: me.uid };
         if (p.link) {
           var l = str(p.link, 500); if (!/^https?:\/\//i.test(l)) return err("bad_link");
@@ -412,6 +415,7 @@ var CORE = (function () {
 var CRITERIA = { tb: 10, pre: 15, comm: 5, prob: 10, crea: 15, tech: 20, feas: 10, pres: 5, collab: 10 };
 var TIE = { group: ["prob", "crea", "tech", "feas", "pres"], last: "tech" };  /* 동점 시: Ⅱ 해커톤 결과 합 → 프로토타입 완성도 */
 var STAGES = ["final"];
+var STAGE_DUE = { final: "2026-12-28" }; /* 한국 시간 기준 마감일 */
 var LINK_ONLY = [];
 var MAX_FILE_MB = 20;
 var TEAM_MAX = 6;
@@ -528,7 +532,7 @@ function doPost(e) {
       adminInfo: (function () { try { return JSON.parse(prop_("ADMIN_INFO") || "{}"); } catch (e) { return {}; } })(),
       ownerEmails: prop_("OWNER_EMAILS").split(",").map(function (s) { return s.trim(); }).filter(String),
       saveAdmins: function (list, info) { var ps = PropertiesService.getScriptProperties(); ps.setProperty("ADMIN_EMAILS", list.join(",")); ps.setProperty("ADMIN_INFO", JSON.stringify(info || {})); },
-      criteria: CRITERIA, tie: TIE, stages: STAGES, linkOnly: LINK_ONLY, maxFileMB: MAX_FILE_MB, teamMax: TEAM_MAX,
+      criteria: CRITERIA, tie: TIE, stages: STAGES, stageDue: STAGE_DUE, linkOnly: LINK_ONLY, maxFileMB: MAX_FILE_MB, teamMax: TEAM_MAX,
       saveFile: saveFile_, sendCode: sendCode_, hash: hash_, random: random_, exposeCode: false
     });
     return json_(handle(p.action, p));
