@@ -175,13 +175,17 @@
         <li>${T("승인 전이면 코드가 가지 않아요", "Codes are only sent after approval", "Mã chỉ được gửi sau khi duyệt")}</li>
         <li>${T("1분 뒤에 다시 받을 수 있어요", "You can request again after a minute", "Có thể lấy lại sau 1 phút")}</li></ul></div>${contactBox()}</aside></div>`;
     const m = $("lMsg");
+    /* 코드 입력 칸을 바로 보여 주고 메일 발송은 뒤에서 기다림 (기다림이 느껴지지 않게) */
     const request = async () => {
-      $("lBtn").disabled = true;
-      const r = await api("requestCode", { email: s.email });
-      $("lBtn").disabled = false;
-      if (!r.ok) { showMsg(m, "err", errText(r.error)); return false; }
-      s.sent = true; s.demoCode = r.demoCode || ""; viewLogin(); $("lCode").focus();
-      showMsg($("lMsg"), "ok", T("인증코드를 보냈어요.", "Code sent.", "Đã gửi mã.")); return true;
+      const email = s.email;
+      s.sent = true; s.demoCode = ""; viewLogin(); $("lCode").focus();
+      showMsg($("lMsg"), "ok", T("인증코드를 보내는 중이에요…", "Sending your code…", "Đang gửi mã…"));
+      const r = await api("requestCode", { email });
+      if (s.email !== email || !s.sent) return false;
+      if (!r.ok) { s.sent = false; viewLogin(); if ($("lEmail")) $("lEmail").value = email; showMsg($("lMsg"), "err", errText(r.error)); return false; }
+      s.demoCode = r.demoCode || ""; if (s.demoCode) viewLogin();
+      if ($("lMsg")) showMsg($("lMsg"), "ok", T("인증코드를 보냈어요. 메일함을 확인해 주세요.", "Code sent. Check your inbox.", "Đã gửi mã. Hãy kiểm tra hộp thư."));
+      return true;
     };
     $("lf").onsubmit = async ev => {
       ev.preventDefault();
