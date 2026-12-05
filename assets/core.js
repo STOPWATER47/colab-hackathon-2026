@@ -31,7 +31,7 @@ var CORE = (function () {
     function byUid(id) { return users().filter(function (u) { return u.uid === id; })[0]; }
     function pubUser(u) { return { uid: u.uid, email: u.email, name: u.name, nameEn: u.nameEn, school: u.school, role: u.role, interest: u.interest, status: u.status, teamId: u.teamId, createdAt: u.createdAt, decidedAt: u.decidedAt }; }
     function members(teamId) {
-      return users().filter(function (u) { return teamId && u.teamId === teamId && u.status === "approved"; })
+      return users().filter(function (u) { return teamId && u.teamId === teamId && u.status === "approved" && u.role === "participant"; })
         .map(function (u) { return { uid: u.uid, name: u.name, nameEn: u.nameEn, school: u.school, email: u.email }; });
     }
     function team(id, withCode) {
@@ -124,9 +124,16 @@ var CORE = (function () {
     }
 
     /* dash 응답에 내 정보도 같이 담아 왕복을 한 번 줄임 */
+    /* 왕복 횟수를 줄이려고, 로그인 직후와 운영자 작업 뒤에는 화면 데이터(dash)를 같은 응답에 담아 보냄 */
+    var WITH_DASH = { verifyCode: 1, setStatus: 1, addPerson: 1, setMentorTeam: 1, adminAdd: 1, adminRemove: 1 };
+    function withUser(out, token) { if (out && out.ok) { var u = sessionUser(token); if (u) out.user = pubUser(u); } return out; }
     return function (action, p) {
       var out = handle(action, p);
-      if (action === "dash" && out && out.ok) { var u = sessionUser(str((p || {}).token)); if (u) out.user = pubUser(u); }
+      if (action === "dash") return withUser(out, str((p || {}).token));
+      if (WITH_DASH[action] && out && out.ok) {
+        var tk = action === "verifyCode" ? out.token : str((p || {}).token);
+        out.dash = withUser(handle("dash", { token: tk }), tk);
+      }
       return out;
     };
 
@@ -197,7 +204,7 @@ var CORE = (function () {
           incoming: me.teamId && team(me.teamId).leaderUid === me.uid ? requests(function (r) { return r.teamId === me.teamId && r.status === "pending"; }).map(function (r) {
             var u = byUid(r.uid) || {}; return { id: r.id, name: u.name, nameEn: u.nameEn, school: u.school, interest: u.interest, message: r.message, at: r.at }; }) : [],
           files: me.teamId ? filesFor(me.teamId) : [], mentoring: me.teamId ? mentoring(function (r) { return r.teamId === me.teamId; }).map(function (r) { delete r.mentorUid; return r; }) : [] };
-        if (me.role === "mentor") return { ok: true, teams: activeTeams(false), records: mentoring(function (r) { return r.mentorUid === me.uid; }) };
+        if (me.role === "mentor") return { ok: true, teams: activeTeams(false).filter(function (t) { return !me.teamId || t.teamId === me.teamId; }), records: mentoring(function (r) { return r.mentorUid === me.uid; }) };
         if (me.role === "judge") {
           var mine = {}; db.all("Scores").forEach(function (s) { if (s.judgeUid === me.uid) mine[s.teamId] = { scores: parse(s.scoresJson, {}), comment: s.comment, at: s.at }; });
           return { ok: true, scores: mine, teams: activeTeams(false).map(function (t) { t.files = latestByStage(filesFor(t.teamId)); return t; }) };
@@ -267,7 +274,7 @@ var CORE = (function () {
         if (!title || !body) return err("bad_input");
         var pid = "P" + Date.now().toString(36) + cfg.random(3, "0123456789");
         db.add("Posts", { id: pid, uid: me.uid, title: title, body: body, at: nowIso(), status: "open" });
-        return { ok: true, id: pid };
+        return { ok: true, id: pid, post: postDetail(pid, me) };
       }
       if (action === "boardComment") {
         var cb = str(p.body, 2000), pc = postDetail(str(p.id), me);
@@ -314,6 +321,7 @@ var CORE = (function () {
       if (action === "mentorSave") {
         if (me.role !== "mentor") return err("forbidden");
         var tid = str(p.teamId); if (!team(tid) || !members(tid).length) return err("bad_input");
+        if (me.teamId && tid !== me.teamId) return err("forbidden"); /* 담당 팀만 기록 */
         var content = str(p.content, 3000), date = str(p.date, 10), mode = str(p.mode);
         if (!content || !/^\d{4}-\d{2}-\d{2}$/.test(date) || ["online", "offline"].indexOf(mode) < 0) return err("bad_input");
         db.add("Mentoring", { id: "M" + Date.now().toString(36) + cfg.random(3, "0123456789"), at: nowIso(), mentorUid: me.uid, mentorName: me.name, teamId: tid, date: date, mode: mode, content: content });
@@ -358,8 +366,17 @@ var CORE = (function () {
         var role2 = str(p.role), em2 = lower(str(p.email, 120));
         if (["mentor", "judge"].indexOf(role2) < 0 || !validEmail(em2) || !str(p.name)) return err("bad_input");
         if (byEmail(em2) || admins.indexOf(em2) >= 0) return err("exists");
+        var mt = role2 === "mentor" ? str(p.teamId) : ""; if (mt && !team(mt)) return err("bad_input");
         db.add("Users", { uid: newUid(), email: em2, name: str(p.name, 60), nameEn: str(p.nameEn, 80), school: str(p.org, 80), role: role2,
-          interest: "", status: "approved", teamId: "", createdAt: nowIso(), decidedAt: nowIso() });
+          interest: "", status: "approved", teamId: mt, createdAt: nowIso(), decidedAt: nowIso() });
+        return { ok: true };
+      }
+      /* 멘토 담당 팀 바꾸기 (운영자) */
+      if (action === "setMentorTeam") {
+        if (me.role !== "admin") return err("forbidden");
+        var mu = users().filter(function (u) { return u.uid === str(p.uid); })[0], nt = str(p.teamId);
+        if (!mu || mu.role !== "mentor" || (nt && !team(nt))) return err("bad_input");
+        db.patch("Users", "uid", mu.uid, { teamId: nt });
         return { ok: true };
       }
       if (action === "setStatus") {
@@ -368,7 +385,7 @@ var CORE = (function () {
         if (!target || target.role === "admin" || STATUSES.indexOf(ns) < 0) return err("bad_input");
         var patch = { status: ns, decidedAt: nowIso() };
         if (ns !== "approved") {
-          if (target.teamId) {
+          if (target.teamId && target.role === "participant") {
             patch.teamId = "";
             var tt = team(target.teamId);
             if (tt && tt.leaderUid === target.uid) {

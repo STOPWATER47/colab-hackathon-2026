@@ -197,7 +197,9 @@
       if (!r.ok) { $("lBtn").disabled = false; return showMsg(m, "err", errText(r.error)); }
       try { localStorage.setItem("colab-role", r.user.role); } catch (e) {}
       Session.set(r.token); Object.assign(s, { sent: false, demoCode: "" }); updateNavAuth();
+      if (r.dash && r.dash.ok) { if (r.user.role === "admin") { A = r.dash; Keep.set("admin", r.dash); } else { D = r.dash; ME = r.dash.user || r.user; Keep.set("my", r.dash); } }
       location.hash = r.user.role === "admin" ? "#/admin" : "#/my";
+      api("boardList").then(b => { if (b.ok) { BOARD = b.posts; Keep.set("board", BOARD); } }); /* 게시판 미리 받아 두기 */
     };
     if (s.sent) {
       $("lResend").onclick = request;
@@ -321,7 +323,7 @@
       <div class="field" style="margin-top:16px"><span class="lbl">${T("올리는 방법", "How", "Cách nộp")}</span><div class="radio-row">
         <label><input type="radio" name="kind" value="file" checked>${T("파일", "File", "Tệp")}</label><label><input type="radio" name="kind" value="link">${T("링크", "Link", "Liên kết")}</label></div></div>
       <div class="field" id="fileBox" style="margin-top:16px"><div class="file"><input type="file" id="file" class="vh" accept=".pdf,.ppt,.pptx,.key,.zip,.hwp,.docx,.mp4,.mov"><label for="file" class="btn btn-sm btn-line">${T("파일 선택", "Choose file", "Chọn tệp")}</label><span class="fname" id="fileName">${T("선택된 파일 없음", "No file chosen", "Chưa chọn tệp")}</span><span class="st" id="fileSt">PDF · PPT · ZIP · ${C.MAX_FILE_MB}MB ${T("이하", "max", "tối đa")}</span></div>
-        <span class="hint">${T("영상이나 큰 파일은 유튜브(일부 공개)·구글 드라이브·깃허브 링크로 올려 주세요.", "For videos or large files, share a YouTube (unlisted), Google Drive or GitHub link.", "Video hoặc tệp lớn: gửi liên kết YouTube (không công khai), Google Drive hoặc GitHub.")}</span></div>
+        <span class="hint">${T(`파일은 ${C.MAX_FILE_MB}MB까지 올릴 수 있어요. 더 크면 구글 드라이브나 유튜브(일부 공개)에 올리고 링크로 내 주세요.`, `Files up to ${C.MAX_FILE_MB}MB. For anything larger, upload to Google Drive or YouTube (unlisted) and submit the link.`, `Tệp tối đa ${C.MAX_FILE_MB}MB. Tệp lớn hơn: tải lên Google Drive hoặc YouTube (không công khai) rồi nộp liên kết.`)}</span></div>
       <div class="field" id="linkBox" style="margin-top:16px" hidden><label for="link">${T("링크 주소", "Link", "Liên kết")}</label><input type="text" id="link" placeholder="https://"></div>
       <div class="actions" style="margin-top:18px"><button class="btn btn-pri" type="submit" id="upBtn">${T("올리기", "Upload", "Nộp")}</button></div>
       <div class="msg" id="upMsg" role="status" tabindex="-1"></div></form>
@@ -359,14 +361,21 @@
       const isLink = f.kind.value === "link"; $("fileBox").hidden = isLink; $("linkBox").hidden = !isLink;
     };
     f.querySelectorAll("[name=stage],[name=kind]").forEach(x => x.onchange = syncKind); syncKind();
-    $("file").onchange = () => { const x = $("file").files[0]; $("fileName").textContent = x ? `${x.name} · ${(x.size / 1048576).toFixed(1)}MB` : T("선택된 파일 없음", "No file chosen", "Chưa chọn tệp"); };
+    /* 20MB 넘는 파일은 바로 링크 제출로 안내 */
+    const bigMsg = () => T(`이 파일은 ${C.MAX_FILE_MB}MB가 넘어서 바로 올릴 수 없어요. 구글 드라이브에 올리고 공유를 "링크가 있는 모든 사용자"로 바꾼 뒤, 그 링크를 아래 칸에 붙여 넣어 주세요.`,
+      `This file is over ${C.MAX_FILE_MB}MB, so it can't be uploaded here. Put it on Google Drive, set sharing to "Anyone with the link", then paste that link below.`,
+      `Tệp này lớn hơn ${C.MAX_FILE_MB}MB nên không thể tải lên trực tiếp. Hãy tải lên Google Drive, đặt chia sẻ "Bất kỳ ai có đường liên kết", rồi dán liên kết vào ô bên dưới.`);
+    $("file").onchange = () => {
+      const x = $("file").files[0]; $("fileName").textContent = x ? `${x.name} · ${(x.size / 1048576).toFixed(1)}MB` : T("선택된 파일 없음", "No file chosen", "Chưa chọn tệp");
+      if (x && x.size > C.MAX_FILE_MB * 1048576) { $("file").value = ""; $("fileName").textContent = T("선택된 파일 없음", "No file chosen", "Chưa chọn tệp"); f.querySelector("[name=kind][value=link]").checked = true; syncKind(); showMsg($("upMsg"), "err", bigMsg()); $("link").focus(); }
+    };
     f.onsubmit = async ev => {
       ev.preventDefault();
       const m = $("upMsg"), p = { stage: f.stage.value };
       if (f.kind.value === "link") { p.link = $("link").value.trim(); if (!/^https?:\/\//i.test(p.link)) { $("link").focus(); return showMsg(m, "err", errText("bad_link")); } }
       else {
         const x = $("file").files[0]; if (!x) return showMsg(m, "err", T("올릴 파일을 골라 주세요.", "Choose a file.", "Hãy chọn tệp."));
-        if (x.size > C.MAX_FILE_MB * 1048576) return showMsg(m, "err", errText("too_big"));
+        if (x.size > C.MAX_FILE_MB * 1048576) return showMsg(m, "err", bigMsg());
         p.fileName = x.name; p.mime = x.type; p.data = await readFile(x);
       }
       $("upBtn").disabled = true; showMsg(m, "ok", T("올리는 중이에요…", "Uploading…", "Đang tải lên…"));
@@ -382,6 +391,7 @@
   const membersLine = tm => tm.members.map(m => esc(m.nameEn || m.name)).join(", ");
 
   function renderMentor() {
+    if (!sel && D.teams.length === 1) sel = D.teams[0].teamId; /* 담당 팀이 하나면 바로 선택 */
     const tn = id => (D.teams.find(x => x.teamId === id) || {}).teamName || id, tm = D.teams.find(x => x.teamId === sel);
     const recs = D.records.filter(r => !sel || r.teamId === sel), today = new Date().toISOString().slice(0, 10);
     $("view").innerHTML = D.teams.length ? `<form class="panel" id="mf" novalidate><h2>${T("멘토링 기록하기", "Log a session", "Ghi lại buổi cố vấn")}</h2>
@@ -443,7 +453,9 @@
   }
 
   /* ---------- 운영 관리 ---------- */
-  let A = Keep.get("admin"), tab = "teams", filter = "pending";
+  let A = Keep.get("admin"), tab = "teams", filter = "participant";
+  /* 운영자 작업 응답에 담겨 온 최신 데이터로 바로 다시 그림 (추가 요청 없음) */
+  function adminDone(r) { if (r.dash && r.dash.ok) { A = r.dash; Keep.set("admin", r.dash); viewAdmin(false); } else viewAdmin(true); }
   async function viewAdmin(reload) {
     if (!Session.get()) { location.hash = "#/login"; return; }
     if (reload || !A) {
@@ -460,34 +472,68 @@
       <h1>${T("운영 관리", "Admin", "Quản trị")}</h1><p>${T("팀별 제출물, 심사 결과, 멘토링 기록을 보고 멘토·심사위원을 관리해요. 심사 결과는 이 화면에서만 보여요.", "See team uploads, results and mentoring notes, and manage mentors and judges. Results are shown only here.", "Xem bài nộp, kết quả và ghi chú cố vấn của các đội, quản lý cố vấn và giám khảo. Kết quả chỉ hiển thị ở đây.")}</p></div>
       <div class="stats stats4">${[[T("승인 대기", "Pending", "Chờ duyệt"), pend], [T("팀", "Teams", "Đội"), A.teams.length], [T("참가 학생", "Students", "Sinh viên"), n("participant", "approved")], [T("멘토 · 심사위원", "Mentors · judges", "Cố vấn · GK"), n("mentor", "approved") + n("judge", "approved")]]
         .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-      <div class="admin-body"><div class="tabs" role="tablist">${[["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["results", T("심사 결과", "Results", "Kết quả")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["people", T("멘토·심사위원", "Mentors & judges", "Cố vấn & giám khảo")], ["approve", T("신청·승인", "Applications", "Đơn đăng ký"), pend]]
+      <div class="admin-body"><div class="tabs" role="tablist">${[["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["results", T("심사 결과", "Results", "Kết quả")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["people", T("사람 관리", "People", "Thành viên"), pend]]
         .map(([k, l, c]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}${c ? ` <b class="cnt">${c}</b>` : ""}</button>`).join("")}</div>
       <div class="panel" id="pane" role="tabpanel"></div></div>`;
     app().querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; viewAdmin(false); });
-    ({ approve: paneApprove, people: panePeople, teams: paneTeams, mentoring: paneMentoring, results: paneResults })[tab]();
+    ({ approve: panePeople, people: panePeople, teams: paneTeams, mentoring: paneMentoring, results: paneResults })[tab]();
   }
   const teamOf = id => A.teams.find(t => t.teamId === id);
-  function paneApprove() {
-    const F = [["pending", T("대기 중", "Pending", "Chờ duyệt")], ["all", T("전체", "All", "Tất cả")], ["participant", T("학생", "Students", "Sinh viên")], ["mentor", T("멘토", "Mentors", "Cố vấn")], ["judge", T("심사위원", "Judges", "Giám khảo")], ["admin", T("운영", "Organisers", "Ban tổ chức")]];
+  /* 사람 관리: 학생 / 멘토 / 심사위원 / 운영 (+ 승인 대기가 있을 때만 대기 중) */
+  function panePeople() {
+    const pend = A.users.filter(u => u.role !== "admin" && u.status === "pending").length;
+    const F = [["participant", T("학생", "Students", "Sinh viên")], ["mentor", T("멘토", "Mentors", "Cố vấn")], ["judge", T("심사위원", "Judges", "Giám khảo")], ["admin", T("운영", "Organisers", "Ban tổ chức")]];
+    if (pend) F.push(["pending", T(`승인 대기 ${pend}`, `Pending ${pend}`, `Chờ duyệt ${pend}`)]);
+    if (!F.some(([k]) => k === filter)) filter = "participant";
     if (filter === "admin") return paneAdmins(F);
-    const rows = A.users.filter(u => u.role !== "admin").filter(u => filter === "all" ? true : filter === "pending" ? u.status === "pending" : u.role === filter)
-      .sort((a, b) => (b.status === "pending") - (a.status === "pending") || (a.createdAt < b.createdAt ? 1 : -1));
+    const staff = filter === "mentor" || filter === "judge";
+    const rows = A.users.filter(u => u.role !== "admin").filter(u => filter === "pending" ? u.status === "pending" : u.role === filter)
+      .sort((a, b) => ((a.teamId || "zz") > (b.teamId || "zz") ? 1 : (a.teamId || "zz") < (b.teamId || "zz") ? -1 : 0) || (a.name > b.name ? 1 : -1));
+    const tmName = id => id && teamOf(id) ? teamOf(id).teamName : "";
+    const teamSel = (cur, id) => `<select ${id ? `id="${id}"` : ""} class="msel"${cur === undefined ? "" : ""}><option value="">${T("담당 팀 없음", "No team", "Chưa gán đội")}</option>${A.teams.map(t => `<option value="${t.teamId}"${cur === t.teamId ? " selected" : ""}>${esc(t.teamName)}</option>`).join("")}</select>`;
     $("pane").innerHTML = `<div class="chips">${F.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}</div>
-    ${rows.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("역할", "Role", "Vai trò")}</th><th>${T("이름", "Name", "Họ tên")}</th><th>${T("이메일", "Email", "Email")}</th><th>${T("팀", "Team", "Đội")}</th><th>${T("소속", "Affiliation", "Đơn vị")}</th><th>${T("상태", "Status", "Trạng thái")}</th><th></th></tr></thead><tbody>
-      ${rows.map(u => `<tr><td><span class="role-chip" data-r="${u.role}">${T(...ROLE[u.role])}</span></td>
-        <td><b>${esc(u.name)}</b>${u.nameEn ? `<div class="muted sm">${esc(u.nameEn)}</div>` : ""}${u.interest ? `<div class="muted sm">${T(...(INTEREST[u.interest] || [u.interest, u.interest, u.interest]))}</div>` : ""}</td>
-        <td class="sm">${esc(u.email)}</td><td class="sm">${u.teamId && teamOf(u.teamId) ? esc(teamOf(u.teamId).teamName) : ""}</td><td class="sm">${esc(u.school)}</td>
+    ${rows.length ? `<div class="tbl-wrap" style="margin-top:12px"><table class="adm"><thead><tr><th>${T("이름", "Name", "Họ tên")}</th><th>${T("이메일", "Email", "Email")}</th>
+      <th>${filter === "mentor" ? T("담당 팀", "Team", "Đội phụ trách") : T("팀", "Team", "Đội")}</th><th>${T("소속", "Affiliation", "Đơn vị")}</th><th>${T("상태", "Status", "Trạng thái")}</th><th></th></tr></thead><tbody>
+      ${rows.map(u => `<tr><td>${filter === "pending" ? `<span class="role-chip" data-r="${u.role}">${T(...ROLE[u.role])}</span> ` : ""}<b>${esc(u.name)}</b>${u.nameEn && u.nameEn !== u.name ? `<div class="muted sm">${esc(u.nameEn)}</div>` : ""}</td>
+        <td class="sm">${esc(u.email)}</td>
+        <td class="sm">${u.role === "mentor" ? `<span data-mt="${u.uid}">${teamSel(u.teamId)}</span>` : esc(tmName(u.teamId))}</td><td class="sm">${esc(u.school)}</td>
         <td><span class="badge-st" data-k="${u.status}">${T(...STAT[u.status])}</span></td>
-        <td class="act">${u.status !== "approved" ? `<button type="button" class="btn-s ok" data-uid="${u.uid}" data-s="approved">${T("승인", "Approve", "Duyệt")}</button>` : ""}${u.status === "pending" ? `<button type="button" class="btn-s" data-uid="${u.uid}" data-s="rejected">${T("반려", "Reject", "Từ chối")}</button>` : ""}${u.status !== "pending" ? `<button type="button" class="btn-s ghost" data-uid="${u.uid}" data-s="pending">${T("대기로", "Undo", "Hoàn tác")}</button>` : ""}</td></tr>`).join("")}
-      </tbody></table></div>` : `<p class="empty">${filter === "pending" ? T("기다리는 신청이 없어요.", "No pending applications.", "Không có đơn chờ duyệt.") : T("해당하는 사람이 없어요.", "Nothing here.", "Không có mục nào.")}</p>`}
+        <td class="act">${u.status === "pending" ? `<button type="button" class="btn-s ok" data-uid="${u.uid}" data-s="approved">${T("승인", "Approve", "Duyệt")}</button><button type="button" class="btn-s" data-uid="${u.uid}" data-s="rejected">${T("반려", "Reject", "Từ chối")}</button>`
+          : u.status === "approved" ? (staff ? `<button type="button" class="btn-s" data-uid="${u.uid}" data-s="rejected">${T("로그인 막기", "Disable", "Khóa")}</button>` : "")
+          : `<button type="button" class="btn-s ok" data-uid="${u.uid}" data-s="approved">${T("다시 허용", "Enable", "Mở lại")}</button>`}</td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="empty" style="margin-top:12px">${T("아직 등록된 사람이 없어요.", "No one yet.", "Chưa có ai.")}</p>`}
+    ${staff ? `<form id="pf" novalidate style="margin-top:22px"><h3 style="font-size:15px">${filter === "mentor" ? T("멘토 추가", "Add a mentor", "Thêm cố vấn") : T("심사위원 추가", "Add a judge", "Thêm giám khảo")}</h3>
+      <p class="desc">${T("등록하면 바로 그 이메일로 로그인할 수 있어요.", "They can log in with that email right away.", "Họ có thể đăng nhập ngay bằng email đó.")}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+        <div class="field" style="flex:1;min-width:140px;margin:0"><label for="pName">${T("이름", "Name", "Họ tên")}</label><input id="pName" type="text" maxlength="60"></div>
+        <div class="field" style="flex:1.3;min-width:190px;margin:0"><label for="pEmail">${T("이메일", "Email", "Email")}</label><input id="pEmail" type="email" maxlength="120" autocomplete="off"></div>
+        <div class="field" style="flex:1;min-width:130px;margin:0"><label for="pOrg">${T("소속", "Affiliation", "Đơn vị")}</label><input id="pOrg" type="text" maxlength="80"></div>
+        ${filter === "mentor" ? `<div class="field" style="min-width:140px;margin:0"><label for="pTeam">${T("담당 팀", "Team", "Đội phụ trách")}</label>${teamSel("", "pTeam")}</div>` : ""}
+        <button class="btn btn-pri" type="submit" id="pBtn">${T("추가", "Add", "Thêm")}</button></div>
+      <div class="msg" id="pMsg" role="status" tabindex="-1"></div></form>` : ""}
     <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
-    $("pane").querySelectorAll(".chips button").forEach(b => b.onclick = () => { filter = b.dataset.f; paneApprove(); });
+    $("pane").querySelectorAll(".chips button").forEach(b => b.onclick = () => { filter = b.dataset.f; panePeople(); });
     $("pane").querySelectorAll(".btn-s").forEach(b => b.onclick = async () => {
       $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = true);
       const r = await api("setStatus", { uid: b.dataset.uid, status: b.dataset.s });
       if (!r.ok) { $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = false); return showMsg($("aMsg"), "err", errText(r.error)); }
-      viewAdmin(true);
+      adminDone(r);
     });
+    $("pane").querySelectorAll("[data-mt] select").forEach(sl => sl.onchange = async () => {
+      sl.disabled = true; const r = await api("setMentorTeam", { uid: sl.parentNode.dataset.mt, teamId: sl.value }); sl.disabled = false;
+      if (!r.ok) return showMsg($("aMsg"), "err", errText(r.error));
+      const u = A.users.find(x => x.uid === sl.parentNode.dataset.mt); if (u) u.teamId = sl.value;
+      showMsg($("aMsg"), "ok", T("담당 팀을 바꿨어요.", "Team updated.", "Đã đổi đội phụ trách."));
+    });
+    if ($("pf")) $("pf").onsubmit = async ev => {
+      ev.preventDefault(); const m = $("pMsg"), name = $("pName").value.trim(), email = $("pEmail").value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg(m, "err", T("이름과 올바른 이메일을 적어 주세요.", "Enter a name and a valid email.", "Nhập họ tên và email hợp lệ."));
+      $("pBtn").disabled = true;
+      const r = await api("addPerson", { role: filter, name, email, org: $("pOrg").value, teamId: $("pTeam") ? $("pTeam").value : "" });
+      $("pBtn").disabled = false;
+      if (!r.ok) return showMsg(m, "err", r.error === "exists" ? T("이미 등록된 이메일이에요.", "This email is already registered.", "Email này đã được đăng ký.") : errText(r.error));
+      adminDone(r);
+    };
   }
   function paneAdmins(F) {
     const L = A.admins || [];
@@ -504,53 +550,19 @@
         <div class="field" style="flex:1.4;min-width:200px;margin:0"><label for="aEmail">${T("이메일", "Email", "Email")}</label><input id="aEmail" type="email" maxlength="120" autocomplete="off"></div>
         <button class="btn btn-pri" type="submit" id="aBtn">${T("추가", "Add", "Thêm")}</button></form>
       <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
-    $("pane").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; paneApprove(); });
+    $("pane").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; panePeople(); });
     const msg = r => r.error === "exists" ? T("이미 운영자거나 다른 역할로 등록된 이메일이에요.", "Already an organiser or registered in another role.", "Email đã là ban tổ chức hoặc đã đăng ký vai trò khác.") : errText(r.error);
     $("af").onsubmit = async ev => {
       ev.preventDefault(); const email = $("aEmail").value.trim(), name = $("aName").value.trim(), title = $("aTitle").value.trim();
       if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg($("aMsg"), "err", T("이름과 올바른 이메일을 적어 주세요.", "Enter a name and a valid email.", "Nhập họ tên và email hợp lệ."));
       $("aBtn").disabled = true; const r = await api("adminAdd", { email, name, title }); $("aBtn").disabled = false;
       if (!r.ok) return showMsg($("aMsg"), "err", msg(r));
-      viewAdmin(true);
+      adminDone(r);
     };
     $("pane").querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
       b.disabled = true; const r = await api("adminRemove", { email: b.dataset.rm });
       if (!r.ok) { b.disabled = false; return showMsg($("aMsg"), "err", msg(r)); }
-      viewAdmin(true);
-    });
-  }
-  function panePeople() {
-    const ppl = A.users.filter(u => u.role === "mentor" || u.role === "judge").sort((a, b) => (a.role > b.role ? 1 : -1) || (a.name > b.name ? 1 : -1));
-    $("pane").innerHTML = `<form id="pf" novalidate><h2>${T("멘토·심사위원 추가", "Add a mentor or judge", "Thêm cố vấn hoặc giám khảo")}</h2>
-      <p class="desc">${T("등록하면 바로 그 이메일로 로그인할 수 있어요. 심사위원은 점수 입력, 멘토는 멘토링 기록 화면이 열려요.", "Once added, they can log in with that email right away. Judges get the scoring page, mentors the mentoring log.", "Sau khi thêm, họ có thể đăng nhập ngay bằng email đó. Giám khảo chấm điểm, cố vấn ghi chép buổi cố vấn.")}</p>
-      <div class="radio-row" style="margin-top:12px"><label><input type="radio" name="prole" value="judge" checked>${T("심사위원", "Judge", "Giám khảo")}</label><label><input type="radio" name="prole" value="mentor">${T("멘토", "Mentor", "Cố vấn")}</label></div>
-      <div class="grid2" style="margin-top:12px"><div class="field"><label for="pName">${T("이름", "Name", "Họ tên")}<span class="req">*</span></label><input id="pName" type="text" maxlength="60"></div>
-        <div class="field"><label for="pEmail">${T("이메일", "Email", "Email")}<span class="req">*</span></label><input id="pEmail" type="email" maxlength="120" autocomplete="off"></div>
-        <div class="field"><label for="pOrg">${T("소속 (선택)", "Organisation (optional)", "Đơn vị (không bắt buộc)")}</label><input id="pOrg" type="text" maxlength="80"></div></div>
-      <div class="actions" style="margin-top:14px"><button class="btn btn-pri" type="submit" id="pBtn">${T("추가", "Add", "Thêm")}</button></div>
-      <div class="msg" id="pMsg" role="status" tabindex="-1"></div></form>
-      <h2 style="margin-top:28px">${T("등록된 멘토·심사위원", "Registered mentors & judges", "Cố vấn & giám khảo đã đăng ký")} <span class="b-cnt">${ppl.length}</span></h2>
-      ${ppl.length ? `<div class="tbl-wrap"><table class="adm"><thead><tr><th>${T("역할", "Role", "Vai trò")}</th><th>${T("이름", "Name", "Họ tên")}</th><th>${T("이메일", "Email", "Email")}</th><th>${T("상태", "Status", "Trạng thái")}</th><th></th></tr></thead><tbody>
-        ${ppl.map(u => `<tr><td><span class="role-chip" data-r="${u.role}">${T(...ROLE[u.role])}</span></td><td><b>${esc(u.name)}</b>${u.school ? `<div class="muted sm">${esc(u.school)}</div>` : ""}</td><td class="sm">${esc(u.email)}</td>
-          <td><span class="badge-st" data-k="${u.status}">${T(...STAT[u.status])}</span></td>
-          <td class="act">${u.status === "approved" ? `<button type="button" class="btn-s" data-uid="${u.uid}" data-s="rejected">${T("로그인 막기", "Disable", "Khóa")}</button>` : `<button type="button" class="btn-s ok" data-uid="${u.uid}" data-s="approved">${u.status === "pending" ? T("승인", "Approve", "Duyệt") : T("다시 허용", "Enable", "Mở lại")}</button>`}</td></tr>`).join("")}
-      </tbody></table></div>` : `<p class="empty">${T("아직 등록된 사람이 없어요.", "No one yet.", "Chưa có ai.")}</p>`}
-      <div class="msg" id="aMsg" role="status" tabindex="-1"></div>`;
-    $("pf").onsubmit = async ev => {
-      ev.preventDefault(); const m = $("pMsg");
-      const role = $("pane").querySelector("input[name=prole]:checked").value, name = $("pName").value.trim(), email = $("pEmail").value.trim();
-      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg(m, "err", T("이름과 올바른 이메일을 적어 주세요.", "Enter a name and a valid email.", "Nhập họ tên và email hợp lệ."));
-      $("pBtn").disabled = true;
-      const r = await api("addPerson", { role, name, email, org: $("pOrg").value });
-      $("pBtn").disabled = false;
-      if (!r.ok) return showMsg(m, "err", r.error === "exists" ? T("이미 등록된 이메일이에요.", "This email is already registered.", "Email này đã được đăng ký.") : errText(r.error));
-      await viewAdmin(true);
-    };
-    $("pane").querySelectorAll(".btn-s").forEach(b => b.onclick = async () => {
-      $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = true);
-      const r = await api("setStatus", { uid: b.dataset.uid, status: b.dataset.s });
-      if (!r.ok) { $("pane").querySelectorAll(".btn-s").forEach(x => x.disabled = false); return showMsg($("aMsg"), "err", errText(r.error)); }
-      viewAdmin(true);
+      adminDone(r);
     });
   }
   function paneTeams() {
@@ -584,7 +596,7 @@
 
 
   /* ---------- 게시판 (문의) — 글 + 댓글 ---------- */
-  let BOARD = Keep.get("board"), bq = "";
+  let BOARD = Keep.get("board"), bq = "", POSTS = {};
   let SEQ = 0; /* 화면을 옮기면 늦게 도착한 응답은 버림 */
   const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000);
     if (m < 60) return T(`${Math.max(1, m)}분 전`, `${Math.max(1, m)} min ago`, `${Math.max(1, m)} phút trước`);
@@ -629,11 +641,12 @@
         $("bBtn").disabled = true;
         const r = await api("boardPost", { title: $("bTitle").value, body: $("bBody").value });
         if (!r.ok) { $("bBtn").disabled = false; return showMsg($("bMsg"), "err", errText(r.error)); }
-        BOARD = null; location.hash = "#/board/" + r.id;
+        if (r.post) POSTS[r.id] = r.post; location.hash = "#/board/" + r.id;
       };
       return;
     }
     app().innerHTML = `<div class="card pad"><p class="muted">${T("불러오는 중…", "Loading…", "Đang tải…")}</p></div>`;
+    if (POSTS[id]) { const pp = POSTS[id]; delete POSTS[id]; return renderPost(pp); }
     const my = SEQ; const r = await api("boardGet", { id }); if (my !== SEQ) return;
     if (!r.ok) { app().innerHTML = boardHead() + `<div class="panel"><p class="empty">${T("글을 찾지 못했어요.", "Post not found.", "Không tìm thấy bài viết.")}</p><a class="linkish" href="#/board">${T("목록으로", "Back to list", "Về danh sách")}</a></div>`; return; }
     renderPost(r.post);
@@ -659,10 +672,10 @@
       if (!$("cBody").value.trim()) return $("cBody").focus();
       const r = await api("boardComment", { id: x.id, body: $("cBody").value });
       if (!r.ok) return showMsg($("cMsg"), "err", errText(r.error));
-      BOARD = null; renderPost(r.post);
+      renderPost(r.post);
     };
-    app().querySelectorAll("[data-cdel]").forEach(b => b.onclick = async () => { const r = await api("commentDelete", { id: b.dataset.cdel }); if (r.ok) { BOARD = null; renderPost(r.post); } });
-    const pd = $("pDel"); if (pd) pd.onclick = async () => { const r = await api("boardDelete", { id: x.id }); if (r.ok) { BOARD = null; location.hash = "#/board"; } };
+    app().querySelectorAll("[data-cdel]").forEach(b => b.onclick = async () => { const r = await api("commentDelete", { id: b.dataset.cdel }); if (r.ok) renderPost(r.post); });
+    const pd = $("pDel"); if (pd) pd.onclick = async () => { const r = await api("boardDelete", { id: x.id }); if (r.ok) { if (BOARD) BOARD = BOARD.filter(z => z.id !== x.id); location.hash = "#/board"; } };
   }
 
   /* ---------- 라우터 ---------- */
