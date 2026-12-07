@@ -35,13 +35,14 @@
   }
 
   /* ---------- 참가팀 ---------- */
+  const UNI = { JNU: "Jeju National University", VKU: "Vietnam-Korea University of Information and Communication Technology", KMUTNB: "King Mongkut's University of Technology North Bangkok" };
   function viewTeams() {
     const total = C.TEAMS.reduce((a, x) => a + x.members.length, 0);
     app().innerHTML = heroHTML("", T("참가팀", "Teams", "Các đội"),
       T(`${C.TEAMS.length}팀, 학생 ${total}명이 참가해요. 프로젝트 주제는 가제예요.`, `${C.TEAMS.length} teams, ${total} students. Project topics are tentative.`, `${C.TEAMS.length} đội, ${total} sinh viên. Chủ đề dự án là tạm thời.`)) +
       `<ol class="team-list">${C.TEAMS.map(x => `<li class="panel"><span class="t-no">${T("팀", "Team", "Đội")} ${x.no}</span>
         <h2 lang="en">${esc(x.topic)}</h2>${x.alt ? `<p class="t-alt" lang="en">${T("또는", "or", "hoặc")} ${esc(x.alt)}</p>` : ""}
-        <ul class="t-mem" lang="en">${x.members.map(([n, u]) => `<li><span>${esc(n)}</span><small>${esc(u)}</small></li>`).join("")}</ul></li>`).join("")}</ol>`;
+        <ul class="t-mem" lang="en">${x.members.map(([n, u, sc]) => `<li><span>${esc(n)}</span><small>${esc(u)}${sc ? `, <abbr title="${esc(UNI[sc] || sc)}">${esc(sc)}</abbr>` : ""}</small></li>`).join("")}</ul></li>`).join("")}</ol>`;
   }
 
   /* ---------- 온라인 팀빌딩 ---------- */
