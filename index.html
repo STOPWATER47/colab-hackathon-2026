@@ -11,11 +11,12 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261209a">
-<script src="assets/config.js?v=20261209a"></script>
-<script src="assets/core.js?v=20261209a"></script>
-<script src="assets/app.js?v=20261209a" defer></script>
-<script src="assets/views.js?v=20261209a" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261209b">
+<script src="assets/tracking.js?v=20261209b"></script>
+<script src="assets/config.js?v=20261209b"></script>
+<script src="assets/core.js?v=20261209b"></script>
+<script src="assets/app.js?v=20261209b" defer></script>
+<script src="assets/views.js?v=20261209b" defer></script>
 </head>
 <body>
 <section class="hero-full" id="heroBand" style="--img:url('https://images.unsplash.com/photo-1615743471589-1f7dc7b9ee59?auto=format&fit=crop&w=2000&q=80')">
@@ -46,6 +47,7 @@
     <nav class="side-nav" aria-label="메뉴">
       <button class="grp" type="button" aria-expanded="false" aria-controls="infoList"><span data-en="About" data-vi="Giới thiệu">대회안내</span><i aria-hidden="true"></i></button>
       <ol class="stepper" id="infoList" hidden>
+        <li><a href="#dash" data-en="Team dashboard" data-vi="Tình hình các đội">팀 현황</a></li>
         <li><a href="#about" data-en="Overview" data-vi="Tổng quan">대회 개요</a></li>
         <li><a href="#judging" data-en="Judging criteria" data-vi="Tiêu chí chấm">평가 기준</a></li>
         <li><a href="#awards" data-en="Awards" data-vi="Giải thưởng">시상 및 상금</a></li>
@@ -76,6 +78,7 @@
     <div class="card host">
       <span class="host-logos"><img class="host-logo" src="assets/glocal-logo.png" alt="제주대학교 글로컬대학사업단" width="280" height="68"><img class="host-logo" src="assets/ai-convergence-logo.png" alt="제주대학교 AI융합원" width="322" height="68"></span>
       <div><small data-en="Hosted by" data-vi="Đơn vị chủ trì">주최</small><b data-en="Jeju National University · Vietnam-Korea University of Information and Communication Technology (VKU)" data-vi="Đại học Quốc gia Jeju · Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (VKU)">제주대학교 · 다낭 정보통신기술대학교(VKU)</b></div>
+      <div><small data-en="Universities" data-vi="Các trường tham gia">참가 대학</small><b data-en="Jeju National University (Korea) · VKU (Vietnam) · KMUTNB (Thailand)" data-vi="Đại học Quốc gia Jeju (Hàn Quốc) · VKU (Việt Nam) · KMUTNB (Thái Lan)">제주대학교(한국) · VKU(베트남) · KMUTNB(태국)</b></div>
       <div><small data-en="Organised by" data-vi="Đơn vị tổ chức">주관</small><b data-en="JNU Glocal University Project Group" data-vi="Ban Dự án Đại học Glocal, ĐH Quốc gia Jeju">제주대학교 글로컬사업단</b></div>
       <div><small data-en="Sponsored by" data-vi="Đơn vị tài trợ">후원</small><b data-en="JNU Center for AI Convergence · SW Education Innovation Center" data-vi="Trung tâm Hội tụ AI, ĐH Quốc gia Jeju · Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)">제주대학교 AI융합원 · SW교육혁신센터</b></div>
     </div>
@@ -93,11 +96,20 @@
       <a class="btn btn-pri" id="nowBtn" href="#/online" data-en="Submit a report" data-vi="Nộp báo cáo">결과보고서 제출</a>
     </div>
 
+    <section class="isec" id="dash">
+      <h2 class="sec-h"><button class="sec-head" type="button" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3z M11 3h6v4h-6z M11 9h6v8h-6z M3 11h6v6H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span data-en="Team dashboard" data-vi="Tình hình các đội">팀 현황</span><i aria-hidden="true"></i></button></h2>
+      <div class="sec-body">
+        <p class="dash-note"><span data-en="Online team building report status by team. Updated from the organisers' tracking sheet" data-vi="Tình hình nộp báo cáo hoạt động nhóm trực tuyến của từng đội. Cập nhật từ bảng theo dõi của ban tổ chức">팀별 온라인 팀빌딩 결과보고서 제출 현황이에요. 운영팀 트래킹 시트 기준</span> <b id="dashAsOf"></b></p>
+        <div class="dash-sum" id="dashSum"></div>
+        <div class="tbl-wrap"><table class="crit dash-tbl"><thead><tr><th data-en="Team" data-vi="Đội">팀</th><th data-en="Team name" data-vi="Tên đội">팀명</th><th data-en="Mentor" data-vi="Cố vấn">멘토</th><th>#1 <small>12.10</small></th><th>#2 <small>12.17</small></th><th>#3 <small>12.24</small></th></tr></thead><tbody id="dashBody"></tbody></table></div>
+      </div>
+    </section>
+
     <section class="isec" id="about">
       <h2 class="sec-h"><button class="sec-head" type="button" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z M12 2.5V6h3.5 M7.5 10h5 M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span data-en="Overview" data-vi="Tổng quan">대회 개요</span><i aria-hidden="true"></i></button></h2>
       <div class="sec-body prose">
         <h3 data-en="[Background &amp; aim]" data-vi="[Bối cảnh &amp; mục tiêu]">[배경 및 목적]</h3>
-        <p data-en="Identify local Net-Zero issues that Jeju and Vietnam share, such as energy, resource circulation and the environment, and explore AI and digital solutions through joint Korean–Vietnamese student projects." data-vi="Phát hiện các vấn đề Net-Zero mang tính địa phương mà Jeju và Việt Nam cùng đối mặt như năng lượng, tuần hoàn tài nguyên, môi trường, và tìm giải pháp dựa trên AI và công nghệ số thông qua dự án chung của sinh viên Hàn–Việt.">제주와 베트남이 공통적으로 직면한 에너지, 자원순환, 환경 등 Net-Zero 관련 지역 현안을 발굴하고, 한·베 학생 공동 프로젝트를 통해 AI·디지털 기반 해결방안을 모색해요.</p>
+        <p data-en="Identify local Net-Zero issues that the participating regions share, such as energy, resource circulation and the environment, and explore AI and digital solutions through joint projects by students from Korea, Vietnam and Thailand." data-vi="Phát hiện các vấn đề Net-Zero mang tính địa phương mà các khu vực tham gia cùng đối mặt như năng lượng, tuần hoàn tài nguyên, môi trường, và tìm giải pháp dựa trên AI và công nghệ số thông qua dự án chung của sinh viên Hàn Quốc, Việt Nam và Thái Lan.">참가 지역들이 공통적으로 직면한 에너지, 자원순환, 환경 등 Net-Zero 관련 지역 현안을 발굴하고, 한국·베트남·태국 학생들의 공동 프로젝트를 통해 AI·디지털 기반 해결방안을 모색해요.</p>
         <p data-en="&lt;b&gt;Event:&lt;/b&gt; AI Global BootCamp in Danang" data-vi="&lt;b&gt;Tên sự kiện:&lt;/b&gt; AI Global BootCamp in Danang"><b>행사명:</b> AI 글로벌 부트캠프 in Danang</p>
         <h3 data-en="[Topics]" data-vi="[Chủ đề]">[주제]</h3>
         <ul>
@@ -106,7 +118,7 @@
         </ul>
         <h3 data-en="[How it runs]" data-vi="[Cách thức]">[진행 방식]</h3>
         <ul>
-          <li><b data-en="Online Co-Lab" data-vi="Co-Lab trực tuyến">온라인 Co-Lab</b>: <span data-en="role sharing within each team, research into issues shared by Jeju and Vietnam, problem definition, ideation and solution design" data-vi="phân vai trong đội, tìm hiểu vấn đề chung của Jeju và Việt Nam, xác định vấn đề, đưa ra ý tưởng và thiết kế giải pháp">팀별 역할 분담, 제주·베트남 공통 현안 조사, 문제 정의, 아이디어 도출 및 해결방안 설계</span></li>
+          <li><b data-en="Online Co-Lab" data-vi="Co-Lab trực tuyến">온라인 Co-Lab</b>: <span data-en="role sharing within each team, research into issues shared by the participating regions, problem definition, ideation and solution design" data-vi="phân vai trong đội, tìm hiểu vấn đề chung của các khu vực tham gia, xác định vấn đề, đưa ra ý tưởng và thiết kế giải pháp">팀별 역할 분담, 참가 지역 공통 현안 조사, 문제 정의, 아이디어 도출 및 해결방안 설계</span></li>
           <li><b data-en="On-site joint workshop &amp; hackathon at VKU" data-vi="Hội thảo chung &amp; hackathon trực tiếp tại VKU">VKU 현지 공동 워크숍 및 해커톤</b>: <span data-en="building and testing prototypes together, refining results, final presentation and demo, sharing outcomes" data-vi="cùng phát triển và thử nghiệm nguyên mẫu, hoàn thiện kết quả, thuyết trình và trình diễn cuối, chia sẻ thành quả">프로토타입 공동 개발·테스트, 결과물 보완, 최종 발표·시연 및 성과 공유</span></li>
         </ul>
         <h3 data-en="[Who can take part]" data-vi="[Đối tượng]">[참가 대상]</h3>
@@ -142,7 +154,7 @@
           <tr><th scope="row"><span data-en="Creative Innovation Award" data-vi="Giải Sáng tạo Đổi mới">창의혁신상 <span class="muted">Creative Innovation Award</span></span><span class="aw-sp" data-en="Chair's Award, SW Education Innovation Center" data-vi="Giải của Chủ tịch Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)">SW교육혁신센터 이사장상</span></th><td class="pt">1</td><td class="pt">USD 100</td><td data-en="Originality and creativity in problem-solving approaches and ideas" data-vi="Tính độc đáo và sáng tạo trong cách tiếp cận và ý tưởng giải quyết vấn đề">문제 해결 방식과 아이디어의 독창성과 창의성</td></tr>
           <tr><th scope="row"><span data-en="Net-Zero Impact Award" data-vi="Giải Tác động Net-Zero">넷제로 임팩트상 <span class="muted">Net-Zero Impact Award</span></span><span class="aw-sp" data-en="JNU–VKU Hackathon Organizing Committee Award" data-vi="Giải của Ban tổ chức Hackathon JNU–VKU">JNU–VKU 해커톤 조직위원회상</span></th><td class="pt">1</td><td class="pt">USD 100</td><td data-en="Greatest potential impact on carbon reduction, energy saving, or resource circulation" data-vi="Tiềm năng tác động lớn nhất về giảm carbon, tiết kiệm năng lượng hoặc tuần hoàn tài nguyên">탄소 감축, 에너지 절감, 자원순환 효과가 가장 클 것으로 기대되는 팀</td></tr>
           <tr><th scope="row"><span data-en="People&#x27;s Choice Award" data-vi="Giải Được yêu thích nhất">피플스 초이스상 <span class="muted">People's Choice Award</span></span><span class="aw-sp" data-en="JNU–VKU Hackathon Organizing Committee Award" data-vi="Giải của Ban tổ chức Hackathon JNU–VKU">JNU–VKU 해커톤 조직위원회상</span></th><td class="pt">1</td><td class="pt">USD 100</td><td data-en="Most popular project as selected by participant and audience votes at the final presentation" data-vi="Dự án được yêu thích nhất theo bình chọn của người tham gia và khán giả tại buổi thuyết trình cuối">최종 발표에서 참가자와 관객 투표로 가장 많은 표를 받은 프로젝트</td></tr>
-          <tr><th scope="row"><span data-en="Global Collaboration Award" data-vi="Giải Hợp tác toàn cầu">글로벌협업상 <span class="muted">Global Collaboration Award</span></span><span class="aw-sp" data-en="Director's Award, JNU Center for AI Convergence" data-vi="Giải của Giám đốc Trung tâm Hội tụ AI, ĐH Quốc gia Jeju">제주대학교 AI융합원장상</span></th><td class="pt">1</td><td class="pt">USD 100</td><td data-en="Effective Korea–Vietnam teamwork and integration of both countries&#x27; perspectives and local contexts" data-vi="Làm việc nhóm Hàn–Việt hiệu quả, kết hợp góc nhìn và bối cảnh địa phương của hai nước">한·베 팀워크와 양국의 관점, 지역 맥락을 잘 녹여 낸 팀</td></tr>
+          <tr><th scope="row"><span data-en="Global Collaboration Award" data-vi="Giải Hợp tác toàn cầu">글로벌협업상 <span class="muted">Global Collaboration Award</span></span><span class="aw-sp" data-en="Director's Award, JNU Center for AI Convergence" data-vi="Giải của Giám đốc Trung tâm Hội tụ AI, ĐH Quốc gia Jeju">제주대학교 AI융합원장상</span></th><td class="pt">1</td><td class="pt">USD 100</td><td data-en="Effective teamwork across countries and universities, bringing together each country&#x27;s perspectives and local contexts" data-vi="Làm việc nhóm hiệu quả giữa các quốc gia và trường đại học, kết hợp góc nhìn và bối cảnh địa phương của từng nước">나라와 학교를 넘나드는 팀워크로 각국의 관점과 지역 맥락을 잘 녹여 낸 팀</td></tr>
         </tbody>
         <tfoot><tr><td data-en="Total" data-vi="Tổng">합계</td><td class="pt">8</td><td class="pt">USD 1,350</td><td></td></tr></tfoot></table>
       </div>
@@ -184,6 +196,19 @@
   </main>
 </div>
 <script>
+/* 첫 화면 팀 현황: assets/tracking.js 값으로 채움 (언어 전환은 data-en/data-vi로) */
+(function () {
+  const TR = window.TRACKING; if (!TR) return;
+  const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ST = { Submitted: ["제출", "Submitted", "Đã nộp"], Upcoming: ["예정", "Upcoming", "Sắp tới"] };
+  const tag = (ko, en, vi) => `data-en="${e(en)}" data-vi="${e(vi)}">${e(ko)}`;
+  const st = v => { const m = ST[v] || [v, v, v]; return `<td class="rs" data-s="${e(v)}"><span ${tag(m[0], m[1], m[2])}</span></td>`; };
+  document.getElementById("dashAsOf").textContent = TR.asOf.replace(/-/g, ".");
+  document.getElementById("dashBody").innerHTML = TR.teams.map(t => `<tr><td class="nw"><span ${tag("팀 " + t.no, "Team " + t.no, "Đội " + t.no)}</span></td>
+    <td lang="en">${t.name ? `<b>${e(t.name)}</b>` : `<span class="muted" ${tag("미정", "TBA", "Chưa có")}</span>`}</td><td lang="en" class="sm">${e(t.mentor)}</td>${t.reports.map(st).join("")}</tr>`).join("");
+  document.getElementById("dashSum").innerHTML = [0, 1, 2].map(i => { const n = TR.teams.filter(t => t.reports[i] === "Submitted").length;
+    return `<div class="card"><small>#${i + 1} <span ${tag("결과보고서", "report", "báo cáo")}</span></small><b>${n} / ${TR.teams.length}</b><small ${tag("팀 제출", "teams submitted", "đội đã nộp")}</small></div>`; }).join("");
+})();
 document.addEventListener("DOMContentLoaded", () => {
   const C = window.COLAB, now = new Date();
   const days = Math.ceil((new Date(C.DEPART) - now) / 864e5);

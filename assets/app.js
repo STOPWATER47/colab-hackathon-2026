@@ -8,7 +8,7 @@
 
   /* ---------- 머리말·꼬리말 ---------- */
   const navItems = [
-    ["#about", "대회안내", "About", "Thông tin"],
+    ["#about", "대회안내", "About", "Giới thiệu"],
     ["#/teams", "참가팀", "Teams", "Các đội"],
     ["#/online", "온라인 팀빌딩", "Online team building", "Hoạt động nhóm trực tuyến"],
     ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],

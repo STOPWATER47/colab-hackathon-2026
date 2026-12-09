@@ -563,3 +563,23 @@ body.over-photo .nav > a{white-space:nowrap}
 .msel{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:160px}
 
 .t-mem abbr { text-decoration: none; }
+
+/* 참가팀: 팀 번호 옆 팀명 */
+.t-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0}
+.t-name{font-size:15px;font-weight:700;color:var(--ink)}
+/* 첫 화면 팀 현황 */
+.dash-note{font-size:13.5px;color:var(--ink-2);margin:0 0 14px}
+.dash-note b{color:var(--ink)}
+.dash-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.dash-sum .card{padding:12px 14px}
+.dash-sum small{display:block;font-size:12.5px;color:var(--ink-3)}
+.dash-sum b{display:block;font-size:18px;margin:2px 0;font-variant-numeric:tabular-nums}
+.dash-tbl th small{font-weight:500;color:var(--ink-3);margin-left:2px}
+.dash-tbl td.rs{text-align:center;white-space:nowrap}
+.dash-tbl td.rs[data-s="Submitted"]{font-weight:700;color:var(--ink)}
+.dash-tbl td.rs[data-s="Upcoming"]{color:var(--ink-3)}
+.dash-tbl td.nw{white-space:nowrap}
+@media (max-width:640px){.dash-sum{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-tbl th:nth-child(3),.dash-tbl td:nth-child(3){display:none}}
+.host{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;align-items:start}
+.host .host-logos{grid-column:1/-1}
+@media (max-width:760px){.host{grid-template-columns:minmax(0,1fr)}}

@@ -30,7 +30,7 @@ window.COLAB = {
 
   /* 참가팀 (공개 화면: 팀 번호, 주제(가제), 팀원 영문 이름과 전공) — 출처: 운영 시트 '최종팀구성' */
   TEAMS: [
-    { no: 1, topic: "Satellite- and Drone-Based AI Platform for Detecting and Collecting Marine Litter", members: [["SONG LUNA", "Philosophy", "JNU"], ["JEONG JISU", "Computer Engineering", "JNU"], ["DANG HOANG SA", "AI & Data Science", "VKU"], ["NGUYEN DINH BAO TRI", "AI & Data Science", "VKU"]] },
+    { no: 1, topic: "Satellite- and Drone-Based AI Platform for Detecting and Collecting Marine Litter around Jeju", members: [["SONG LUNA", "Philosophy", "JNU"], ["JEONG JISU", "Computer Engineering", "JNU"], ["DANG HOANG SA", "AI & Data Science", "VKU"], ["NGUYEN DINH BAO TRI", "AI & Data Science", "VKU"]] },
     { no: 2, topic: "Seasonal Complementarity Analysis of Solar and Wind Power for Filling Dry-Season Hydropower Gaps in Vietnam", members: [["KIM YEJIN", "Computer Engineering", "JNU"], ["KIM EASEUL", "Computer Engineering", "JNU"], ["LE THANH NHAN", "IC Design (Semiconductor)", "VKU"], ["LE CANH ANH KHOA", "Computer Engineering", "VKU"]] },
     { no: 3, topic: "Region-Adaptive Smart Farm Control for Energy Optimization and Net Zero", members: [["MINJI KIM", "Architectural Engineering", "JNU"], ["MA SOOJI", "Chemical Engineering", "JNU"], ["KANG HYUNGYU", "Computer Engineering", "JNU"], ["LE MANH THANG", "AI & Data Science", "VKU"], ["DANG TIEU PHUONG", "AI & Data Science", "VKU"]] },
     { no: 4, topic: "AI-Based Surplus Power Forecasting and Flexibility Resource Allocation System for Reducing Renewable Energy Curtailment", members: [["KANG SEUNGJUN", "Computer Engineering", "JNU"], ["KO SEUNGHYEON", "Computer Education", "JNU"], ["TRINH DUONG GIANG", "Computer Engineering", "VKU"], ["TRAN THI THUY DUONG", "Information Technology", "VKU"]] },
@@ -45,7 +45,7 @@ window.COLAB = {
   CRITERIA_GROUPS: [
     { id: "pre",    ko: "Ⅰ. 사전 온라인 활동", en: "Ⅰ. Pre-event Online Activities", vi: "Ⅰ. Hoạt động trực tuyến trước sự kiện", max: 30 },
     { id: "hack",   ko: "Ⅱ. 해커톤 결과",      en: "Ⅱ. Hackathon Results",           vi: "Ⅱ. Kết quả hackathon",                  max: 60 },
-    { id: "collab", ko: "Ⅲ. 한·베 공동협업",   en: "Ⅲ. Korea–Vietnam Collaboration", vi: "Ⅲ. Hợp tác Hàn–Việt",                   max: 10 }
+    { id: "collab", ko: "Ⅲ. 국제 공동협업",     en: "Ⅲ. International Collaboration", vi: "Ⅲ. Hợp tác quốc tế",                    max: 10 }
   ],
   CRITERIA: [
     { id: "tb", g: "pre", max: 10, ko: "팀빌딩 참여도", en: "Team-building Participation", vi: "Mức độ tham gia hoạt động nhóm",
