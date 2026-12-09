@@ -11,7 +11,13 @@
 var CORE = (function () {
   var ROLES = ["participant", "judge", "mentor"];
   var STATUSES = ["pending", "approved", "rejected"];
-  var CODE_MIN = 10, SESSION_DAYS = 14, MAX_TRIES = 5;
+  var CODE_MIN = 10, SESSION_DAYS = 14, DAY_TRIES = 10;
+  /* 올릴 수 있는 파일 종류 (발표자료·문서·영상·이미지·압축) */
+  var FILE_MIME = { pdf: "application/pdf", ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    key: "application/octet-stream", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    hwp: "application/octet-stream", hwpx: "application/octet-stream", xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    zip: "application/zip", mp4: "video/mp4", mov: "video/quicktime", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
+  var MAX_FILES_PER_STAGE = 30;
 
   function nowIso() { return new Date().toISOString(); }
   function later(min) { return new Date(Date.now() + min * 60000).toISOString(); }
@@ -33,7 +39,7 @@ var CORE = (function () {
     function pubUser(u) { return { uid: u.uid, email: u.email, name: u.name, nameEn: u.nameEn, school: u.school, role: u.role, interest: u.interest, status: u.status, teamId: u.teamId, createdAt: u.createdAt, decidedAt: u.decidedAt }; }
     function members(teamId) {
       return users().filter(function (u) { return teamId && u.teamId === teamId && u.status === "approved" && u.role === "participant"; })
-        .map(function (u) { return { uid: u.uid, name: u.name, nameEn: u.nameEn, school: u.school, email: u.email }; });
+        .map(function (u) { return { uid: u.uid, name: u.name, nameEn: u.nameEn, school: u.school }; });
     }
     function team(id, withCode) {
       var t = db.all("Teams").filter(function (x) { return x.teamId === id; })[0];
@@ -115,7 +121,10 @@ var CORE = (function () {
       if (!token) return null;
       var h = cfg.hash("s:" + token), n = nowIso();
       var s = db.all("Sessions").filter(function (x) { return x.tokenHash === h && x.expiresAt > n; })[0];
-      return s ? byUid(s.uid) : null;
+      var u = s ? byUid(s.uid) : null;
+      /* 운영자 목록에서 빠진 운영자는 기존 로그인도 바로 무효 */
+      if (u && u.role === "admin" && admins.indexOf(lower(u.email)) < 0) return null;
+      return u;
     }
     function ensureAdmin(email) {
       var u = byEmail(email);
@@ -143,6 +152,7 @@ var CORE = (function () {
 
       /* ---------- 로그인 없이 쓰는 것 ---------- */
       if (action === "apply") {
+        if (!cfg.applyOpen) return err("apply_closed"); /* 참가 신청은 마감 (팀 확정) */
         var role = str(p.role), email = lower(p.email);
         if (ROLES.indexOf(role) < 0 || !validEmail(email) || !str(p.name) || !str(p.school)) return err("bad_input");
         if (role === "participant" && !str(p.nameEn)) return err("bad_input");
@@ -153,13 +163,16 @@ var CORE = (function () {
       }
       if (action === "requestCode") {
         var u = ensureAdmin(p.email);
-        if (!u) return err("no_application");
+        if (!u || (u.role === "admin" && admins.indexOf(lower(u.email)) < 0)) return err("no_application");
         if (u.status === "pending") return err("not_approved");
         if (u.status === "rejected") return err("rejected");
         var key = lower(u.email), prev = db.all("Codes").filter(function (c) { return c.email === key; })[0];
         if (prev && prev.sentAt && Date.now() - new Date(prev.sentAt).getTime() < 60000) return err("rate");
+        /* 틀린 횟수는 코드를 다시 받아도 이어짐 (마지막 발송 뒤 24시간이 지나야 초기화) */
+        var carry = prev && prev.sentAt && Date.now() - new Date(prev.sentAt).getTime() < 86400000 ? Number(prev.tries) || 0 : 0;
+        if (carry >= DAY_TRIES) return err("too_many");
         var code = cfg.random(6, "0123456789");
-        var row = { email: key, codeHash: cfg.hash("c:" + key + ":" + code), expiresAt: later(CODE_MIN), tries: 0, sentAt: nowIso() };
+        var row = { email: key, codeHash: cfg.hash("c:" + key + ":" + code), expiresAt: later(CODE_MIN), tries: carry, sentAt: nowIso() };
         if (prev) db.patch("Codes", "email", key, row); else db.add("Codes", row);
         cfg.sendCode(u.email, code, str(p.lang) || "ko");
         var out = { ok: true, minutes: CODE_MIN };
@@ -170,7 +183,7 @@ var CORE = (function () {
         var em = lower(p.email), c = db.all("Codes").filter(function (x) { return x.email === em; })[0];
         if (!c || !c.codeHash) return err("bad_code");
         if (c.expiresAt < nowIso()) return err("code_expired");
-        if (Number(c.tries) >= MAX_TRIES) return err("too_many");
+        if (Number(c.tries) >= DAY_TRIES) return err("too_many");
         if (cfg.hash("c:" + em + ":" + str(p.code)) !== c.codeHash) { db.patch("Codes", "email", em, { tries: Number(c.tries) + 1 }); return err("bad_code"); }
         db.patch("Codes", "email", em, { codeHash: "", tries: 0 });
         var who = byEmail(em); if (!who || who.status !== "approved") return err("not_approved");
@@ -218,6 +231,7 @@ var CORE = (function () {
       /* 팀: 팀장이 팀을 만들고, 팀원은 원하는 팀에 합류 신청 → 팀장이 수락 (참가자) */
       if (["teamCreate", "joinRequest", "joinCancel", "joinDecide", "teamLeave", "teamEdit"].indexOf(action) >= 0) {
         if (me.role !== "participant") return err("forbidden");
+        if (!cfg.teamsOpen) return err("teams_locked"); /* 팀은 확정됨: 바꾸려면 운영팀에 문의 */
         if (action === "teamCreate") {
           if (me.teamId) return err("has_team");
           if (!str(p.teamName) || !str(p.title)) return err("bad_input");
@@ -304,6 +318,7 @@ var CORE = (function () {
         /* 마감(한국 시간 그날 23:59:59) 뒤에는 제출 불가 */
         var due = (cfg.stageDue || {})[stage];
         if (due && Date.now() > new Date(due + "T23:59:59+09:00").getTime()) return err("closed");
+        if (filesFor(me.teamId).filter(function (x) { return x.stage === stage; }).length >= MAX_FILES_PER_STAGE) return err("too_many_files");
         var f = { at: nowIso(), teamId: me.teamId, stage: stage, kind: "", name: "", url: "", size: 0, byUid: me.uid };
         if (p.link) {
           var l = str(p.link, 500); if (!/^https?:\/\//i.test(l)) return err("bad_link");
@@ -311,8 +326,10 @@ var CORE = (function () {
         } else {
           if ((cfg.linkOnly || []).indexOf(stage) >= 0) return err("bad_input");
           var b = str(p.data); if (!b) return err("bad_input");
+          var fname = str(p.fileName, 150), ext = (fname.match(/\.([A-Za-z0-9]+)$/) || [])[1];
+          if (!ext || !FILE_MIME[ext.toLowerCase()]) return err("bad_type");
           if (b.length * 0.75 > (cfg.maxFileMB || 20) * 1048576) return err("too_big");
-          var saved = cfg.saveFile(me.teamId, stage, str(p.fileName, 150) || "file", str(p.mime, 100), b);
+          var saved = cfg.saveFile(me.teamId, stage, fname, FILE_MIME[ext.toLowerCase()], b); /* 파일 종류는 확장자로 정함 */
           f.kind = "file"; f.name = str(p.fileName, 150); f.url = saved.url; f.size = saved.size;
         }
         db.add("Files", f);
@@ -357,6 +374,8 @@ var CORE = (function () {
         } else {
           if (owners.indexOf(ae) >= 0 || ae === lower(me.email) || admins.length < 2) return err("forbidden");
           var k = admins.indexOf(ae); if (k < 0) return err("not_found"); admins.splice(k, 1); delete adminInfo[ae];
+          var gone = byEmail(ae);
+          if (gone) db.all("Sessions").forEach(function (x) { if (x.uid === gone.uid && x.expiresAt > nowIso()) db.patch("Sessions", "tokenHash", x.tokenHash, { expiresAt: nowIso() }); });
         }
         cfg.saveAdmins(admins.slice(), adminInfo);
         return { ok: true };
