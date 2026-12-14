@@ -41,7 +41,7 @@
   function viewTeams() {
     const total = C.TEAMS.reduce((a, x) => a + x.members.length, 0);
     app().innerHTML = heroHTML("", T("참가팀", "Teams", "Các đội"),
-      T(`${C.TEAMS.length}팀, 학생 ${total}명이 참가해요. 프로젝트 주제는 가제예요. 주제나 팀원이 바뀌면 트래킹 시트를 꼭 업데이트해 주세요.`, `${C.TEAMS.length} teams, ${total} students. Project topics are tentative. If your topic or team members change, please update the tracking sheet.`, `${C.TEAMS.length} đội, ${total} sinh viên. Chủ đề dự án là tạm thời. Nếu thay đổi chủ đề hoặc thành viên, vui lòng cập nhật bảng theo dõi.`)) +
+      T(`${C.TEAMS.length}팀, 학생 ${total}명이 참가해요. 주제나 팀원이 바뀌면 트래킹 시트를 꼭 업데이트해 주세요.`, `${C.TEAMS.length} teams, ${total} students. If your topic or team members change, please update the tracking sheet.`, `${C.TEAMS.length} đội, ${total} sinh viên. Nếu thay đổi chủ đề hoặc thành viên, vui lòng cập nhật bảng theo dõi.`)) +
       `<ol class="team-list">${C.TEAMS.map(x => { const nm = teamNameOf(x.no); return `<li class="panel"><p class="t-head"><span class="t-no">${T("팀", "Team", "Đội")} ${x.no}</span>${nm ? `<span class="t-name">${esc(nm)}</span>` : ""}</p>
         <h2 lang="en">${esc(x.topic)}</h2>${x.alt ? `<p class="t-alt" lang="en">${T("또는", "or", "hoặc")} ${esc(x.alt)}</p>` : ""}
         <ul class="t-mem" lang="en">${x.members.map(([n, u, sc]) => `<li><span>${esc(n)}</span><small>${esc(u)}${sc ? `, <abbr title="${esc(UNI[sc] || sc)}">${esc(sc)}</abbr>` : ""}</small></li>`).join("")}</ul></li>`; }).join("")}</ol>`;
