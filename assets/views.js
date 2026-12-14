@@ -89,13 +89,13 @@
     app().innerHTML = heroHTML("", T(...SOON.excursion),
       T("12월 26일, 팀원들과 함께 호이안을 둘러보며 서로 친해지는 아이스브레이킹 시간이에요.", "On 26 December, explore Hoi An together and get to know your teammates before the hackathon.", "Ngày 26/12, cùng đồng đội tham quan Hội An và làm quen với nhau trước hackathon.")) +
       `<div class="stats stats4">${[[T("날짜", "Date", "Ngày"), T("12.26 (토)", "Sat, 26 Dec", "Thứ Bảy, 26/12")], [T("장소", "Place", "Địa điểm"), T("호이안", "Hoi An", "Hội An")],
-        [T("참가비", "Fee", "Phí tham gia"), T("무료", "Free", "Miễn phí")], [T("신청 마감", "Sign up by", "Hạn đăng ký"), T("12.21", "21 Dec", "21/12")]]
-        .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+        [T("참가비", "Fee", "Phí tham gia"), T("무료", "Free", "Miễn phí"), T("제주대학교에서 전액 지원", "Fully covered by Jeju National University", "Đại học Quốc gia Jeju tài trợ toàn bộ")], [T("신청 마감", "Sign up by", "Hạn đăng ký"), T("12.21", "21 Dec", "21/12")]]
+        .map(([k, v, sub]) => `<div class="card"><small>${k}</small><b>${v}</b>${sub ? `<small style="margin-top:4px">${sub}</small>` : ""}</div>`).join("")}</div>
       <div class="callout" style="margin-top:16px"><span><b>${T("제주대학교 학생은 모두 신청이 완료됐어요.", "All Jeju National University students are already signed up.", "Tất cả sinh viên Đại học Quốc gia Jeju đã được đăng ký.")}</b> <span class="muted">${T("따로 신청하지 않아도 돼요.", "No need to apply again.", "Không cần đăng ký lại.")}</span></span></div>
       <div class="panel" style="margin-top:16px"><h2>${T("신청 안내", "How to sign up", "Cách đăng ký")}</h2>
         <ul class="rules" style="margin-top:10px">
           <li>${T("제주대학교 외 참가자는 12월 21일(월)까지 아래 신청서를 내 주세요.", "Other participants, please fill in the form below by Monday, 21 December.", "Các bạn khác vui lòng điền đơn bên dưới trước thứ Hai, 21/12.")}</li>
-          <li>${T("참가비는 없어요.", "There is no fee.", "Không mất phí.")}</li>
+          <li>${T("참가비는 무료예요. 제주대학교에서 전액 지원해요.", "Free: the fee is fully covered by Jeju National University.", "Miễn phí: Đại học Quốc gia Jeju tài trợ toàn bộ chi phí.")}</li>
           <li>${T("모이는 시간과 장소 등 자세한 일정은 신청한 분들께 따로 안내해요.", "Meeting time, place and other details will be sent to everyone who signs up.", "Giờ hẹn, địa điểm và chi tiết khác sẽ được gửi riêng cho người đăng ký.")}</li>
         </ul>
         <div class="actions" style="margin-top:18px">${btn}</div></div>`;
@@ -510,7 +510,7 @@
     app().innerHTML = `<div class="page-head card"><span class="tag">${T("운영팀 전용", "Organisers only", "Chỉ ban tổ chức")}</span>
       <h1>${T("운영 관리", "Admin", "Quản trị")}</h1><p>${T("팀별 제출물, 심사 결과, 멘토링 기록을 보고 멘토·심사위원을 관리해요. 심사 결과는 이 화면에서만 보여요.", "See team uploads, results and mentoring notes, and manage mentors and judges. Results are shown only here.", "Xem bài nộp, kết quả và ghi chú cố vấn của các đội, quản lý cố vấn và giám khảo. Kết quả chỉ hiển thị ở đây.")}</p></div>
       <div class="stats stats4">${[[T("승인 대기", "Pending", "Chờ duyệt"), pend], [T("팀", "Teams", "Đội"), A.teams.length], [T("참가 학생", "Students", "Sinh viên"), n("participant", "approved")], [T("멘토 · 심사위원", "Mentors · judges", "Cố vấn · Giám khảo"), n("mentor", "approved") + n("judge", "approved")]]
-        .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+        .map(([k, v, sub]) => `<div class="card"><small>${k}</small><b>${v}</b>${sub ? `<small style="margin-top:4px">${sub}</small>` : ""}</div>`).join("")}</div>
       <div class="admin-body"><div class="tabs" role="tablist">${[["teams", T("팀·제출", "Teams & uploads", "Đội & bài nộp")], ["results", T("심사 결과", "Results", "Kết quả")], ["mentoring", T("멘토링 기록", "Mentoring", "Cố vấn")], ["people", T("사람 관리", "People", "Thành viên"), pend]]
         .map(([k, l, c]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}${c ? ` <b class="cnt">${c}</b>` : ""}</button>`).join("")}</div>
       <div class="panel" id="pane" role="tabpanel"></div></div>`;
