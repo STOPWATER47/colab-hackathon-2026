@@ -149,16 +149,15 @@
 14. 소감 한마디 (한글 / 영문):
 15. 인물사진 (O / X):`;
   function viewBooklet() {
-    app().innerHTML = heroHTML("Global Project Co-Design Lab", "성과집",
-      "올해 Co-Lab의 기록을 44쪽 성과집으로 엮어요. 팀마다 2쪽 펼침면(왼쪽: 프로젝트, 오른쪽: 팀원 소개)이 실려요.") +
-      `<div class="panel bk-view"><div class="bk-view-head"><div><h2>팀 페이지 미리보기</h2><p class="desc">성과집 22~37쪽, 8개 팀의 펼침면이에요. 편집 중인 버전이라 사진과 글은 제출을 받아 채워요. 누르면 크게 볼 수 있어요.</p></div>
+    app().innerHTML = heroHTML("Global Project Co-Design Lab", "성과집 원고·사진 제출 안내",
+      "올해 Co-Lab의 기록을 44쪽 성과집으로 엮어요. 팀마다 2쪽 펼침면(왼쪽: 프로젝트, 오른쪽: 팀원 소개)이 실려요. 아래 항목을 팀별로 준비해 제출해 주세요.") +
+      `<div class="stats stats4">${[["팀별 지면", "2쪽 펼침면"], ["사전 제출 권장", "~ 12.24 (목)"], ["개인 꼭지 신청", "12.25 (금)"], ["최종 마감", "12.28 (월)"]]
+        .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+      <div class="callout" style="margin-top:16px"><span><b>준비된 항목부터 미리 보내 주세요.</b> <span class="muted">편집에 시간이 걸려요. 특히 글과 팀원 정보는 다낭 출발(12.25) 전에 보내 주시면 큰 도움이 돼요.</span></span></div>
+      <div class="panel bk-view" style="margin-top:16px"><div class="bk-view-head"><div><h2>팀 페이지 미리보기</h2><p class="desc">성과집 22~37쪽, 8개 팀의 펼침면이에요. 편집 중인 버전이라 사진과 글은 제출을 받아 채워요. 누르면 크게 볼 수 있어요.</p></div>
         <a class="btn btn-line btn-sm" href="assets/booklet/colab-booklet-p22-37.pdf" target="_blank" rel="noopener" download>PDF 내려받기</a></div>
         <ol class="bk-spreads">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const l = 22 + i * 2, r = l + 1;
           return `<li><div class="bk-pair">${[l, r].map(n => `<a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="성과집 ${n}쪽" loading="lazy" width="1400" height="1971"></a>`).join("")}</div><p class="bk-cap">Team 0${i + 1} · ${l}–${r}쪽</p></li>`; }).join("")}</ol></div>
-      <h2 class="bk-guide-h">원고·사진 제출 안내</h2><p class="desc" style="margin:-4px 0 14px">아래 항목을 팀별로 준비해 제출해 주세요.</p>
-      <div class="stats stats4">${[["팀별 지면", "2쪽 펼침면"], ["사전 제출 권장", "~ 12.24 (목)"], ["개인 꼭지 신청", "12.25 (금)"], ["최종 마감", "12.28 (월)"]]
-        .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-      <div class="callout" style="margin-top:16px"><span><b>준비된 항목부터 미리 보내 주세요.</b> <span class="muted">편집에 시간이 걸려요. 특히 글과 팀원 정보는 다낭 출발(12.25) 전에 보내 주시면 큰 도움이 돼요.</span></span></div>
 
       <div class="panel" style="margin-top:16px"><h2>1. 일정 요약</h2>
         ${bkTable(["날짜", "할 일"], [
