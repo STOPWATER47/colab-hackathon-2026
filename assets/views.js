@@ -154,11 +154,6 @@
       `<div class="stats stats4">${[["팀별 지면", "2쪽 펼침면"], ["사전 제출 권장", "~ 12.24 (목)"], ["개인 꼭지 신청", "12.25 (금)"], ["최종 마감", "12.28 (월)"]]
         .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
       <div class="callout" style="margin-top:16px"><span><b>준비된 항목부터 미리 보내 주세요.</b> <span class="muted">편집에 시간이 걸려요. 특히 글과 팀원 정보는 다낭 출발(12.25) 전에 보내 주시면 큰 도움이 돼요.</span></span></div>
-      <div class="panel bk-view" style="margin-top:16px"><div class="bk-view-head"><div><h2>팀 페이지 미리보기</h2><p class="desc">성과집 22~37쪽, 8개 팀의 펼침면이에요. 편집 중인 버전이라 사진과 글은 제출을 받아 채워요. 누르면 크게 볼 수 있어요.</p></div>
-        <a class="btn btn-line btn-sm" href="assets/booklet/colab-booklet-p22-37.pdf" target="_blank" rel="noopener" download>PDF 내려받기</a></div>
-        <ol class="bk-spreads">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const l = 22 + i * 2, r = l + 1;
-          return `<li><div class="bk-pair">${[l, r].map(n => `<a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="성과집 ${n}쪽" loading="lazy" width="1400" height="1971"></a>`).join("")}</div><p class="bk-cap">Team 0${i + 1} · ${l}–${r}쪽</p></li>`; }).join("")}</ol></div>
-
       <div class="panel" style="margin-top:16px"><h2>1. 일정 요약</h2>
         ${bkTable(["날짜", "할 일"], [
           ["지금 ~ 12.24 (목)", "<b>사전 제출 권장</b>: 템플릿 선택, 팀명, 프로젝트 제목, 문제·아이디어·결과 글, 사용 기술, 링크, 키워드, 팀원 정보·소감, 인물사진"],
@@ -217,7 +212,11 @@
         ${C.BOOKLET_WHATSAPP ? `<div class="actions" style="margin-top:16px"><a class="btn btn-pri" href="https://wa.me/${esc(String(C.BOOKLET_WHATSAPP).replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp으로 보내기</a></div>` : ""}
         <h3 class="bk-h3">팀별 제출 양식</h3>
         <pre class="bk-form" id="bkForm">${esc(BK_FORM)}</pre>
-        <div class="actions" style="margin-top:12px"><button class="btn btn-line btn-sm" type="button" id="bkCopy">양식 복사</button><span class="muted sm" id="bkCopied" role="status"></span></div></div>`;
+        <div class="actions" style="margin-top:12px"><button class="btn btn-line btn-sm" type="button" id="bkCopy">양식 복사</button><span class="muted sm" id="bkCopied" role="status"></span></div></div>
+      <div class="panel bk-view"><div class="bk-view-head"><div><h2>팀 페이지 미리보기</h2><p class="desc">성과집 22~37쪽, 8개 팀의 펼침면이에요. 편집 중인 버전이라 사진과 글은 제출을 받아 채워요. 누르면 크게 볼 수 있어요.</p></div>
+        <a class="btn btn-line btn-sm" href="assets/booklet/colab-booklet-p22-37.pdf" target="_blank" rel="noopener" download>PDF 내려받기</a></div>
+        <ol class="bk-spreads">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const l = 22 + i * 2, r = l + 1;
+          return `<li><div class="bk-pair">${[l, r].map(n => `<a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="성과집 ${n}쪽" loading="lazy" width="1400" height="1971"></a>`).join("")}</div><p class="bk-cap">Team 0${i + 1} · ${l}–${r}쪽</p></li>`; }).join("")}</ol></div>`;
     $("bkCopy").onclick = async () => {
       try { await navigator.clipboard.writeText(BK_FORM); $("bkCopied").textContent = "복사했어요. WhatsApp 메시지에 붙여 넣어 채워 주세요."; }
       catch (e) { const r = document.createRange(); r.selectNodeContents($("bkForm")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("bkCopied").textContent = "양식을 선택했어요. 복사해서 붙여 넣어 주세요."; }
