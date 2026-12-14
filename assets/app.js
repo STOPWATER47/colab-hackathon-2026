@@ -7,32 +7,23 @@
   };
 
   /* ---------- 머리말·꼬리말 ---------- */
-  /* 배열 = 메뉴 하나, { g, items } = 드롭다운으로 묶은 메뉴 */
   const navItems = [
     ["#about", "대회안내", "About", "Giới thiệu"],
     ["#/teams", "참가팀", "Teams", "Các đội"],
-    { g: ["제출", "Submissions", "Nộp bài"], items: [
-      ["#/online", "팀빌딩", "Team building", "Hoạt động nhóm"],
-      ["#/slides", "발표자료 제출", "Submit slides", "Nộp slide"],
-      ["#/materials", "관련 자료 제출", "Submit materials", "Nộp tài liệu"],
-      ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"]
-    ] },
-    { g: ["심사", "Judging", "Chấm thi"], items: [
-      ["#/scoring", "심사 결과 입력", "Scoring", "Nhập điểm"],
-      ["#/results", "심사 결과", "Results", "Kết quả"]
-    ] },
+    ["#/online", "팀빌딩", "Team building", "Hoạt động nhóm"],
+    ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
+    ["#/scoring", "심사 결과 입력", "Scoring", "Nhập điểm"],
     ["#/excursion", "호이안 체험", "Hoi An Excursion", "Tham quan Hội An"],
+    ["#/notice", "공지사항", "Notice", "Thông báo"],
     ["#/board", "게시판", "Q&A board", "Hỏi đáp"]
   ];
-  const navLink = ([h, ko, en, vi]) => `<a href="${h}"${h === "#/submit" ? " data-sub-link" : ""} data-en="${en}" data-vi="${vi}">${ko}</a>`;
-  const navHTML = navItems.map((it, i) => Array.isArray(it) ? navLink(it)
-    : `<div class="nav-grp"><button type="button" class="nav-grp-btn" aria-expanded="false" aria-controls="navSub${i}"><span data-en="${it.g[1]}" data-vi="${it.g[2]}">${it.g[0]}</span><i aria-hidden="true"></i></button><div class="nav-sub" id="navSub${i}">${it.items.map(navLink).join("")}</div></div>`).join("");
   const header = document.createElement("header");
   header.className = "top";
   header.innerHTML = `<div class="wrap">
     <a class="brand" href="#">Co-Lab<b>2026</b></a>
     <button class="menu-btn" aria-label="메뉴 / Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="#1E211E" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <nav class="nav" id="nav">${navHTML}<span class="nav-auth" id="navAuth"></span></nav>
+    <nav class="nav" id="nav">${navItems.map(([h, ko, en, vi]) =>
+      `<a href="${h}"${h === "#/submit" ? " data-sub-link" : ""} data-en="${en}" data-vi="${vi}">${ko}</a>`).join("")}<span class="nav-auth" id="navAuth"></span></nav>
     <div class="lang">
       <button class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language / Chọn ngôn ngữ / 언어 선택"><img alt="" src="assets/flags/gb.svg"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <ul class="lang-menu" role="menu" hidden>
@@ -52,13 +43,7 @@
   }
   const mb = header.querySelector(".menu-btn"), nav = header.querySelector("#nav");
   mb.addEventListener("click", () => { const o = nav.classList.toggle("open"); mb.setAttribute("aria-expanded", o); });
-  nav.addEventListener("click", e => { if (e.target.closest("a")) { nav.classList.remove("open"); mb.setAttribute("aria-expanded", false); closeGrps(); } });
-  /* 드롭다운: 클릭으로 열고 닫음, 바깥 클릭·Esc로 닫음 */
-  const grpBtns = [...nav.querySelectorAll(".nav-grp-btn")];
-  const closeGrps = except => grpBtns.forEach(b => { if (b !== except) b.setAttribute("aria-expanded", "false"); });
-  grpBtns.forEach(b => b.addEventListener("click", () => { closeGrps(b); b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true"); }));
-  document.addEventListener("click", e => { if (!e.target.closest(".nav-grp")) closeGrps(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = grpBtns.find(b => b.getAttribute("aria-expanded") === "true"); if (o) { closeGrps(); o.focus(); } } });
+  nav.addEventListener("click", e => { if (e.target.closest("a")) { nav.classList.remove("open"); mb.setAttribute("aria-expanded", false); } });
 
   const footer = document.createElement("footer");
   footer.innerHTML = `<div class="wrap"><span>© 2026 Global Co-Lab</span><span><span data-en="Hosted by Jeju National University · Vietnam-Korea University of Information and Communication Technology (VKU)" data-vi="Chủ trì: Đại học Quốc gia Jeju · Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (VKU)">주최 제주대학교 · 다낭 정보통신기술대학교(VKU)</span> · <span data-en="Organised by JNU Glocal University Project Group" data-vi="Tổ chức: Ban Dự án Đại học Glocal, ĐH Quốc gia Jeju">주관 제주대학교 글로컬사업단</span> · <span data-en="Sponsored by JNU Center for AI Convergence · SW Education Innovation Center" data-vi="Tài trợ: Trung tâm Hội tụ AI, ĐH Quốc gia Jeju · Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)">후원 제주대학교 AI융합원 · SW교육혁신센터</span></span><span><a href="#/board" data-en="Questions: Q&amp;A board" data-vi="Hỏi đáp: bảng câu hỏi">문의는 게시판으로</a></span></div>`;
@@ -182,7 +167,7 @@
     /* 역할별로 "최종결과물 제출" 메뉴를 알맞게: 운영자는 조회, 멘토·심사위원은 자기 화면 */
     const SUB = { "": ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"], participant: ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
       admin: ["#/review", "최종결과물 조회", "Final submissions", "Xem bài nộp"], judge: ["#/my", "심사 점수 입력", "Scoring", "Chấm điểm"], mentor: ["#/my", "멘토링 기록", "Mentoring log", "Ghi chép cố vấn"] }[role] || ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"];
-    document.querySelectorAll('[data-sub-link]').forEach(el => { el.hidden = role === "admin"; el.setAttribute("href", SUB[0]); el.dataset.ko = SUB[1]; el.dataset.en = SUB[2]; el.dataset.vi = SUB[3]; el.textContent = SUB[1]; });
+    document.querySelectorAll('[data-sub-link]').forEach(el => { el.hidden = role === "admin" || role === "judge"; el.setAttribute("href", SUB[0]); el.dataset.ko = SUB[1]; el.dataset.en = SUB[2]; el.dataset.vi = SUB[3]; el.textContent = SUB[1]; });
     const out = slot.querySelector(".nav-out");
     if (out) out.addEventListener("click", async () => { await api("logout"); Session.clear(); try { localStorage.removeItem("colab-role"); } catch (e) {} window.updateNavAuth(); location.hash = "#/"; });
     window.reTranslate && window.reTranslate();
