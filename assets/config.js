@@ -21,7 +21,7 @@ window.COLAB = {
   ],
 
   /* 호이안 체험 신청 구글폼 주소. 비워 두면 "신청 링크 준비 중"으로 보여요. */
-  EXCURSION_FORM: "",
+  EXCURSION_FORM: "https://forms.gle/fRxLW3g6yNfdegv27",
 
   /* 온라인 팀빌딩: 회차별 결과보고서 (구글폼으로 제출) */
   ONLINE_FORM: "https://forms.gle/UiLitH4rwZRSStrHA",
