@@ -483,8 +483,6 @@ footer a{color:var(--ink-2)}
 .hero-full .b-glass b{font-size:17px}
 .hero-full .glass{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.7);color:var(--ink);box-shadow:0 6px 20px -10px rgba(10,16,28,.35);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
 .hero-full .chip-live{background:var(--accent);color:#fff;border:0;box-shadow:0 4px 14px -6px rgba(26,100,219,.6);backdrop-filter:none}
-.hero-full .credit{position:absolute;right:24px;bottom:10px;font-size:11px;color:rgba(255,255,255,.6)}
-.hero-full .credit a{color:inherit}
 @media (max-width:560px){.hero-full{min-height:440px}.hf-in{padding-bottom:30px}.hero-full .b-glass .glass{min-width:0;flex:1 1 30%;padding:9px 10px}.hero-full .b-glass b{font-size:13.5px}}
 
 /* 왼쪽 메뉴: 화면보다 길면 잘리지 않게 안에서 스크롤 + 조금 촘촘하게 */
@@ -590,3 +588,7 @@ body.over-photo .nav > a{white-space:nowrap}
 .host{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;align-items:start}
 .host .host-logos{grid-column:1/-1}
 @media (max-width:760px){.host{grid-template-columns:minmax(0,1fr)}}
+
+/* 첫 화면 배경: 바다 위 풍력발전기 (PC 16:9, 휴대폰 세로는 원본 세로 사진) */
+.hero-full{--img:url('hero-wind.jpg');background-position:center 60%}
+@media (max-aspect-ratio:4/5){.hero-full{background-image:url('hero-wind-m.jpg'),linear-gradient(135deg,#1A64DB,#5FB2F0);background-position:32% 62%}}
