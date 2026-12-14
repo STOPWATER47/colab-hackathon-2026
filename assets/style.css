@@ -592,3 +592,35 @@ body.over-photo .nav > a{white-space:nowrap}
 /* 첫 화면 배경: 바다 위 풍력발전기 (PC 16:9, 휴대폰 세로는 원본 세로 사진) */
 .hero-full{--img:url('hero-wind.jpg');background-position:center 60%}
 @media (max-aspect-ratio:4/5){.hero-full{background-image:url('hero-wind-m.jpg'),linear-gradient(135deg,#1A64DB,#5FB2F0);background-position:32% 62%}}
+
+/* ---------- 시상 내역 (Awards) ---------- */
+.aw-page{--aw-bg:#FAF8F4;--aw-ink:#26231F;--aw-ink-2:#6B655C;--aw-green:#4E7A5A;--aw-line:#2E2A26;background:var(--aw-bg);border:1px solid var(--line);border-radius:var(--r);padding:36px 40px 44px;color:var(--aw-ink)}
+.aw-title{font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;font-weight:500;font-size:clamp(30px,4.4vw,48px);letter-spacing:-.01em;line-height:1.2;margin:0}
+.aw-lead{color:var(--aw-ink-2);font-size:16px;margin:8px 0 0}
+.aw-hero{margin:36px 0 0}
+.aw-hero svg{display:block;width:100%;height:auto;aspect-ratio:960/340}
+.aw-hero figcaption{font-size:12.5px;color:var(--aw-ink-2);margin-top:8px}
+.aw-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--aw-line);margin-top:40px}
+.aw-row2{margin-top:28px}
+.aw-cell{padding:16px 16px 22px;border-left:1px solid var(--aw-line)}
+.aw-cell:first-child{border-left:0}
+.aw-row2 .aw-cell:first-child{padding-left:0}
+.aw-cell.top{background:#EBEEE9}
+.aw-name{font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;font-weight:500;margin:0;line-height:1.25;letter-spacing:-.01em}
+.aw-row1 .aw-name{color:var(--aw-green);font-size:26px}
+.aw-row1 .aw-cell.top .aw-name{font-size:30px}
+.aw-row2 .aw-name{font-size:21px}
+.aw-sub{margin:4px 0 0;color:var(--aw-ink-2);font-size:12.5px}
+.aw-row1 .aw-sub{text-transform:uppercase;letter-spacing:.08em}
+.aw-team{margin:18px 0 0;font-weight:700;font-size:15px}
+.aw-by{margin:2px 0 0;font-size:13px;color:var(--aw-ink-2)}
+@media (max-width:900px){
+  .aw-page{padding:26px 20px 32px}
+  .aw-row{grid-template-columns:repeat(2,1fr)}
+  .aw-cell:nth-child(odd){border-left:0}
+  .aw-cell:nth-child(n+3){border-top:1px solid var(--aw-line)}
+  .aw-row2 .aw-cell:nth-child(odd){padding-left:0}
+  .aw-row1 .aw-name,.aw-row1 .aw-cell.top .aw-name{font-size:22px}
+  .aw-row2 .aw-name{font-size:18px}
+  .aw-cell{padding:14px 12px 18px}
+}

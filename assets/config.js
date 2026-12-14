@@ -20,6 +20,19 @@ window.COLAB = {
     { id: "final", ko: "최종 발표자료", en: "Final presentation", vi: "Bài thuyết trình cuối", due: "2026-12-28" }
   ],
 
+  /* 시상 내역 (상단 메뉴 Awards). 수상팀이 정해지면 team에 팀 이름을, 수여기관이 정해지면 by에 적어 주세요.
+     비워 두면 "Team ○○", "수여기관 미정"으로 보여요. row: 1 = 윗줄(큰 상), 2 = 아랫줄(특별상) */
+  AWARDS: [
+    { row: 1, top: true, ko: "대상", en: "Grand Prize", vi: "Giải Đặc biệt", team: "", by: { ko: "", en: "", vi: "" } },
+    { row: 1, ko: "최우수상", en: "Excellence Award", vi: "Giải Xuất sắc", team: "", by: { ko: "", en: "", vi: "" } },
+    { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "", by: { ko: "", en: "", vi: "" } },
+    { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "", by: { ko: "", en: "", vi: "" } },
+    { row: 2, ko: "창의혁신상", en: "Creative Innovation Award", vi: "Giải Sáng tạo Đổi mới", team: "", by: { ko: "", en: "", vi: "" } },
+    { row: 2, ko: "넷제로임팩트상", en: "Net-Zero Impact Award", vi: "Giải Tác động Net-Zero", team: "", by: { ko: "", en: "", vi: "" } },
+    { row: 2, ko: "인기상", en: "People's Choice Award", vi: "Giải Được yêu thích nhất", team: "", by: { ko: "", en: "", vi: "" } },
+    { row: 2, ko: "글로벌협력상", en: "Global Collaboration Award", vi: "Giải Hợp tác toàn cầu", team: "", by: { ko: "", en: "", vi: "" } }
+  ],
+
   /* 호이안 체험 신청 구글폼 주소. 비워 두면 "신청 링크 준비 중"으로 보여요. */
   EXCURSION_FORM: "https://forms.gle/fRxLW3g6yNfdegv27",
 
