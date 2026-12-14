@@ -73,7 +73,7 @@
   }
 
   /* ---------- 새 메뉴 (메뉴만 먼저 열고, 내용은 추후 안내) ---------- */
-  const SOON = { scoring: ["심사 결과 입력", "Scoring", "Nhập điểm"], excursion: ["호이안 체험", "Hoi An Excursion", "Tham quan Hội An"], notice: ["공지사항", "Notice", "Thông báo"] };
+  const SOON = { scoring: ["심사 결과 입력", "Scoring", "Nhập điểm"], excursion: ["호이안 체험", "Hoi An Excursion", "Tham quan Hội An"], booklet: ["성과집", "Booklet", "Kỷ yếu"] };
   /* 심사위원은 이미 있는 심사 점수 입력 화면(내 페이지)으로 보냄 */
   function viewScoring() {
     let rl = ""; try { rl = Session.get() ? localStorage.getItem("colab-role") || "" : ""; } catch (e) {}
@@ -767,13 +767,13 @@
   }
   /* 보관된 데이터가 있으면 먼저 그리고, 최신 데이터는 뒤에서 받아 옴 */
   const fast = (has, draw, kind, full) => () => { if (has() && Session.get()) { draw(); refreshBg(kind); } else full(); };
-  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, notice: () => viewSoon("notice"), login: viewLogin, my: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
+  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, booklet: () => viewSoon("booklet"), login: viewLogin, my: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     team: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     submit: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     admin: fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true)),
     review: () => { tab = "teams"; fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true))(); },
     board: () => { const id = (location.hash.split("/")[2] || "").split("?")[0]; if (!id && BOARD) { viewBoard(false); refreshBg("board"); } else viewBoard(true); } };
-  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, notice: () => viewSoon("notice"), login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), review: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
+  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, booklet: () => viewSoon("booklet"), login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), review: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
   let current = "";
   function route() {
     const h = location.hash, name = h.startsWith("#/") ? h.slice(2).split(/[?/]/)[0] : "";
@@ -792,7 +792,7 @@
       if (navA) navA.setAttribute("aria-current", "page");
       if (name !== "my") ME = name === "admin" ? ME : ME; // keep cache
       VIEWS[name](); window.scrollTo(0, 0);
-      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("온라인 팀빌딩", "Online team building", "Hoạt động nhóm trực tuyến"), scoring: T(...SOON.scoring), excursion: T(...SOON.excursion), awards: T("시상 내역", "Awards", "Giải thưởng"), notice: T(...SOON.notice), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
+      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("온라인 팀빌딩", "Online team building", "Hoạt động nhóm trực tuyến"), scoring: T(...SOON.scoring), excursion: T(...SOON.excursion), awards: T("시상 내역", "Awards", "Giải thưởng"), booklet: T(...SOON.booklet), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
     } else {
       document.title = T("Global Co-Lab 넷제로 해커톤 2026", "Global Co-Lab Net-Zero Hackathon 2026", "Hackathon Net-Zero Global Co-Lab 2026");
       const id = h.replace(/^#\/?/, "");

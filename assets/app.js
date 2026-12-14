@@ -14,7 +14,7 @@
     ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
     ["#/awards", "시상 내역", "Awards", "Giải thưởng"],
     ["#/excursion", "호이안 체험", "Hoi An Excursion", "Tham quan Hội An"],
-    ["#/notice", "공지사항", "Notice", "Thông báo"],
+    ["#/booklet", "성과집", "Booklet", "Kỷ yếu"],
     ["#/board", "게시판", "Q&A board", "Hỏi đáp"]
   ];
   const header = document.createElement("header");
