@@ -176,7 +176,7 @@
 
   /* 참가 가이드 팝업 (메인 첫 방문 시) */
   const GUIDE = [
-    ["온라인 팀빌딩 #1~#3", "Online team building #1–#3", "Hoạt động nhóm trực tuyến #1–#3", "팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Meet online three times as a team and submit a report through Google Forms after each round.", "Họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần."],
+    ["팀빌딩 #1~#3", "Team building #1–#3", "Hoạt động nhóm #1–#3", "팀별로 온라인에서 세 번 모이고, 회차마다 결과보고서를 구글폼으로 내요.", "Meet online three times as a team and submit a report through Google Forms after each round.", "Họp trực tuyến 3 lần và nộp báo cáo qua Google Form sau mỗi lần."],
     ["현지 해커톤", "On-site hackathon", "Hackathon trực tiếp", "12.27~12.29, 다낭 VKU에서 진행해요.", "12.27–12.29 at VKU, Da Nang.", "27–29/12 tại VKU, Đà Nẵng."],
     ["최종결과물 제출", "Final submission", "Nộp bài cuối", "로그인해서 12.28 23:59(한국 시간)까지 최종 발표자료를 올려요.", "Log in and upload your final presentation by 12.28, 23:59 (Korea time).", "Đăng nhập và nộp bài thuyết trình cuối trước 23:59 ngày 28/12 (giờ Hàn Quốc)."]
   ];

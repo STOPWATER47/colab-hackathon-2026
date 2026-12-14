@@ -39,13 +39,13 @@ window.COLAB = {
   /* 호이안 체험 신청 구글폼 주소. 비워 두면 "신청 링크 준비 중"으로 보여요. */
   EXCURSION_FORM: "https://forms.gle/fRxLW3g6yNfdegv27",
 
-  /* 온라인 팀빌딩: 회차별 결과보고서 (구글폼으로 제출) */
+  /* 팀빌딩: 회차별 결과보고서 (구글폼으로 제출) */
   ONLINE_FORM: "https://forms.gle/UiLitH4rwZRSStrHA",
   ONLINE_ROUNDS: [
     { n: 1, due: "2026-12-10" },
     { n: 2, due: "2026-12-17" },
     { n: 3, due: "2026-12-24" },
-    { n: 4, due: "2026-12-28", final: true, href: "#/submit" }  /* 최종 결과보고서(발표자료): 사이트의 최종결과물 제출로 연결 */
+    { n: 4, due: "2026-12-28", final: true }  /* 최종 결과보고서(발표자료): #1~#3과 같은 구글폼 */
   ],
 
   /* 참가팀 (공개 화면: 팀 번호, 주제(가제), 팀원 영문 이름과 전공) — 출처: 운영 시트 '최종팀구성' */
@@ -69,7 +69,7 @@ window.COLAB = {
   ],
   CRITERIA: [
     { id: "tb", g: "pre", max: 10, ko: "팀빌딩 참여도", en: "Team-building Participation", vi: "Mức độ tham gia hoạt động nhóm",
-      dko: "온라인 팀빌딩 3회 출석률(팀원 평균). 회당 약 3.3점, 전원 참석 시 만점", den: "Attendance at 3 online team-building sessions (team average). About 3.3 points per session; full marks if all members attend", dvi: "Tỷ lệ tham dự 3 buổi hoạt động nhóm trực tuyến (trung bình thành viên). Khoảng 3,3 điểm mỗi buổi; đủ điểm nếu tất cả tham dự" },
+      dko: "팀빌딩 3회 출석률(팀원 평균). 회당 약 3.3점, 전원 참석 시 만점", den: "Attendance at 3 team-building sessions (team average). About 3.3 points per session; full marks if all members attend", dvi: "Tỷ lệ tham dự 3 buổi hoạt động nhóm (trung bình thành viên). Khoảng 3,3 điểm mỗi buổi; đủ điểm nếu tất cả tham dự" },
     { id: "pre", g: "pre", max: 15, ko: "사전 과제 결과물", en: "Pre-assignment Deliverable", vi: "Sản phẩm bài tập trước sự kiện",
       dko: "팀별 제출 문서(HWP)의 Net-Zero 문제 정의, 자료 조사, 아이디어 초안 충실도", den: "Quality of the team's submitted document (HWP): Net-Zero problem definition, research and initial idea", dvi: "Chất lượng tài liệu nộp của đội (HWP): xác định vấn đề Net-Zero, nghiên cứu và ý tưởng ban đầu" },
     { id: "comm", g: "pre", max: 5, ko: "기한 준수 및 온라인 소통", en: "Deadline Compliance & Online Communication", vi: "Đúng hạn & giao tiếp trực tuyến",
