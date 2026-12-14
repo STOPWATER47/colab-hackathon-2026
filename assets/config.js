@@ -20,6 +20,9 @@ window.COLAB = {
     { id: "final", ko: "최종 발표자료", en: "Final presentation", vi: "Bài thuyết trình cuối", due: "2026-12-28" }
   ],
 
+  /* 호이안 체험 신청 구글폼 주소. 비워 두면 "신청 링크 준비 중"으로 보여요. */
+  EXCURSION_FORM: "",
+
   /* 온라인 팀빌딩: 회차별 결과보고서 (구글폼으로 제출) */
   ONLINE_FORM: "https://forms.gle/UiLitH4rwZRSStrHA",
   ONLINE_ROUNDS: [
