@@ -80,6 +80,26 @@
     if (rl === "judge") { location.replace("#/my"); return; }
     viewSoon("scoring");
   }
+  /* 호이안 체험 안내 + 신청 (구글폼) */
+  function viewExcursion() {
+    const form = C.EXCURSION_FORM, closed = Date.now() > new Date("2026-12-21T23:59:59+09:00").getTime();
+    const btn = closed ? `<button class="btn" type="button" disabled>${T("신청 마감", "Applications closed", "Đã hết hạn đăng ký")}</button>`
+      : form ? `<a class="btn btn-pri" href="${esc(form)}" target="_blank" rel="noopener">${T("신청하기", "Apply", "Đăng ký")}</a>`
+      : `<button class="btn" type="button" disabled>${T("신청 링크 준비 중", "Sign-up link coming soon", "Sắp có link đăng ký")}</button>`;
+    app().innerHTML = heroHTML("", T(...SOON.excursion),
+      T("12월 26일, 팀원들과 함께 호이안을 둘러보며 서로 친해지는 아이스브레이킹 시간이에요.", "On 26 December, explore Hoi An together and get to know your teammates before the hackathon.", "Ngày 26/12, cùng đồng đội tham quan Hội An và làm quen với nhau trước hackathon.")) +
+      `<div class="stats stats4">${[[T("날짜", "Date", "Ngày"), T("12.26 (토)", "Sat, 26 Dec", "Thứ Bảy, 26/12")], [T("장소", "Place", "Địa điểm"), T("호이안", "Hoi An", "Hội An")],
+        [T("참가비", "Fee", "Phí tham gia"), T("무료", "Free", "Miễn phí")], [T("신청 마감", "Sign up by", "Hạn đăng ký"), T("12.21", "21 Dec", "21/12")]]
+        .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+      <div class="callout" style="margin-top:16px"><span><b>${T("제주대학교 학생은 모두 신청이 완료됐어요.", "All Jeju National University students are already signed up.", "Tất cả sinh viên Đại học Quốc gia Jeju đã được đăng ký.")}</b> <span class="muted">${T("따로 신청하지 않아도 돼요.", "No need to apply again.", "Không cần đăng ký lại.")}</span></span></div>
+      <div class="panel" style="margin-top:16px"><h2>${T("신청 안내", "How to sign up", "Cách đăng ký")}</h2>
+        <ul class="rules" style="margin-top:10px">
+          <li>${T("제주대학교 외 참가자는 12월 21일(월)까지 아래 신청서를 내 주세요.", "Other participants, please fill in the form below by Monday, 21 December.", "Các bạn khác vui lòng điền đơn bên dưới trước thứ Hai, 21/12.")}</li>
+          <li>${T("참가비는 없어요.", "There is no fee.", "Không mất phí.")}</li>
+          <li>${T("모이는 시간과 장소 등 자세한 일정은 신청한 분들께 따로 안내해요.", "Meeting time, place and other details will be sent to everyone who signs up.", "Giờ hẹn, địa điểm và chi tiết khác sẽ được gửi riêng cho người đăng ký.")}</li>
+        </ul>
+        <div class="actions" style="margin-top:18px">${btn}</div></div>`;
+  }
   function viewSoon(k) {
     app().innerHTML = heroHTML("", T(...SOON[k]), T("준비 중이에요. 자세한 내용은 곧 이 화면에서 안내할게요.", "Coming soon. Details will be posted on this page.", "Sắp ra mắt. Thông tin chi tiết sẽ được đăng tại trang này."));
   }
@@ -725,13 +745,13 @@
   }
   /* 보관된 데이터가 있으면 먼저 그리고, 최신 데이터는 뒤에서 받아 옴 */
   const fast = (has, draw, kind, full) => () => { if (has() && Session.get()) { draw(); refreshBg(kind); } else full(); };
-  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, scoring: viewScoring, excursion: () => viewSoon("excursion"), notice: () => viewSoon("notice"), login: viewLogin, my: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
+  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, scoring: viewScoring, excursion: viewExcursion, notice: () => viewSoon("notice"), login: viewLogin, my: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     team: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     submit: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     admin: fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true)),
     review: () => { tab = "teams"; fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true))(); },
     board: () => { const id = (location.hash.split("/")[2] || "").split("?")[0]; if (!id && BOARD) { viewBoard(false); refreshBg("board"); } else viewBoard(true); } };
-  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, scoring: viewScoring, excursion: () => viewSoon("excursion"), notice: () => viewSoon("notice"), login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), review: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
+  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, scoring: viewScoring, excursion: viewExcursion, notice: () => viewSoon("notice"), login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), review: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
   let current = "";
   function route() {
     const h = location.hash, name = h.startsWith("#/") ? h.slice(2).split(/[?/]/)[0] : "";
