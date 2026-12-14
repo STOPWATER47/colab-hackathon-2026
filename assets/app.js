@@ -10,7 +10,7 @@
   const navItems = [
     ["#about", "대회안내", "About", "Giới thiệu"],
     ["#/teams", "참가팀", "Teams", "Các đội"],
-    ["#/online", "팀빌딩", "Team building", "Hoạt động nhóm"],
+    ["#/online", "팀빌딩", "Team Building", "Hoạt động nhóm"],
     ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
     ["#/scoring", "심사 결과 입력", "Scoring", "Nhập điểm"],
     ["#/excursion", "호이안 체험", "Hoi An Excursion", "Tham quan Hội An"],
