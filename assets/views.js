@@ -199,7 +199,11 @@
         ${bkTable(["쪽", "꼭지", "모집", "쓰는 내용 · 분량"], [
           ["8–9쪽", "옴니버스: 요나스의 질문에 답하다", "제주대 1명, VKU 1명", "철학자 한스 요나스의 질문 \"오늘 우리가 만드는 기술은 미래 세대에게 어떤 책임을 지는가\"에 대한 나의 답. 한글 2~3문장(100자 내외) + 영문 2~3문장. 이름·소속"],
           ["15쪽", "온라인 Co-Lab: 온라인 협업 이야기", "대학별 1명 (JNU·VKU·KMUTNB)", "온라인 협업에 대한 짧은 글. 한글 1~2문장(50자 이내) + 영문 1~2문장. 얼굴 사진(원형), 이름·학과"],
-          ["38–40쪽", "참가자의 목소리 (Voices from Jeju · Da Nang · Bangkok)", "대학별 1명 (1쪽씩)", "인용할 한 문장 + 질문 2개에 대한 답(각 2~3문장). 현장에서 인물 사진 촬영"]])}</div>
+          ["38–40쪽", "참가자의 목소리 (Voices from Jeju · Da Nang · Bangkok)", "대학별 1명 (1쪽씩)", "인용할 한 문장 + 질문 2개에 대한 답(각 2~3문장). 현장에서 인물 사진 촬영"]])}
+        <h3 class="bk-h3">작성 예시</h3>
+        <div class="bk-ex">${[[8, "8쪽 · 옴니버스: 요나스의 질문에 답하다"], [15, "15쪽 · 온라인 Co-Lab"], [38, "38쪽 · 참가자의 목소리 (Voices from Jeju)"]]
+          .map(([n, c]) => `<figure><a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="성과집 ${n}쪽 예시" loading="lazy" width="1200" height="1690"></a><figcaption>${c}</figcaption></figure>`).join("")}</div>
+        <p class="help" style="margin-top:10px">※ 작성 예시 화면은 참고용이에요. 디자인과 사진의 저작권은 발행처에 있으므로 복제·수정할 수 없어요.</p></div>
 
       <div class="panel" id="bkSubmit"><h2>5. 제출 방법 (팀별)</h2>
         <ul class="rules" style="margin-top:10px">
