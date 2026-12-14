@@ -203,7 +203,7 @@
 
       <div class="panel" id="bkSubmit"><h2>5. 제출 방법 (팀별)</h2>
         <ul class="rules" style="margin-top:10px">
-          <li><b>WhatsApp 개인 메시지</b>로 보내 주세요: 양동호 (Editor)${C.BOOKLET_WHATSAPP ? `, ${esc(C.BOOKLET_WHATSAPP)}` : " (번호는 곧 안내해요)"}</li>
+          <li><b>WhatsApp 개인 메시지</b>로 보내 주세요: 양동호 (Editor)${C.BOOKLET_WHATSAPP ? `, ${esc(C.BOOKLET_WHATSAPP)}` : ""}</li>
           <li>팀 제출 자료는 팀의 한국(제주대) 팀원이 모아서 팀별로 보내 주세요.</li>
           <li>사진과 결과화면은 꼭 <b>'문서(Document)'로 첨부</b>해 주세요. 일반 사진으로 보내면 WhatsApp이 화질을 낮춰 인쇄에 쓸 수 없어요.</li>
           <li>파일 이름은 팀 번호로 시작해 주세요. 예: Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg</li>
