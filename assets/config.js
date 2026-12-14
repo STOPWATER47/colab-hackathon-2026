@@ -33,6 +33,9 @@ window.COLAB = {
     { row: 2, ko: "글로벌협력상", en: "Global Collaboration Award", vi: "Giải Hợp tác toàn cầu", team: "", by: { ko: "", en: "", vi: "" } }
   ],
 
+  /* 성과집 제출용 WhatsApp 번호 (예: "+82 10-0000-0000"). 비워 두면 "번호는 곧 안내해요"로 보여요. */
+  BOOKLET_WHATSAPP: "",
+
   /* 호이안 체험 신청 구글폼 주소. 비워 두면 "신청 링크 준비 중"으로 보여요. */
   EXCURSION_FORM: "https://forms.gle/fRxLW3g6yNfdegv27",
 

@@ -122,6 +122,103 @@
         </ul>
         <div class="actions" style="margin-top:18px">${btn}</div></div>`;
   }
+  /* 성과집: 팀별 원고·사진 제출 안내 (우선 한국어만) */
+  const bkTable = (head, rows) => `<div class="tbl-wrap"><table class="crit bk-tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const BK_FORM = `[Co-Lab 성과집 제출] Team __
+1. 선택 템플릿 (1순위 / 2순위):
+2. 팀명:
+3. 프로젝트 제목 (한글):
+   프로젝트 제목 (영문):
+4. 01 문제 정의
+   -
+   -
+5. 02 해결 아이디어
+   -
+   -
+6. 03 결과물
+   -
+   -
+7. 사용 기술:
+8. 결과물 링크 (PDF / GitHub):
+9·10. 파일명 (대표 결과화면 · 단체사진):
+11. 오른쪽 쪽 키워드 (3~5개):
+
+[팀원] (최대 6명, 한 명씩)
+12. 이름 (영문) · 대학 · 전공:
+13. 관심분야:
+14. 소감 한마디 (한글 / 영문):
+15. 인물사진 (O / X):`;
+  function viewBooklet() {
+    app().innerHTML = heroHTML("Global Project Co-Design Lab", "성과집 원고·사진 제출 안내",
+      "올해 Co-Lab의 기록을 44쪽 성과집으로 엮어요. 팀마다 2쪽 펼침면(왼쪽: 프로젝트, 오른쪽: 팀원 소개)이 실려요. 아래 항목을 팀별로 준비해 제출해 주세요.") +
+      `<div class="stats stats4">${[["팀별 지면", "2쪽 펼침면"], ["사전 제출 권장", "~ 12.24 (목)"], ["개인 꼭지 신청", "12.25 (금)"], ["최종 마감", "12.28 (월)"]]
+        .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+      <div class="callout" style="margin-top:16px"><span><b>준비된 항목부터 미리 보내 주세요.</b> <span class="muted">편집에 시간이 걸려요. 특히 글과 팀원 정보는 다낭 출발(12.25) 전에 보내 주시면 큰 도움이 돼요.</span></span></div>
+
+      <div class="panel" style="margin-top:16px"><h2>1. 일정 요약</h2>
+        ${bkTable(["날짜", "할 일"], [
+          ["지금 ~ 12.24 (목)", "<b>사전 제출 권장</b>: 템플릿 선택, 팀명, 프로젝트 제목, 문제·아이디어·결과 글, 사용 기술, 링크, 키워드, 팀원 정보·소감, 인물사진"],
+          ["12.25 (금)", "개인 꼭지 신청 마감 · 다낭 출발"],
+          ["12.27 (일)", "개인 꼭지 촬영 · 글 제출 마감"],
+          ["12.28 (월)", "<b>최종 마감</b>: 단체사진, 최종 결과화면, 수정 원고"]])}</div>
+
+      <div class="panel"><h2>2. 팀 페이지 템플릿 4종</h2>
+        <p class="desc">왼쪽 쪽(프로젝트)은 아래 4가지 중 하나를 골라요. 오른쪽 쪽(팀원 소개)은 모든 팀이 같아요. 샘플은 Team 04 내용이에요.</p>
+        <figure class="bk-fig"><img src="assets/booklet-templates.jpg" alt="성과집 팀 페이지 템플릿 4종: 기본형, A형, B형, C형" loading="lazy"><figcaption>왼쪽부터 기본형 · A형 · B형 · C형</figcaption></figure>
+        ${bkTable(["템플릿", "특징", "사진이 들어가는 자리"], [
+          ["기본형", "대표 결과화면을 위쪽에 크게", "위 큰 칸: 결과화면 / 아래 작은 칸: 단체사진"],
+          ["A형", "단체사진이 쪽 위쪽 전체를 채움", "위 전체: 단체사진 / 아래 작은 칸: 결과화면"],
+          ["B형", "왼쪽 사이드바, 결과화면을 세로로 크게", "오른쪽 큰 칸: 결과화면 / 왼쪽 작은 칸: 단체사진"],
+          ["C형", "팀 색 띠 위에 결과화면을 액자처럼", "액자: 결과화면 / 아래 왼쪽: 단체사진"]])}
+        <p class="help" style="margin-top:10px">A형은 단체사진이 크게 들어가므로 선명한 가로 사진이 꼭 필요해요. 결과화면이 세로로 긴 경우(앱 화면 등)에는 B형이 잘 맞아요.</p></div>
+
+      <div class="panel"><h2>3. 팀 제출 항목</h2>
+        <p class="desc">분량은 실제 지면의 칸 크기에 맞춘 것이에요. 넘치면 편집 과정에서 줄일 수 있어요. 한국어와 영어를 함께 싣고, VKU·KMUTNB 학생은 영어로만 써도 돼요(한국어는 편집팀이 번역).</p>
+        <h3 class="bk-h3">왼쪽 쪽 · 프로젝트</h3>
+        ${bkTable(["#", "항목", "분량 · 형식", "예시 (Team 04)"], [
+          ["1", "선택할 템플릿", "기본형 / A / B / C 중 1개 (2순위도 적어 주세요)", "A형"],
+          ["2", "팀명", "짧은 팀 이름 (선택)", "(팀명)"],
+          ["3", "프로젝트 제목", "한글 30자 이내(2줄) / 영문 20단어 이내", "재생에너지 출력제한을 줄이는 AI 잉여전력 예측·배분"],
+          ["4", "01 문제 정의", "2개 항목. 항목당 한글 30자 이내 / 영문 12단어 이내", "재생에너지 과잉 시 전력망이 받지 못해 발전 중단(출력제한)"],
+          ["5", "02 해결 아이디어", "2개 항목. 분량은 위와 같음", "전날 저녁 기상예보로 다음 날 잉여전력 AI 예측"],
+          ["6", "03 결과물", "2개 항목. 분량은 위와 같음", "흡수율 70%를 비용 대비 최적 목표로 제시"],
+          ["7", "사용 기술", "키워드 3~5개", "Python · Gradient boosting · Reinforcement learning (PPO)"],
+          ["8", "결과물 링크", "PDF 또는 GitHub 주소 1개 (QR코드로 자동 변환)", "github.com/…"],
+          ["9", "대표 결과화면", "1장. 가로형, PNG/JPG 원본, 가로 2,000px 이상. 글자가 읽히도록 캡처", "대시보드·시뮬레이터 화면"],
+          ["10", "팀 전체 사진", "1장. 팀원 전원, 가로형, 원본 파일(가로 3,000px 이상 권장)", "다낭 현장 단체사진"]])}
+        <h3 class="bk-h3">오른쪽 쪽 · 팀원 소개</h3>
+        ${bkTable(["#", "항목", "분량 · 형식", "예시 (Team 04)"], [
+          ["11", "오른쪽 쪽 키워드", "팀과 프로젝트를 표현하는 키워드 3~5개. 편집팀이 이 키워드로 쪽 제목과 한 줄 소개를 지어요", "바람, 제주, 다낭, 내일의 전기 → 「같은 바람을 맞은 사람들」"],
+          ["12", "이름 · 대학 · 전공", "이름은 책에 실릴 영문 표기로", "Kang Seungjun · JNU · Computer Engineering"],
+          ["13", "관심분야", "키워드 2~3개 (20자 이내)", "AI, 에너지, 데이터"],
+          ["14", "소감 한마디", "한글 40자 이내 + 영문 1문장(15단어 이내)", ""],
+          ["15", "인물사진 (원할 경우)", "어깨 위 정면 사진, 밝은 배경, 가로·세로 1,000px 이상. 원형으로 잘려 들어가요", ""]])}
+        <p class="help" style="margin-top:10px">한 쪽에 최대 6명까지 실려요. 인물사진을 보내지 않은 팀원은 사진 없이 이름과 소개만 실려요.</p></div>
+
+      <div class="panel"><h2>4. 개인 신청 꼭지 (대학별 모집)</h2>
+        <p class="desc">팀 페이지와 별도로, 아래 꼭지에 글과 사진을 실을 학생을 대학별로 받아요. 신청은 12.25(금)까지, 촬영·글 제출은 12.27(일)까지예요.</p>
+        ${bkTable(["쪽", "꼭지", "모집", "쓰는 내용 · 분량"], [
+          ["8–9쪽", "옴니버스: 요나스의 질문에 답하다", "제주대 1명, VKU 1명", "철학자 한스 요나스의 질문 \"오늘 우리가 만드는 기술은 미래 세대에게 어떤 책임을 지는가\"에 대한 나의 답. 한글 2~3문장(100자 내외) + 영문 2~3문장. 이름·소속"],
+          ["15쪽", "온라인 Co-Lab: 온라인 협업 이야기", "대학별 1명 (JNU·VKU·KMUTNB)", "온라인 협업에 대한 짧은 글. 한글 1~2문장(50자 이내) + 영문 1~2문장. 얼굴 사진(원형), 이름·학과"],
+          ["38–40쪽", "참가자의 목소리 (Voices from Jeju · Da Nang · Bangkok)", "대학별 1명 (1쪽씩)", "인용할 한 문장 + 질문 2개에 대한 답(각 2~3문장). 현장에서 인물 사진 촬영"]])}</div>
+
+      <div class="panel" id="bkSubmit"><h2>5. 제출 방법 (팀별)</h2>
+        <ul class="rules" style="margin-top:10px">
+          <li><b>WhatsApp 개인 메시지</b>로 보내 주세요: 양동호 (Editor)${C.BOOKLET_WHATSAPP ? `, ${esc(C.BOOKLET_WHATSAPP)}` : " (번호는 곧 안내해요)"}</li>
+          <li>팀 제출 자료는 팀의 한국(제주대) 팀원이 모아서 팀별로 보내 주세요.</li>
+          <li>사진과 결과화면은 꼭 <b>'문서(Document)'로 첨부</b>해 주세요. 일반 사진으로 보내면 WhatsApp이 화질을 낮춰 인쇄에 쓸 수 없어요.</li>
+          <li>파일 이름은 팀 번호로 시작해 주세요. 예: Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg</li>
+          <li>글은 아래 팀별 제출 양식을 복사해 채운 뒤 메시지로 보내 주세요.</li>
+        </ul>
+        ${C.BOOKLET_WHATSAPP ? `<div class="actions" style="margin-top:16px"><a class="btn btn-pri" href="https://wa.me/${esc(String(C.BOOKLET_WHATSAPP).replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp으로 보내기</a></div>` : ""}
+        <h3 class="bk-h3">팀별 제출 양식</h3>
+        <pre class="bk-form" id="bkForm">${esc(BK_FORM)}</pre>
+        <div class="actions" style="margin-top:12px"><button class="btn btn-line btn-sm" type="button" id="bkCopy">양식 복사</button><span class="muted sm" id="bkCopied" role="status"></span></div></div>`;
+    $("bkCopy").onclick = async () => {
+      try { await navigator.clipboard.writeText(BK_FORM); $("bkCopied").textContent = "복사했어요. WhatsApp 메시지에 붙여 넣어 채워 주세요."; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($("bkForm")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("bkCopied").textContent = "양식을 선택했어요. 복사해서 붙여 넣어 주세요."; }
+    };
+  }
   function viewSoon(k) {
     app().innerHTML = heroHTML("", T(...SOON[k]), T("준비 중이에요. 자세한 내용은 곧 이 화면에서 안내할게요.", "Coming soon. Details will be posted on this page.", "Sắp ra mắt. Thông tin chi tiết sẽ được đăng tại trang này."));
   }
@@ -767,13 +864,13 @@
   }
   /* 보관된 데이터가 있으면 먼저 그리고, 최신 데이터는 뒤에서 받아 옴 */
   const fast = (has, draw, kind, full) => () => { if (has() && Session.get()) { draw(); refreshBg(kind); } else full(); };
-  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, booklet: () => viewSoon("booklet"), login: viewLogin, my: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
+  const VIEWS = { apply: viewClosed, teams: viewTeams, online: () => { viewOnline(); if (window.maybeGuide) window.maybeGuide(); }, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, booklet: viewBooklet, login: viewLogin, my: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     team: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     submit: fast(() => ME && D, () => viewMy(false, "submit"), "my", () => viewMy(true, "submit")),
     admin: fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true)),
     review: () => { tab = "teams"; fast(() => A, () => viewAdmin(false), "admin", () => viewAdmin(true))(); },
     board: () => { const id = (location.hash.split("/")[2] || "").split("?")[0]; if (!id && BOARD) { viewBoard(false); refreshBg("board"); } else viewBoard(true); } };
-  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, booklet: () => viewSoon("booklet"), login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), review: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
+  const RERENDER = { apply: viewClosed, teams: viewTeams, online: viewOnline, scoring: viewScoring, awards: viewAwards, excursion: viewExcursion, booklet: viewBooklet, login: viewLogin, my: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), team: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), submit: () => ME && D ? viewMy(false, "submit") : viewMy(true, "submit"), admin: () => A ? viewAdmin(false) : viewAdmin(true), review: () => A ? viewAdmin(false) : viewAdmin(true), board: () => viewBoard(!BOARD) };
   let current = "";
   function route() {
     const h = location.hash, name = h.startsWith("#/") ? h.slice(2).split(/[?/]/)[0] : "";
