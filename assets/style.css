@@ -634,3 +634,10 @@ body.over-photo .nav > a{white-space:nowrap}
 .bk-tbl tbody th{white-space:nowrap}
 @media (max-width:640px){.bk-tbl{font-size:13px}.bk-tbl th,.bk-tbl td{padding:9px 10px}}
 .bk-form{white-space:pre-wrap;background:var(--fill);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;font:13.5px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink);margin:8px 0 0;max-height:420px;overflow:auto}
+.bk-view-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.bk-spreads{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.bk-pair{display:grid;grid-template-columns:1fr 1fr;box-shadow:0 6px 18px -10px rgba(25,31,40,.35);border:1px solid var(--line)}
+.bk-pair img{display:block;width:100%;height:auto}
+.bk-cap{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+.bk-guide-h{font-size:20px;margin:28px 0 12px}
+@media (max-width:700px){.bk-spreads{grid-template-columns:1fr}}
