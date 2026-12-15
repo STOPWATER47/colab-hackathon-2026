@@ -148,11 +148,26 @@
 13. 관심분야:
 14. 소감 한마디 (한글 / 영문):
 15. 인물사진 (O / X):`;
+  function bkReview() {
+    if (!C.BOOKLET_VIEWER && !C.BOOKLET_FORM) return "";
+    const closed = C.BOOKLET_FORM_DUE && Date.now() > new Date(C.BOOKLET_FORM_DUE).getTime();
+    const btns = [
+      C.BOOKLET_VIEWER ? `<a class="btn btn-line" href="${esc(C.BOOKLET_VIEWER)}" target="_blank" rel="noopener">${T("웹 성과집 보기", "View web booklet", "Xem kỷ yếu online")}</a>` : "",
+      C.BOOKLET_FORM && !closed ? `<a class="btn btn-pri" href="${esc(C.BOOKLET_FORM)}" target="_blank" rel="noopener">${T("수정 요청하기", "Request a correction", "Gửi yêu cầu chỉnh sửa")}</a>` : ""].join("");
+    return `<div class="panel" id="bkReview" style="margin-top:16px"><h2>${T("웹 성과집 미리보기 · 수정 요청", "Web booklet preview · Corrections", "Xem trước kỷ yếu · Yêu cầu chỉnh sửa")}</h2>
+      <p class="desc">${closed
+        ? T("수정 요청 접수가 마감됐어요(12.29). 성과집은 12.30부터 인쇄해요.", "Correction requests are closed (Dec 29). Printing starts Dec 30.", "Đã hết hạn gửi yêu cầu chỉnh sửa (29/12). Kỷ yếu được in từ 30/12.")
+        : T("인쇄 전에 웹으로 먼저 공개한 성과집이에요. 고칠 곳이 있으면 쪽 번호와 함께 알려 주세요. 접수 마감은 12.29(화)이고, 웹에 반영되기까지 최대 48시간이 걸려요.",
+            "Here is the booklet online before it goes to print. If something needs fixing, tell us with the page number. Deadline: Tue, Dec 29. Updates may take up to 48 hours to appear online.",
+            "Đây là bản kỷ yếu online trước khi in. Nếu cần chỉnh sửa, hãy gửi kèm số trang. Hạn chót: Thứ Ba, 29/12. Nội dung sửa có thể mất tối đa 48 giờ để cập nhật.")}</p>
+      <div class="actions" style="margin-top:12px">${btns}</div></div>`;
+  }
   function viewBooklet() {
     app().innerHTML = heroHTML("Global Project Co-Design Lab", "성과집 원고·사진 제출 안내",
       "올해 Co-Lab의 기록을 44쪽 성과집으로 엮어요. 팀마다 2쪽 펼침면(왼쪽: 프로젝트, 오른쪽: 팀원 소개)이 실려요. 아래 항목을 팀별로 준비해 제출해 주세요.") +
       `<div class="stats stats4">${[["팀별 지면", "2쪽 펼침면"], ["사전 제출 권장", "~ 12.24 (목)"], ["개인 꼭지 신청", "12.25 (금)"], ["최종 마감", "12.28 (월)"]]
         .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+      ${bkReview()}
       <div class="callout" style="margin-top:16px"><span><b>준비된 항목부터 미리 보내 주세요.</b> <span class="muted">편집에 시간이 걸려요. 특히 글과 팀원 정보는 다낭 출발(12.25) 전에 보내 주시면 큰 도움이 돼요.</span></span></div>
       <div class="panel" style="margin-top:16px"><h2>1. 일정 요약</h2>
         ${bkTable(["날짜", "할 일"], [
