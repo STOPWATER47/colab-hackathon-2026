@@ -181,79 +181,6 @@
   }
   /* 성과집: 팀별 원고·사진 제출 안내 (한·영·베) */
   const bkTable = (head, rows) => `<div class="tbl-wrap"><table class="crit bk-tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  const BK_FORM_KO = `[Co-Lab 성과집 제출] Team __
-1. 선택 템플릿 (1순위 / 2순위):
-2. 팀명:
-3. 프로젝트 제목 (한글):
-   프로젝트 제목 (영문):
-4. 01 문제 정의
-   -
-   -
-5. 02 해결 아이디어
-   -
-   -
-6. 03 결과물
-   -
-   -
-7. 사용 기술:
-8. 결과물 링크 (PDF / GitHub):
-9·10. 파일명 (대표 결과화면 · 단체사진):
-11. 오른쪽 쪽 키워드 (3~5개):
-
-[팀원] (최대 6명, 한 명씩)
-12. 이름 (영문) · 대학 · 전공:
-13. 관심분야:
-14. 소감 한마디 (한글 / 영문):
-15. 인물사진 (O / X):`;
-  const BK_FORM_EN = `[Co-Lab Booklet Submission] Team __
-1. Template (1st choice / 2nd choice):
-2. Team name:
-3. Project title (Korean, optional):
-   Project title (English):
-4. 01 Problem
-   -
-   -
-5. 02 Idea
-   -
-   -
-6. 03 Results
-   -
-   -
-7. Tech stack:
-8. Result link (PDF / GitHub):
-9·10. File names (main result screen · group photo):
-11. Right-page keywords (3–5):
-
-[Members] (up to 6, one by one)
-12. Name (in English) · University · Major:
-13. Interests:
-14. One-line comment (English / Korean, optional):
-15. Portrait photo (Yes / No):`;
-  const BK_FORM_VI = `[Nộp bài Kỷ yếu Co-Lab] Team __
-1. Mẫu trang (ưu tiên 1 / ưu tiên 2):
-2. Tên đội:
-3. Tên dự án (tiếng Hàn, không bắt buộc):
-   Tên dự án (tiếng Anh):
-4. 01 Vấn đề
-   -
-   -
-5. 02 Ý tưởng giải pháp
-   -
-   -
-6. 03 Kết quả
-   -
-   -
-7. Công nghệ sử dụng:
-8. Link kết quả (PDF / GitHub):
-9·10. Tên file (màn hình kết quả chính · ảnh nhóm):
-11. Từ khóa trang phải (3–5):
-
-[Thành viên] (tối đa 6 người, từng người)
-12. Họ tên (tiếng Anh) · Trường · Ngành:
-13. Lĩnh vực quan tâm:
-14. Cảm nghĩ ngắn (tiếng Anh / tiếng Hàn, không bắt buộc):
-15. Ảnh chân dung (Có / Không):`;
-  const bkForm = () => T(BK_FORM_KO, BK_FORM_EN, BK_FORM_VI);
   function bkReview() {
     if (!C.BOOKLET_VIEWER && !C.BOOKLET_FORM) return "";
     const closed = C.BOOKLET_FORM_DUE && Date.now() > new Date(C.BOOKLET_FORM_DUE).getTime();
@@ -334,23 +261,16 @@
 
       <div class="panel" id="bkSubmit"><h2>${T("5. 제출 방법 (팀별)", "5. How to submit (per team)", "5. Cách nộp (theo đội)")}</h2>
         <ul class="rules" style="margin-top:10px">
-          <li>${T("<b>WhatsApp 개인 메시지</b>로 보내 주세요: 양동호 (Editor)", "Send by <b>WhatsApp direct message</b> to: Yang Dongho (Editor)", "Gửi qua <b>tin nhắn riêng WhatsApp</b> cho: Yang Dongho (Editor)")}${C.BOOKLET_WHATSAPP ? `, ${esc(C.BOOKLET_WHATSAPP)}` : ""}</li>
+          <li>${T("<b>WhatsApp 개인 메시지</b> 또는 <b>구글폼</b>으로 보내 주세요.", "Send by <b>WhatsApp direct message</b> or through the <b>Google Form</b>.", "Gửi qua <b>tin nhắn riêng WhatsApp</b> hoặc <b>Google Form</b>.")}</li>
+          <li>${T("WhatsApp: 양동호 (Editor)", "WhatsApp: Yang Dongho (Editor)", "WhatsApp: Yang Dongho (Editor)")}${C.BOOKLET_WHATSAPP ? `, ${esc(C.BOOKLET_WHATSAPP)}` : ""}</li>
           <li>${T("팀 제출 자료는 팀의 한국(제주대) 팀원이 모아서 팀별로 보내 주세요.", "The Korean (JNU) member of each team collects the materials and sends them for the whole team.", "Thành viên Hàn Quốc (JNU) của mỗi đội sẽ thu thập tài liệu và gửi chung cho cả đội.")}</li>
-          <li>${T("사진과 결과화면은 꼭 <b>'문서(Document)'로 첨부</b>해 주세요. 일반 사진으로 보내면 WhatsApp이 화질을 낮춰 인쇄에 쓸 수 없어요.", "Always <b>attach photos and screenshots as a 'Document'</b>. Sent as normal photos, WhatsApp lowers the quality and they can't be printed.", "Ảnh và màn hình kết quả phải được <b>đính kèm dạng 'Tài liệu (Document)'</b>. Nếu gửi như ảnh thường, WhatsApp sẽ giảm chất lượng và không thể dùng để in.")}</li>
+          <li>${T("WhatsApp으로 보낼 때는 사진과 결과화면을 꼭 <b>'문서(Document)'로 첨부</b>해 주세요. 일반 사진으로 보내면 WhatsApp이 화질을 낮춰 인쇄에 쓸 수 없어요.", "On WhatsApp, always <b>attach photos and screenshots as a 'Document'</b>. Sent as normal photos, WhatsApp lowers the quality and they can't be printed.", "Khi gửi qua WhatsApp, ảnh và màn hình kết quả phải được <b>đính kèm dạng 'Tài liệu (Document)'</b>. Nếu gửi như ảnh thường, WhatsApp sẽ giảm chất lượng và không thể dùng để in.")}</li>
           <li>${T("파일 이름은 팀 번호로 시작해 주세요. 예: Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg", "Start file names with your team number, e.g. Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg", "Tên file bắt đầu bằng số đội, ví dụ: Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg")}</li>
-          <li>${T("글은 아래 팀별 제출 양식을 복사해 채운 뒤 메시지로 보내 주세요.", "For the texts, copy the team form below, fill it in and send it as a message.", "Với phần nội dung, hãy sao chép mẫu nộp bài bên dưới, điền vào và gửi qua tin nhắn.")}</li>
         </ul>
-        ${C.BOOKLET_WHATSAPP ? `<div class="actions" style="margin-top:16px"><a class="btn btn-pri" href="https://wa.me/${esc(String(C.BOOKLET_WHATSAPP).replace(/\D/g, ""))}" target="_blank" rel="noopener">${T("WhatsApp으로 보내기", "Send via WhatsApp", "Gửi qua WhatsApp")}</a></div>` : ""}
-        <h3 class="bk-h3">${T("팀별 제출 양식", "Team submission form", "Mẫu nộp bài của đội")}</h3>
-        <pre class="bk-form" id="bkForm">${esc(bkForm())}</pre>
-        <div class="actions" style="margin-top:12px"><button class="btn btn-line btn-sm" type="button" id="bkCopy">${T("양식 복사", "Copy form", "Sao chép mẫu")}</button><span class="muted sm" id="bkCopied" role="status"></span></div></div>
+        ${C.BOOKLET_WHATSAPP || C.BOOKLET_SUBMIT_FORM ? `<div class="actions" style="margin-top:16px">${C.BOOKLET_WHATSAPP ? `<a class="btn btn-pri" href="https://wa.me/${esc(String(C.BOOKLET_WHATSAPP).replace(/\D/g, ""))}" target="_blank" rel="noopener">${T("WhatsApp으로 보내기", "Send via WhatsApp", "Gửi qua WhatsApp")}</a>` : ""}${C.BOOKLET_SUBMIT_FORM ? `<a class="btn btn-line" href="${esc(C.BOOKLET_SUBMIT_FORM)}" target="_blank" rel="noopener">${T("구글폼으로 제출하기", "Submit via Google Form", "Nộp qua Google Form")}</a>` : ""}</div>` : ""}</div>
       <div class="panel bk-view"><div class="bk-view-head"><div><h2>${T("팀 페이지 미리보기", "Team page preview", "Xem trước trang của đội")}</h2><p class="desc">${T("성과집 22~37쪽, 8개 팀의 펼침면이에요. 편집 중인 버전이라 사진과 글은 제출을 받아 채워요. 누르면 크게 볼 수 있어요.", "Booklet pages 22–37: the spreads of the 8 teams. This is a work-in-progress version; photos and texts will be filled in from your submissions. Tap to enlarge.", "Trang 22–37 của kỷ yếu: trang đôi của 8 đội. Đây là bản đang biên tập; ảnh và nội dung sẽ được bổ sung từ bài nộp của các đội. Nhấn để phóng to.")}</p></div></div>
         <ol class="bk-spreads">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const l = 22 + i * 2, r = l + 1;
           return `<li><div class="bk-pair">${[l, r].map(n => `<a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="${T(`성과집 ${n}쪽`, `Booklet page ${n}`, `Kỷ yếu trang ${n}`)}" loading="lazy" width="1400" height="1971"></a>`).join("")}</div><p class="bk-cap">Team 0${i + 1} · ${pp(`${l}–${r}`)}</p></li>`; }).join("")}</ol></div>`;
-    $("bkCopy").onclick = async () => {
-      try { await navigator.clipboard.writeText(bkForm()); $("bkCopied").textContent = T("복사했어요. WhatsApp 메시지에 붙여 넣어 채워 주세요.", "Copied. Paste it into a WhatsApp message and fill it in.", "Đã sao chép. Hãy dán vào tin nhắn WhatsApp và điền thông tin."); }
-      catch (e) { const r = document.createRange(); r.selectNodeContents($("bkForm")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("bkCopied").textContent = T("양식을 선택했어요. 복사해서 붙여 넣어 주세요.", "Form selected. Copy and paste it.", "Đã chọn mẫu. Hãy sao chép và dán."); }
-    };
   }
   function viewSoon(k) {
     app().innerHTML = heroHTML("", T(...SOON[k]), T("준비 중이에요. 자세한 내용은 곧 이 화면에서 안내할게요.", "Coming soon. Details will be posted on this page.", "Sắp ra mắt. Thông tin chi tiết sẽ được đăng tại trang này."));
