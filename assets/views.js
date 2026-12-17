@@ -63,7 +63,7 @@
         <small>${T(`마감 ${d} 23:59 (한국 시간)`, `Due ${d}, 23:59 (Korea time)`, `Hạn 23:59 ngày ${dv} (giờ Hàn Quốc)`)}</small></div>
         <a class="btn ${k === "cur" ? "btn-pri" : "btn-line"} btn-sm" href="${r.href || C.ONLINE_FORM}"${r.href ? "" : ' target="_blank" rel="noopener"'}>${T("제출하기", "Submit", "Nộp")}</a></li>`;
     }).join("");
-    app().innerHTML = heroHTML("", T("팀빌딩", "Team Building", "Hoạt động nhóm"),
+    app().innerHTML = heroHTML("", T("팀 현황", "Team Progress", "Tiến độ nhóm"),
       T("팀별로 온라인에서 세 번 모이고 회차마다 결과보고서를 구글폼으로 낸 뒤, 마지막으로 최종 결과보고서(발표자료)를 제출해요.", "Each team meets online three times and submits a report through Google Forms after each round, then submits the final report (presentation).", "Mỗi đội họp trực tuyến 3 lần, nộp báo cáo qua Google Form sau mỗi lần, rồi nộp báo cáo cuối (bài thuyết trình).")) +
       `<div class="panel"><ol class="rounds">${rows}</ol></div>
       <div class="panel"><h2>${T("평가에 반영돼요", "This counts toward judging", "Được tính vào điểm")}</h2>
@@ -968,7 +968,7 @@
       if (navA) navA.setAttribute("aria-current", "page");
       if (name !== "my") ME = name === "admin" ? ME : ME; // keep cache
       VIEWS[name](); window.scrollTo(0, 0);
-      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("팀빌딩", "Team Building", "Hoạt động nhóm"), scoring: T(...SOON.scoring), excursion: T(...SOON.excursion), awards: T("시상 내역", "Awards", "Giải thưởng"), booklet: T(...SOON.booklet), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
+      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("팀 현황", "Team Progress", "Tiến độ nhóm"), scoring: T(...SOON.scoring), excursion: T(...SOON.excursion), awards: T("시상 내역", "Awards", "Giải thưởng"), booklet: T(...SOON.booklet), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
     } else {
       document.title = T("Global Co-Lab 넷제로 해커톤 2026", "Global Co-Lab Net-Zero Hackathon 2026", "Hackathon Net-Zero Global Co-Lab 2026");
       const id = h.replace(/^#\/?/, "");
