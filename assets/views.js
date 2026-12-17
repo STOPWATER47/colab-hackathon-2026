@@ -159,10 +159,10 @@
       C.BOOKLET_FORM && !closed ? `<a class="btn btn-pri" href="${esc(C.BOOKLET_FORM)}" target="_blank" rel="noopener">${T("수정 요청하기", "Request a correction", "Gửi yêu cầu chỉnh sửa")}</a>` : ""].join("");
     return `<div class="panel" id="bkReview" style="margin-top:16px"><h2>${T("웹 성과집 미리보기 · 수정 요청", "Web booklet preview · Corrections", "Xem trước kỷ yếu · Yêu cầu chỉnh sửa")}</h2>
       <p class="desc">${closed
-        ? T("수정 요청 접수가 마감됐어요(12.28). 성과집은 12.30부터 인쇄해요.", "Correction requests are closed (Dec 28). Printing starts Dec 30.", "Đã hết hạn gửi yêu cầu chỉnh sửa (28/12). Kỷ yếu được in từ 30/12.")
-        : T("인쇄 전에 웹으로 먼저 공개한 성과집이에요. 고칠 곳이 있으면 쪽 번호와 함께 알려 주세요. 접수 마감은 12.28(월)이고, 웹에 반영되기까지 최대 48시간이 걸려요.",
-            "Here is the booklet online before it goes to print. If something needs fixing, tell us with the page number. Deadline: Mon, Dec 28. Updates may take up to 48 hours to appear online.",
-            "Đây là bản kỷ yếu online trước khi in. Nếu cần chỉnh sửa, hãy gửi kèm số trang. Hạn chót: Thứ Hai, 28/12. Nội dung sửa có thể mất tối đa 48 giờ để cập nhật.")}</p>
+        ? T("수정 요청 접수가 마감됐어요(12.28). 성과집은 12.29(화)에 인쇄소로 넘어가요.", "Correction requests are closed (Dec 28). The booklet goes to the printer on Dec 29.", "Đã hết hạn gửi yêu cầu chỉnh sửa (28/12). Kỷ yếu được gửi đến nhà in vào 29/12.")
+        : T("인쇄 전에 웹으로 먼저 공개한 성과집입니다. 고칠 곳이 있으면 쪽 번호와 함께 알려 주세요.<br>수정 요청은 <b>12.28(월)까지</b> 받으며, 웹 반영에는 최대 48시간이 걸립니다. 성과집은 <b>12.29(화)에 인쇄소로 넘어가므로</b>, 마감에 임박한 요청은 반영되지 못할 수 있습니다.",
+            "This booklet is shared online before printing. If anything needs fixing, please let us know with the page number.<br>Revision requests are accepted <b>until Mon, Dec 28</b>, and changes may take up to 48 hours to appear online. The booklet goes to the printer <b>on Tue, Dec 29</b>, so requests made close to the deadline may not be reflected.",
+            "Kỷ yếu được công bố trên web trước khi in. Nếu có chỗ cần sửa, vui lòng báo cho chúng tôi kèm số trang.<br>Yêu cầu chỉnh sửa được nhận <b>đến hết Thứ Hai, 28/12</b>, và có thể mất tối đa 48 giờ để cập nhật trên web. Kỷ yếu sẽ được gửi đến nhà in <b>vào Thứ Ba, 29/12</b>, nên các yêu cầu gửi sát hạn chót có thể không được phản ánh.")}</p>
       ${!closed && (C.BOOKLET_RESERVED || []).length ? `<div class="bk-reserved">${C.BOOKLET_RESERVED.map(n => `<span class="badge-st" data-k="pending">${T(`${n}쪽 · 확정됨 (다른 팀 배정 완료)`, `p.${n} · Reserved (already assigned to another team)`, `Trang ${n} · Đã được đặt (đã giao cho nhóm khác)`)}</span>`).join("")}</div>` : ""}
       <div class="actions" style="margin-top:12px">${btns}</div></div>`;
   }
