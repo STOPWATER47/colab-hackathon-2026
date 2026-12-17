@@ -20,7 +20,7 @@
   const header = document.createElement("header");
   header.className = "top";
   header.innerHTML = `<div class="wrap">
-    <a class="brand" href="#"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#9676DC" stroke-width="1.9" stroke-linecap="round"><circle cx="7" cy="5" r="2.3"/><circle cx="7" cy="19" r="2.3"/><circle cx="17" cy="5" r="2.3"/><path d="M7 7.3v9.4M17 7.3c0 5.2-10 3.6-10 9.4"/></g></svg><span class="brand-txt"><b>2026</b>Global Co-Lab</span></a>
+    <a class="brand" href="#"><b>2026</b>Global Co-Lab</a>
     <button class="menu-btn" aria-label="메뉴 / Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="#1E211E" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <nav class="nav" id="nav">${navItems.map(([h, ko, en, vi]) =>
       `<a href="${h}"${h === "#/submit" ? " data-sub-link" : ""} data-en="${en}" data-vi="${vi}">${ko}</a>`).join("")}<span class="nav-auth" id="navAuth"></span></nav>
