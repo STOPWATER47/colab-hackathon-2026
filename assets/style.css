@@ -35,7 +35,9 @@ h1,h2,h3{line-height:1.3;letter-spacing:-.02em}
 /* ---------- 위 메뉴바 ---------- */
 .top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:60px;position:relative}
-.brand{display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:18px;line-height:1.1;letter-spacing:-.02em;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:18px;line-height:1.1;letter-spacing:-.02em;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand-mark{flex:none;width:30px;height:30px}
+.brand-txt{display:flex;flex-direction:column;justify-content:center}
 .brand b{color:var(--accent);font-weight:800;font-size:12px;letter-spacing:.06em}
 .nav{display:flex;align-items:center;gap:4px;flex:1}
 .nav > a{text-decoration:none;font-weight:600;font-size:15px;color:var(--ink-2);padding:8px 12px;border-radius:var(--r-sm)}
