@@ -130,7 +130,7 @@
   }
 
   /* ---------- 새 메뉴 (메뉴만 먼저 열고, 내용은 추후 안내) ---------- */
-  const SOON = { scoring: ["심사 결과 입력", "Scoring", "Nhập điểm"], excursion: ["호이안 체험", "Hoi An Excursion", "Tham quan Hội An"], booklet: ["성과집", "Booklet", "Kỷ yếu"] };
+  const SOON = { scoring: ["심사 결과 입력", "Scoring", "Nhập điểm"], excursion: ["문화 탐방", "Cultural Trip", "Khám phá văn hóa"], booklet: ["성과집", "Booklet", "Kỷ yếu"] };
   /* 심사위원은 이미 있는 심사 점수 입력 화면(내 페이지)으로 보냄 */
   function viewScoring() {
     let rl = ""; try { rl = Session.get() ? localStorage.getItem("colab-role") || "" : ""; } catch (e) {}
@@ -968,7 +968,7 @@
       if (navA) navA.setAttribute("aria-current", "page");
       if (name !== "my") ME = name === "admin" ? ME : ME; // keep cache
       VIEWS[name](); window.scrollTo(0, 0);
-      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("팀 리그", "Team League", "Giải đấu nhóm"), scoring: T(...SOON.scoring), excursion: T(...SOON.excursion), awards: T("시상 내역", "Awards", "Giải thưởng"), booklet: T(...SOON.booklet), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
+      document.title = { apply: T("참가 신청", "Apply", "Đăng ký"), teams: T("참가팀", "Teams", "Các đội"), online: T("팀 리그", "Team League", "Giải đấu nhóm"), scoring: T(...SOON.scoring), excursion: T(...SOON.excursion), awards: T("수상팀", "Winners", "Đội đoạt giải"), booklet: T(...SOON.booklet), login: T("로그인", "Log in", "Đăng nhập"), my: T("내 페이지", "My page", "Trang của tôi"), team: T("팀빌딩", "Team building", "Lập đội"), submit: T("최종결과물 제출", "Final submission", "Nộp bài cuối"), review: T("최종결과물 조회", "Final submissions", "Xem bài nộp"), admin: T("운영 관리", "Admin", "Quản trị"), board: T("게시판", "Q&A board", "Hỏi đáp") }[name] + " | Co-Lab 2026";
     } else {
       document.title = T("Global Co-Lab 넷제로 해커톤 2026", "Global Co-Lab Net-Zero Hackathon 2026", "Hackathon Net-Zero Global Co-Lab 2026");
       const id = h.replace(/^#\/?/, "");
