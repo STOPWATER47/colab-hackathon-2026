@@ -72,7 +72,61 @@
           <li>${T("사전 과제 결과물 15점: 문제 정의, 자료 조사, 아이디어 초안", "Pre-assignment deliverable, 15 pts: problem definition, research and initial idea", "Bài tập trước sự kiện, 15 điểm: xác định vấn đề, nghiên cứu và ý tưởng ban đầu")}</li>
           <li>${T("기한 준수 및 온라인 소통 5점", "Deadline compliance & online communication, 5 pts", "Đúng hạn & trao đổi trực tuyến, 5 điểm")}</li>
         </ul>
-        <p class="help" style="margin-top:10px">${T("과제는 문제 정의 → 조사 내용 → 아이디어 → 역할 분담 순서로 작성해요.", "Write the assignment in this order: problem definition → research → idea → role sharing.", "Viết bài theo thứ tự: xác định vấn đề → nghiên cứu → ý tưởng → phân vai.")}</p></div>`;
+        <p class="help" style="margin-top:10px">${T("과제는 문제 정의 → 조사 내용 → 아이디어 → 역할 분담 순서로 작성해요.", "Write the assignment in this order: problem definition → research → idea → role sharing.", "Viết bài theo thứ tự: xác định vấn đề → nghiên cứu → ý tưởng → phân vai.")}</p></div>
+      <div class="panel sb" id="scoreboard"><h2>${T("점수 현황판", "Scoreboard", "Bảng điểm")}</h2>${sbHTML()}</div>`;
+    loadScores();
+  }
+
+  /* ---------- 팀빌딩 점수현황판 (진행 트래커 + 순위 레이스) ----------
+     값: 구글시트 "점수" 탭을 웹에 게시한 CSV (config.js SCORE_CSV). 못 읽으면 tracking.js 제출 현황만 보여 줌 */
+  let SCORES = null, SC_LOADING = false;
+  const csvRows = txt => { const out = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < txt.length; i++) { const c = txt[i];
+      if (q) { if (c === '"') { if (txt[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true; else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && txt[i + 1] === "\n") i++; row.push(cell); out.push(row); row = []; cell = ""; }
+      else cell += c; }
+    if (cell || row.length) { row.push(cell); out.push(row); } return out; };
+  const num = v => { const n = parseFloat(String(v || "").replace(",", ".")); return isNaN(n) ? null : n; };
+  function parseScores(txt) {
+    return csvRows(txt).slice(1).filter(r => num(r[0]) !== null).map(r => {
+      const parts = [num(r[7]), num(r[8]), num(r[9])];
+      return { no: num(r[0]), name: (r[1] || "").trim(), reports: [r[2], r[3], r[4], r[5]].map(x => (x || "").trim()),
+        scored: parts.some(x => x !== null), total: parts.reduce((a, x) => a + (x || 0), 0), prev: num(r[12]) };
+    });
+  }
+  function loadScores() {
+    if (SCORES || SC_LOADING || !C.SCORE_CSV) return;
+    SC_LOADING = true;
+    fetch(C.SCORE_CSV, { cache: "no-store" }).then(r => r.ok ? r.text() : Promise.reject(r.status))
+      .then(txt => { const s = parseScores(txt); if (s.length) SCORES = s; })
+      .catch(() => {}).finally(() => { SC_LOADING = false; const el = $("scoreboard"); if (el && SCORES) el.innerHTML = `<h2>${T("점수 현황판", "Scoreboard", "Bảng điểm")}</h2>${sbHTML()}`; });
+  }
+  function sbHTML() {
+    const tr = (window.TRACKING && window.TRACKING.teams) || [];
+    const teams = SCORES || tr.map(t => ({ no: t.no, name: t.name, reports: (t.reports || []).concat(["Upcoming"]).slice(0, 4), scored: false, total: 0, prev: null }));
+    const ico = v => { const k = /^sub/i.test(v) ? "ok" : /^mis/i.test(v) ? "no" : "wait";
+      const lb = k === "ok" ? T("제출", "Submitted", "Đã nộp") : k === "no" ? T("미제출", "Missed", "Chưa nộp") : T("예정", "Upcoming", "Sắp tới");
+      return `<span class="sb-i" data-k="${k}" title="${lb}" aria-label="${lb}">${k === "ok" ? "✓" : k === "no" ? "✕" : "○"}</span>`; };
+    const cnt = t => t.reports.filter(v => /^sub/i.test(v)).length;
+    const tracker = `<h3 class="sb-h">${T("진행 트래커", "Progress tracker", "Tiến độ")}</h3>
+      <div class="tbl-wrap"><table class="sb-tbl"><thead><tr><th scope="col">${T("팀", "Team", "Đội")}</th>${[1, 2, 3, 4].map(n => `<th scope="col">#${n}</th>`).join("")}<th scope="col">${T("제출", "Done", "Đã nộp")}</th></tr></thead>
+      <tbody>${teams.map(t => `<tr><th scope="row"><span class="sb-no">${t.no}</span><span lang="en">${esc(t.name)}</span></th>${t.reports.map(v => `<td>${ico(v)}</td>`).join("")}<td class="sb-c">${cnt(t)}/4</td></tr>`).join("")}</tbody></table></div>
+      <p class="sb-leg">${ico("Submitted")} ${T("제출", "Submitted", "Đã nộp")} ${ico("Missed")} ${T("미제출", "Missed", "Chưa nộp")} ${ico("Upcoming")} ${T("예정", "Upcoming", "Sắp tới")}</p>`;
+    const anyScore = teams.some(t => t.scored);
+    let race;
+    if (!anyScore) race = `<p class="sb-empty">${T("점수는 아직 집계 전이에요. 심사가 시작되면 여기에 순위가 나와요.", "Scores haven't been counted yet. Rankings will appear here once judging starts.", "Điểm chưa được tổng hợp. Thứ hạng sẽ hiện ở đây khi bắt đầu chấm.")}</p>`;
+    else {
+      const sorted = teams.slice().sort((a, b) => b.total - a.total || a.no - b.no);
+      let rank = 0, last = null;
+      race = `<ol class="sb-race">${sorted.map((t, i) => { if (t.total !== last) { rank = i + 1; last = t.total; }
+        const d = t.prev ? t.prev - rank : null;
+        const mv = d === null ? "" : d > 0 ? `<span class="sb-mv up" title="${T("지난주보다 올라감", "Up since last week", "Tăng so với tuần trước")}">▲${d}</span>` : d < 0 ? `<span class="sb-mv down" title="${T("지난주보다 내려감", "Down since last week", "Giảm so với tuần trước")}">▼${-d}</span>` : `<span class="sb-mv">–</span>`;
+        return `<li${rank === 1 ? ' class="sb-top"' : ""}><span class="sb-rk">${rank}</span><span class="sb-nm"><span lang="en">${esc(t.name)}</span><small>${T("팀", "Team", "Đội")} ${t.no}</small></span>
+          <span class="sb-bar"><i style="width:${Math.max(0, Math.min(100, t.total / 30 * 100))}%"></i></span><b class="sb-pt">${+t.total.toFixed(1)}<small>/30</small></b>${mv}</li>`; }).join("")}</ol>`;
+    }
+    return `<p class="help" style="margin-top:4px">${T("사전 온라인 활동 30점 기준이에요. 운영팀이 점수를 입력하면 자동으로 바뀌어요.", "Based on the 30 points for pre-event online activities. It updates automatically when the organisers enter scores.", "Dựa trên 30 điểm hoạt động trực tuyến trước sự kiện. Tự động cập nhật khi ban tổ chức nhập điểm.")}</p>
+      <div class="sb-grid"><div>${tracker}</div><div><h3 class="sb-h">${T("순위 레이스", "Ranking race", "Cuộc đua xếp hạng")}</h3>${race}</div></div>`;
   }
 
   /* ---------- 새 메뉴 (메뉴만 먼저 열고, 내용은 추후 안내) ---------- */

@@ -49,6 +49,9 @@ window.COLAB = {
 
   /* 팀빌딩: 회차별 결과보고서 (구글폼으로 제출) */
   ONLINE_FORM: "https://forms.gle/UiLitH4rwZRSStrHA",
+  /* 팀빌딩 점수현황판: 구글시트 "Colob2026온라인"의 "점수" 탭을 웹에 게시한 CSV.
+     열 순서 A~M: 팀번호, 팀명, #1~#4 상태(Submitted/Upcoming/Missed), 제출 수, 참여도, 사전과제, 기한·소통, 총점, 순위, 지난주 순위 */
+  SCORE_CSV: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhYqmH2EidrGlY0w3D0Iq4S7WofNzOuZB8Grr9kBvca6XJkyz_zEL9mRBaMwuz71dZqhGWtxROPPgC/pub?gid=0&single=true&output=csv",
   ONLINE_ROUNDS: [
     { n: 1, due: "2026-12-10" },
     { n: 2, due: "2026-12-17" },
