@@ -41,6 +41,8 @@ window.COLAB = {
   BOOKLET_VIEWER: "https://dhyang-paris23.github.io/colab-book-2026/",
   BOOKLET_FORM: "https://docs.google.com/forms/d/1rMEwCFsRfZJSB-ZdEohvQkeyZI_LUoUkL26_jO7yNAI/viewform",
   BOOKLET_FORM_DUE: "2026-12-29T23:59:59+09:00",
+  /* 이미 다른 팀에 배정·확정된 쪽 번호. 수정 요청 안내 아래에 "p.39 · Reserved" 표시로 보여요. 비우면 표시 안 함. */
+  BOOKLET_RESERVED: [39],
 
   /* 호이안 체험 신청 구글폼 주소. 비워 두면 "신청 링크 준비 중"으로 보여요. */
   EXCURSION_FORM: "https://forms.gle/fRxLW3g6yNfdegv27",
