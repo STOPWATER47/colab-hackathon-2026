@@ -646,3 +646,5 @@ body.over-photo .nav > a{white-space:nowrap}
 .bk-ex img{display:block;width:100%;height:auto;border:1px solid var(--line);box-shadow:0 6px 18px -10px rgba(25,31,40,.35)}
 .bk-ex figcaption{font-size:13px;color:var(--ink-3);margin-top:8px}
 @media (max-width:640px){.bk-ex{grid-template-columns:1fr 1fr}}
+.bk-reserved{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bk-reserved .badge-st{white-space:normal}

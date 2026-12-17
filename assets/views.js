@@ -163,6 +163,7 @@
         : T("인쇄 전에 웹으로 먼저 공개한 성과집이에요. 고칠 곳이 있으면 쪽 번호와 함께 알려 주세요. 접수 마감은 12.29(화)이고, 웹에 반영되기까지 최대 48시간이 걸려요.",
             "Here is the booklet online before it goes to print. If something needs fixing, tell us with the page number. Deadline: Tue, Dec 29. Updates may take up to 48 hours to appear online.",
             "Đây là bản kỷ yếu online trước khi in. Nếu cần chỉnh sửa, hãy gửi kèm số trang. Hạn chót: Thứ Ba, 29/12. Nội dung sửa có thể mất tối đa 48 giờ để cập nhật.")}</p>
+      ${!closed && (C.BOOKLET_RESERVED || []).length ? `<div class="bk-reserved">${C.BOOKLET_RESERVED.map(n => `<span class="badge-st" data-k="pending">${T(`${n}쪽 · 확정됨 (다른 팀 배정 완료)`, `p.${n} · Reserved (already assigned to another team)`, `Trang ${n} · Đã được đặt (đã giao cho nhóm khác)`)}</span>`).join("")}</div>` : ""}
       <div class="actions" style="margin-top:12px">${btns}</div></div>`;
   }
   function viewBooklet() {
