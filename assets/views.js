@@ -179,9 +179,9 @@
         </ul>
         <div class="actions" style="margin-top:18px">${btn}</div></div>`;
   }
-  /* 성과집: 팀별 원고·사진 제출 안내 (우선 한국어만) */
+  /* 성과집: 팀별 원고·사진 제출 안내 (한·영·베) */
   const bkTable = (head, rows) => `<div class="tbl-wrap"><table class="crit bk-tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  const BK_FORM = `[Co-Lab 성과집 제출] Team __
+  const BK_FORM_KO = `[Co-Lab 성과집 제출] Team __
 1. 선택 템플릿 (1순위 / 2순위):
 2. 팀명:
 3. 프로젝트 제목 (한글):
@@ -205,6 +205,55 @@
 13. 관심분야:
 14. 소감 한마디 (한글 / 영문):
 15. 인물사진 (O / X):`;
+  const BK_FORM_EN = `[Co-Lab Booklet Submission] Team __
+1. Template (1st choice / 2nd choice):
+2. Team name:
+3. Project title (Korean, optional):
+   Project title (English):
+4. 01 Problem
+   -
+   -
+5. 02 Idea
+   -
+   -
+6. 03 Results
+   -
+   -
+7. Tech stack:
+8. Result link (PDF / GitHub):
+9·10. File names (main result screen · group photo):
+11. Right-page keywords (3–5):
+
+[Members] (up to 6, one by one)
+12. Name (in English) · University · Major:
+13. Interests:
+14. One-line comment (English / Korean, optional):
+15. Portrait photo (Yes / No):`;
+  const BK_FORM_VI = `[Nộp bài Kỷ yếu Co-Lab] Team __
+1. Mẫu trang (ưu tiên 1 / ưu tiên 2):
+2. Tên đội:
+3. Tên dự án (tiếng Hàn, không bắt buộc):
+   Tên dự án (tiếng Anh):
+4. 01 Vấn đề
+   -
+   -
+5. 02 Ý tưởng giải pháp
+   -
+   -
+6. 03 Kết quả
+   -
+   -
+7. Công nghệ sử dụng:
+8. Link kết quả (PDF / GitHub):
+9·10. Tên file (màn hình kết quả chính · ảnh nhóm):
+11. Từ khóa trang phải (3–5):
+
+[Thành viên] (tối đa 6 người, từng người)
+12. Họ tên (tiếng Anh) · Trường · Ngành:
+13. Lĩnh vực quan tâm:
+14. Cảm nghĩ ngắn (tiếng Anh / tiếng Hàn, không bắt buộc):
+15. Ảnh chân dung (Có / Không):`;
+  const bkForm = () => T(BK_FORM_KO, BK_FORM_EN, BK_FORM_VI);
   function bkReview() {
     if (!C.BOOKLET_VIEWER && !C.BOOKLET_FORM) return "";
     const closed = C.BOOKLET_FORM_DUE && Date.now() > new Date(C.BOOKLET_FORM_DUE).getTime();
@@ -221,81 +270,86 @@
       <div class="actions" style="margin-top:12px">${btns}</div></div>`;
   }
   function viewBooklet() {
-    app().innerHTML = heroHTML("Global Project Co-Design Lab", "성과집 원고·사진 제출 안내",
-      "올해 Co-Lab의 기록을 44쪽 성과집으로 엮어요. 팀마다 2쪽 펼침면(왼쪽: 프로젝트, 오른쪽: 팀원 소개)이 실려요. 아래 항목을 팀별로 준비해 제출해 주세요.") +
-      `<div class="stats stats4">${[["팀별 지면", "2쪽 펼침면"], ["사전 제출 권장", "~ 12.24 (목)"], ["개인 꼭지 신청", "12.25 (금)"], ["최종 마감", "12.28 (월)"]]
+    const p = n => T(`${n}쪽`, `p.${n}`, `Trang ${n}`), pp = r => T(`${r}쪽`, `pp.${r}`, `Trang ${r}`);
+    app().innerHTML = heroHTML("Global Project Co-Design Lab", T("성과집 원고·사진 제출 안내", "Booklet: Texts &amp; Photos Submission Guide", "Kỷ yếu: Hướng dẫn nộp bài viết &amp; ảnh"),
+      T("올해 Co-Lab의 기록을 44쪽 성과집으로 엮어요. 팀마다 2쪽 펼침면(왼쪽: 프로젝트, 오른쪽: 팀원 소개)이 실려요. 아래 항목을 팀별로 준비해 제출해 주세요.",
+        "This year's Co-Lab will be recorded in a 44-page booklet. Each team gets a two-page spread (left: project, right: team members). Please prepare the items below and submit them as a team.",
+        "Hành trình Co-Lab năm nay sẽ được ghi lại trong cuốn kỷ yếu 44 trang. Mỗi đội có một trang đôi (trái: dự án, phải: giới thiệu thành viên). Vui lòng chuẩn bị các mục dưới đây và nộp theo đội.")) +
+      `<div class="stats stats4">${[[T("팀별 지면", "Pages per team", "Số trang mỗi đội"), T("2쪽 펼침면", "2-page spread", "Trang đôi (2 trang)")], [T("사전 제출 권장", "Early submission", "Nên nộp sớm"), T("~ 12.24 (목)", "By Thu, Dec 24", "Trước Thứ Năm, 24/12")], [T("개인 꼭지 신청", "Personal features sign-up", "Đăng ký mục cá nhân"), T("12.25 (금)", "Fri, Dec 25", "Thứ Sáu, 25/12")], [T("최종 마감", "Final deadline", "Hạn chót"), T("12.28 (월)", "Mon, Dec 28", "Thứ Hai, 28/12")]]
         .map(([k, v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
       ${bkReview()}
-      <div class="callout" style="margin-top:16px"><span><b>준비된 항목부터 미리 보내 주세요.</b> <span class="muted">편집에 시간이 걸려요. 특히 글과 팀원 정보는 다낭 출발(12.25) 전에 보내 주시면 큰 도움이 돼요.</span></span></div>
-      <div class="panel" style="margin-top:16px"><h2>1. 일정 요약</h2>
-        ${bkTable(["날짜", "할 일"], [
-          ["지금 ~ 12.24 (목)", "<b>사전 제출 권장</b>: 템플릿 선택, 팀명, 프로젝트 제목, 문제·아이디어·결과 글, 사용 기술, 링크, 키워드, 팀원 정보·소감, 인물사진"],
-          ["12.25 (금)", "개인 꼭지 신청 마감 · 다낭 출발"],
-          ["12.27 (일)", "개인 꼭지 촬영 · 글 제출 마감"],
-          ["12.28 (월)", "<b>최종 마감</b>: 단체사진, 최종 결과화면, 수정 원고"]])}</div>
+      <div class="callout" style="margin-top:16px"><span><b>${T("준비된 항목부터 미리 보내 주세요.", "Send what's ready first.", "Mục nào xong thì gửi trước nhé.")}</b> <span class="muted">${T("편집에 시간이 걸려요. 특히 글과 팀원 정보는 다낭 출발(12.25) 전에 보내 주시면 큰 도움이 돼요.", "Editing takes time. It helps a lot if you send the texts and member details before leaving for Da Nang (Dec 25).", "Việc biên tập cần thời gian. Sẽ rất hữu ích nếu các bạn gửi bài viết và thông tin thành viên trước ngày khởi hành đi Đà Nẵng (25/12).")}</span></span></div>
+      <div class="panel" style="margin-top:16px"><h2>${T("1. 일정 요약", "1. Schedule", "1. Lịch trình")}</h2>
+        ${bkTable([T("날짜", "Date", "Ngày"), T("할 일", "To do", "Việc cần làm")], [
+          [T("지금 ~ 12.24 (목)", "Now – Thu, Dec 24", "Từ nay – Thứ Năm, 24/12"), T("<b>사전 제출 권장</b>: 템플릿 선택, 팀명, 프로젝트 제목, 문제·아이디어·결과 글, 사용 기술, 링크, 키워드, 팀원 정보·소감, 인물사진",
+            "<b>Early submission recommended</b>: template choice, team name, project title, problem / idea / results texts, tech stack, link, keywords, member details and comments, portrait photos",
+            "<b>Khuyến khích nộp sớm</b>: chọn mẫu trang, tên đội, tên dự án, nội dung vấn đề / ý tưởng / kết quả, công nghệ sử dụng, link, từ khóa, thông tin và cảm nghĩ của thành viên, ảnh chân dung")],
+          [T("12.25 (금)", "Fri, Dec 25", "Thứ Sáu, 25/12"), T("개인 꼭지 신청 마감 · 다낭 출발", "Personal features sign-up closes · Departure for Da Nang", "Hạn đăng ký mục cá nhân · Khởi hành đi Đà Nẵng")],
+          [T("12.27 (일)", "Sun, Dec 27", "Chủ Nhật, 27/12"), T("개인 꼭지 촬영 · 글 제출 마감", "Personal features: photo shoot · text deadline", "Mục cá nhân: chụp ảnh · hạn nộp bài viết")],
+          [T("12.28 (월)", "Mon, Dec 28", "Thứ Hai, 28/12"), T("<b>최종 마감</b>: 단체사진, 최종 결과화면, 수정 원고", "<b>Final deadline</b>: group photo, final result screen, revised texts", "<b>Hạn chót</b>: ảnh nhóm, màn hình kết quả cuối cùng, bản thảo đã chỉnh sửa")]])}</div>
 
-      <div class="panel"><h2>2. 팀 페이지 템플릿 4종</h2>
-        <p class="desc">왼쪽 쪽(프로젝트)은 아래 4가지 중 하나를 골라요. 오른쪽 쪽(팀원 소개)은 모든 팀이 같아요. 샘플은 Team 04 내용이에요.</p>
-        <figure class="bk-fig"><img src="assets/booklet-templates.jpg" alt="성과집 팀 페이지 템플릿 4종: 기본형, A형, B형, C형" loading="lazy"><figcaption>왼쪽부터 기본형 · A형 · B형 · C형</figcaption></figure>
-        ${bkTable(["템플릿", "특징", "사진이 들어가는 자리"], [
-          ["기본형", "대표 결과화면을 위쪽에 크게", "위 큰 칸: 결과화면 / 아래 작은 칸: 단체사진"],
-          ["A형", "단체사진이 쪽 위쪽 전체를 채움", "위 전체: 단체사진 / 아래 작은 칸: 결과화면"],
-          ["B형", "왼쪽 사이드바, 결과화면을 세로로 크게", "오른쪽 큰 칸: 결과화면 / 왼쪽 작은 칸: 단체사진"],
-          ["C형", "팀 색 띠 위에 결과화면을 액자처럼", "액자: 결과화면 / 아래 왼쪽: 단체사진"]])}
-        <p class="help" style="margin-top:10px">A형은 단체사진이 크게 들어가므로 선명한 가로 사진이 꼭 필요해요. 결과화면이 세로로 긴 경우(앱 화면 등)에는 B형이 잘 맞아요.</p></div>
+      <div class="panel"><h2>${T("2. 팀 페이지 템플릿 4종", "2. Four team page templates", "2. Bốn mẫu trang của đội")}</h2>
+        <p class="desc">${T("왼쪽 쪽(프로젝트)은 아래 4가지 중 하나를 골라요. 오른쪽 쪽(팀원 소개)은 모든 팀이 같아요. 샘플은 Team 04 내용이에요.", "For the left page (project), choose one of the four templates below. The right page (team members) is the same for every team. The samples use Team 04's content.", "Với trang trái (dự án), hãy chọn một trong bốn mẫu dưới đây. Trang phải (thành viên) giống nhau cho mọi đội. Mẫu minh họa dùng nội dung của Team 04.")}</p>
+        <figure class="bk-fig"><img src="assets/booklet-templates.jpg" alt="${T("성과집 팀 페이지 템플릿 4종: 기본형, A형, B형, C형", "Four team page templates: Basic, A, B, C", "Bốn mẫu trang của đội: Cơ bản, A, B, C")}" loading="lazy"><figcaption>${T("왼쪽부터 기본형 · A형 · B형 · C형", "From left: Basic · Type A · Type B · Type C", "Từ trái sang: Cơ bản · Mẫu A · Mẫu B · Mẫu C")}</figcaption></figure>
+        ${bkTable([T("템플릿", "Template", "Mẫu"), T("특징", "Feature", "Đặc điểm"), T("사진이 들어가는 자리", "Where photos go", "Vị trí ảnh")], [
+          [T("기본형", "Basic", "Cơ bản"), T("대표 결과화면을 위쪽에 크게", "Large main result screen at the top", "Màn hình kết quả chính lớn ở phía trên"), T("위 큰 칸: 결과화면 / 아래 작은 칸: 단체사진", "Large top box: result screen / small bottom box: group photo", "Ô lớn phía trên: màn hình kết quả / ô nhỏ phía dưới: ảnh nhóm")],
+          [T("A형", "Type A", "Mẫu A"), T("단체사진이 쪽 위쪽 전체를 채움", "Group photo fills the whole top of the page", "Ảnh nhóm phủ toàn bộ phần trên của trang"), T("위 전체: 단체사진 / 아래 작은 칸: 결과화면", "Full top: group photo / small bottom box: result screen", "Toàn bộ phía trên: ảnh nhóm / ô nhỏ phía dưới: màn hình kết quả")],
+          [T("B형", "Type B", "Mẫu B"), T("왼쪽 사이드바, 결과화면을 세로로 크게", "Left sidebar, tall result screen", "Thanh bên trái, màn hình kết quả dọc khổ lớn"), T("오른쪽 큰 칸: 결과화면 / 왼쪽 작은 칸: 단체사진", "Large right box: result screen / small left box: group photo", "Ô lớn bên phải: màn hình kết quả / ô nhỏ bên trái: ảnh nhóm")],
+          [T("C형", "Type C", "Mẫu C"), T("팀 색 띠 위에 결과화면을 액자처럼", "Result screen framed on a team-colour band", "Màn hình kết quả đặt như khung tranh trên dải màu của đội"), T("액자: 결과화면 / 아래 왼쪽: 단체사진", "Frame: result screen / bottom left: group photo", "Khung: màn hình kết quả / dưới bên trái: ảnh nhóm")]])}
+        <p class="help" style="margin-top:10px">${T("A형은 단체사진이 크게 들어가므로 선명한 가로 사진이 꼭 필요해요. 결과화면이 세로로 긴 경우(앱 화면 등)에는 B형이 잘 맞아요.", "Type A uses a large group photo, so a sharp landscape photo is a must. If your result screen is tall (e.g. a mobile app), Type B works well.", "Mẫu A dùng ảnh nhóm khổ lớn nên cần ảnh ngang thật nét. Nếu màn hình kết quả dạng dọc (ví dụ ứng dụng di động), Mẫu B sẽ phù hợp.")}</p></div>
 
-      <div class="panel"><h2>3. 팀 제출 항목</h2>
-        <p class="desc">분량은 실제 지면의 칸 크기에 맞춘 것이에요. 넘치면 편집 과정에서 줄일 수 있어요. 한국어와 영어를 함께 싣고, VKU·KMUTNB 학생은 영어로만 써도 돼요(한국어는 편집팀이 번역).</p>
-        <h3 class="bk-h3">왼쪽 쪽 · 프로젝트</h3>
-        ${bkTable(["#", "항목", "분량 · 형식", "예시 (Team 04)"], [
-          ["1", "선택할 템플릿", "기본형 / A / B / C 중 1개 (2순위도 적어 주세요)", "A형"],
-          ["2", "팀명", "짧은 팀 이름 (선택)", "(팀명)"],
-          ["3", "프로젝트 제목", "한글 30자 이내(2줄) / 영문 20단어 이내", "재생에너지 출력제한을 줄이는 AI 잉여전력 예측·배분"],
-          ["4", "01 문제 정의", "2개 항목. 항목당 한글 30자 이내 / 영문 12단어 이내", "재생에너지 과잉 시 전력망이 받지 못해 발전 중단(출력제한)"],
-          ["5", "02 해결 아이디어", "2개 항목. 분량은 위와 같음", "전날 저녁 기상예보로 다음 날 잉여전력 AI 예측"],
-          ["6", "03 결과물", "2개 항목. 분량은 위와 같음", "흡수율 70%를 비용 대비 최적 목표로 제시"],
-          ["7", "사용 기술", "키워드 3~5개", "Python · Gradient boosting · Reinforcement learning (PPO)"],
-          ["8", "결과물 링크", "PDF 또는 GitHub 주소 1개 (QR코드로 자동 변환)", "github.com/…"],
-          ["9", "대표 결과화면", "1장. 가로형, PNG/JPG 원본, 가로 2,000px 이상. 글자가 읽히도록 캡처", "대시보드·시뮬레이터 화면"],
-          ["10", "팀 전체 사진", "1장. 팀원 전원, 가로형, 원본 파일(가로 3,000px 이상 권장)", "다낭 현장 단체사진"]])}
-        <h3 class="bk-h3">오른쪽 쪽 · 팀원 소개</h3>
-        ${bkTable(["#", "항목", "분량 · 형식", "예시 (Team 04)"], [
-          ["11", "오른쪽 쪽 키워드", "팀과 프로젝트를 표현하는 키워드 3~5개. 편집팀이 이 키워드로 쪽 제목과 한 줄 소개를 지어요", "바람, 제주, 다낭, 내일의 전기 → 「같은 바람을 맞은 사람들」"],
-          ["12", "이름 · 대학 · 전공", "이름은 책에 실릴 영문 표기로", "Kang Seungjun · JNU · Computer Engineering"],
-          ["13", "관심분야", "키워드 2~3개 (20자 이내)", "AI, 에너지, 데이터"],
-          ["14", "소감 한마디", "한글 40자 이내 + 영문 1문장(15단어 이내)", ""],
-          ["15", "인물사진 (원할 경우)", "어깨 위 정면 사진, 밝은 배경, 가로·세로 1,000px 이상. 원형으로 잘려 들어가요", ""]])}
-        <p class="help" style="margin-top:10px">한 쪽에 최대 6명까지 실려요. 인물사진을 보내지 않은 팀원은 사진 없이 이름과 소개만 실려요.</p></div>
+      <div class="panel"><h2>${T("3. 팀 제출 항목", "3. What each team submits", "3. Các mục đội cần nộp")}</h2>
+        <p class="desc">${T("분량은 실제 지면의 칸 크기에 맞춘 것이에요. 넘치면 편집 과정에서 줄일 수 있어요. 한국어와 영어를 함께 싣고, VKU·KMUTNB 학생은 영어로만 써도 돼요(한국어는 편집팀이 번역).", "Lengths match the actual box sizes on the page; longer texts may be shortened during editing. The booklet is printed in Korean and English. VKU and KMUTNB students may write in English only (the editors will translate into Korean).", "Độ dài được tính theo kích thước ô thực tế trên trang; nếu dài hơn, ban biên tập có thể rút gọn. Kỷ yếu in bằng tiếng Hàn và tiếng Anh. Sinh viên VKU và KMUTNB chỉ cần viết bằng tiếng Anh (ban biên tập sẽ dịch sang tiếng Hàn).")}</p>
+        <h3 class="bk-h3">${T("왼쪽 쪽 · 프로젝트", "Left page · Project", "Trang trái · Dự án")}</h3>
+        ${bkTable(["#", T("항목", "Item", "Mục"), T("분량 · 형식", "Length · Format", "Độ dài · Định dạng"), T("예시 (Team 04)", "Example (Team 04)", "Ví dụ (Team 04)")], [
+          ["1", T("선택할 템플릿", "Template", "Mẫu trang"), T("기본형 / A / B / C 중 1개 (2순위도 적어 주세요)", "One of Basic / A / B / C (please add a 2nd choice too)", "Một trong Cơ bản / A / B / C (ghi thêm lựa chọn thứ 2)"), T("A형", "Type A", "Mẫu A")],
+          ["2", T("팀명", "Team name", "Tên đội"), T("짧은 팀 이름 (선택)", "Short team name (optional)", "Tên đội ngắn (không bắt buộc)"), T("(팀명)", "(team name)", "(tên đội)")],
+          ["3", T("프로젝트 제목", "Project title", "Tên dự án"), T("한글 30자 이내(2줄) / 영문 20단어 이내", "Korean: up to 30 characters (2 lines) / English: up to 20 words", "Tiếng Hàn: tối đa 30 ký tự (2 dòng) / Tiếng Anh: tối đa 20 từ"), T("재생에너지 출력제한을 줄이는 AI 잉여전력 예측·배분", "AI surplus power forecasting and allocation to reduce renewable curtailment", "Dự báo và phân bổ điện dư bằng AI để giảm cắt giảm năng lượng tái tạo")],
+          ["4", T("01 문제 정의", "01 Problem", "01 Vấn đề"), T("2개 항목. 항목당 한글 30자 이내 / 영문 12단어 이내", "2 points. Each up to 30 Korean characters / 12 English words", "2 ý. Mỗi ý tối đa 30 ký tự tiếng Hàn / 12 từ tiếng Anh"), T("재생에너지 과잉 시 전력망이 받지 못해 발전 중단(출력제한)", "When renewables over-produce, the grid can't take it and generation is cut (curtailment)", "Khi năng lượng tái tạo dư thừa, lưới điện không tiếp nhận được nên phải ngừng phát (cắt giảm)")],
+          ["5", T("02 해결 아이디어", "02 Idea", "02 Ý tưởng giải pháp"), T("2개 항목. 분량은 위와 같음", "2 points. Same length as above", "2 ý. Độ dài như trên"), T("전날 저녁 기상예보로 다음 날 잉여전력 AI 예측", "AI forecasts the next day's surplus from the previous evening's weather forecast", "AI dự báo điện dư ngày hôm sau từ dự báo thời tiết tối hôm trước")],
+          ["6", T("03 결과물", "03 Results", "03 Kết quả"), T("2개 항목. 분량은 위와 같음", "2 points. Same length as above", "2 ý. Độ dài như trên"), T("흡수율 70%를 비용 대비 최적 목표로 제시", "Proposes 70% absorption as the most cost-effective target", "Đề xuất tỷ lệ hấp thụ 70% là mục tiêu tối ưu về chi phí")],
+          ["7", T("사용 기술", "Tech stack", "Công nghệ sử dụng"), T("키워드 3~5개", "3–5 keywords", "3–5 từ khóa"), "Python · Gradient boosting · Reinforcement learning (PPO)"],
+          ["8", T("결과물 링크", "Result link", "Link kết quả"), T("PDF 또는 GitHub 주소 1개 (QR코드로 자동 변환)", "One PDF or GitHub link (turned into a QR code)", "Một link PDF hoặc GitHub (sẽ được chuyển thành mã QR)"), "github.com/…"],
+          ["9", T("대표 결과화면", "Main result screen", "Màn hình kết quả chính"), T("1장. 가로형, PNG/JPG 원본, 가로 2,000px 이상. 글자가 읽히도록 캡처", "1 image. Landscape, original PNG/JPG, at least 2,000px wide. Text must be readable", "1 ảnh. Khổ ngang, file PNG/JPG gốc, rộng từ 2.000px. Chữ phải đọc được"), T("대시보드·시뮬레이터 화면", "Dashboard / simulator screen", "Màn hình dashboard / trình mô phỏng")],
+          ["10", T("팀 전체 사진", "Group photo", "Ảnh cả đội"), T("1장. 팀원 전원, 가로형, 원본 파일(가로 3,000px 이상 권장)", "1 photo. All members, landscape, original file (3,000px+ wide recommended)", "1 ảnh. Đủ thành viên, khổ ngang, file gốc (khuyến nghị rộng từ 3.000px)"), T("다낭 현장 단체사진", "Group photo on site in Da Nang", "Ảnh nhóm tại Đà Nẵng")]])}
+        <h3 class="bk-h3">${T("오른쪽 쪽 · 팀원 소개", "Right page · Team members", "Trang phải · Giới thiệu thành viên")}</h3>
+        ${bkTable(["#", T("항목", "Item", "Mục"), T("분량 · 형식", "Length · Format", "Độ dài · Định dạng"), T("예시 (Team 04)", "Example (Team 04)", "Ví dụ (Team 04)")], [
+          ["11", T("오른쪽 쪽 키워드", "Right-page keywords", "Từ khóa trang phải"), T("팀과 프로젝트를 표현하는 키워드 3~5개. 편집팀이 이 키워드로 쪽 제목과 한 줄 소개를 지어요", "3–5 keywords that describe your team and project. The editors use them to write the page title and a one-line intro", "3–5 từ khóa thể hiện đội và dự án. Ban biên tập dùng chúng để đặt tiêu đề trang và câu giới thiệu ngắn"), T("바람, 제주, 다낭, 내일의 전기 → 「같은 바람을 맞은 사람들」", "wind, Jeju, Da Nang, tomorrow's power → \"People Who Shared the Same Wind\"", "gió, Jeju, Đà Nẵng, điện của ngày mai → \"Những người cùng đón một cơn gió\"")],
+          ["12", T("이름 · 대학 · 전공", "Name · University · Major", "Họ tên · Trường · Ngành"), T("이름은 책에 실릴 영문 표기로", "Name as it should appear in English", "Họ tên viết bằng tiếng Anh như sẽ in trong sách"), "Kang Seungjun · JNU · Computer Engineering"],
+          ["13", T("관심분야", "Interests", "Lĩnh vực quan tâm"), T("키워드 2~3개 (20자 이내)", "2–3 keywords (up to 20 characters)", "2–3 từ khóa (tối đa 20 ký tự)"), T("AI, 에너지, 데이터", "AI, Energy, Data", "AI, Năng lượng, Dữ liệu")],
+          ["14", T("소감 한마디", "One-line comment", "Cảm nghĩ ngắn"), T("한글 40자 이내 + 영문 1문장(15단어 이내)", "1 English sentence (up to 15 words) + Korean up to 40 characters (Korean optional for VKU·KMUTNB)", "1 câu tiếng Anh (tối đa 15 từ) + tiếng Hàn tối đa 40 ký tự (sinh viên VKU·KMUTNB không bắt buộc tiếng Hàn)"), ""],
+          ["15", T("인물사진 (원할 경우)", "Portrait photo (optional)", "Ảnh chân dung (nếu muốn)"), T("어깨 위 정면 사진, 밝은 배경, 가로·세로 1,000px 이상. 원형으로 잘려 들어가요", "Front-facing, shoulders up, bright background, at least 1,000 × 1,000px. It will be cropped into a circle", "Ảnh chính diện từ vai trở lên, nền sáng, tối thiểu 1.000 × 1.000px. Ảnh sẽ được cắt hình tròn"), ""]])}
+        <p class="help" style="margin-top:10px">${T("한 쪽에 최대 6명까지 실려요. 인물사진을 보내지 않은 팀원은 사진 없이 이름과 소개만 실려요.", "Up to 6 members fit on one page. Members without a portrait photo appear with name and intro only.", "Mỗi trang tối đa 6 thành viên. Thành viên không gửi ảnh chân dung sẽ chỉ có tên và phần giới thiệu.")}</p></div>
 
-      <div class="panel"><h2>4. 개인 신청 꼭지 (대학별 모집)</h2>
-        <p class="desc">팀 페이지와 별도로, 아래 꼭지에 글과 사진을 실을 학생을 대학별로 받아요. 신청은 12.25(금)까지, 촬영·글 제출은 12.27(일)까지예요.</p>
-        ${bkTable(["쪽", "꼭지", "모집", "쓰는 내용 · 분량"], [
-          ["8–9쪽", "옴니버스: 요나스의 질문에 답하다", "제주대 1명, VKU 1명", "철학자 한스 요나스의 질문 \"오늘 우리가 만드는 기술은 미래 세대에게 어떤 책임을 지는가\"에 대한 나의 답. 한글 2~3문장(100자 내외) + 영문 2~3문장. 이름·소속"],
-          ["15쪽", "온라인 Co-Lab: 온라인 협업 이야기", "대학별 1명 (JNU·VKU·KMUTNB)", "온라인 협업에 대한 짧은 글. 한글 1~2문장(50자 이내) + 영문 1~2문장. 얼굴 사진(원형), 이름·학과"],
-          ["38–40쪽", "참가자의 목소리 (Voices from Jeju · Da Nang · Bangkok)", "대학별 1명 (1쪽씩)", "인용할 한 문장 + 질문 2개에 대한 답(각 2~3문장). 현장에서 인물 사진 촬영"]])}
-        <h3 class="bk-h3">작성 예시</h3>
-        <div class="bk-ex">${[[9, "9쪽 · 옴니버스: 요나스의 질문에 답하다"], [15, "15쪽 · 온라인 Co-Lab"], [38, "38쪽 · 참가자의 목소리 (Voices from Jeju)"]]
-          .map(([n, c]) => `<figure><a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="성과집 ${n}쪽 예시" loading="lazy" width="1200" height="1690"></a><figcaption>${c}</figcaption></figure>`).join("")}</div>
-        <p class="help" style="margin-top:10px">※ 작성 예시 화면은 참고용이에요. 디자인과 사진의 저작권은 발행처에 있으므로 복제·수정할 수 없어요.</p></div>
+      <div class="panel"><h2>${T("4. 개인 신청 꼭지 (대학별 모집)", "4. Personal features (by university)", "4. Mục cá nhân (theo trường)")}</h2>
+        <p class="desc">${T("팀 페이지와 별도로, 아래 꼭지에 글과 사진을 실을 학생을 대학별로 받아요. 신청은 12.25(금)까지, 촬영·글 제출은 12.27(일)까지예요.", "Apart from the team pages, we are looking for students from each university to appear in the features below. Sign up by Fri, Dec 25; photos and texts by Sun, Dec 27.", "Ngoài trang của đội, chúng tôi tìm sinh viên từ mỗi trường để xuất hiện trong các mục dưới đây. Đăng ký trước Thứ Sáu, 25/12; chụp ảnh và nộp bài trước Chủ Nhật, 27/12.")}</p>
+        ${bkTable([T("쪽", "Page", "Trang"), T("꼭지", "Feature", "Mục"), T("모집", "Who", "Số người"), T("쓰는 내용 · 분량", "What to write · Length", "Nội dung · Độ dài")], [
+          [pp("8–9"), T("옴니버스: 요나스의 질문에 답하다", "Omnibus: Answering Jonas's Question", "Tuyển tập: Trả lời câu hỏi của Jonas"), T("제주대 1명, VKU 1명", "1 from JNU, 1 from VKU", "1 từ JNU, 1 từ VKU"), T("철학자 한스 요나스의 질문 \"오늘 우리가 만드는 기술은 미래 세대에게 어떤 책임을 지는가\"에 대한 나의 답. 한글 2~3문장(100자 내외) + 영문 2~3문장. 이름·소속", "Your answer to philosopher Hans Jonas's question: \"What responsibility does the technology we build today bear toward future generations?\" 2–3 sentences in English (+ Korean, about 100 characters). Name and affiliation", "Câu trả lời của bạn cho câu hỏi của triết gia Hans Jonas: \"Công nghệ chúng ta tạo ra hôm nay có trách nhiệm gì với các thế hệ tương lai?\" 2–3 câu tiếng Anh (+ tiếng Hàn khoảng 100 ký tự). Họ tên và đơn vị")],
+          [p(15), T("온라인 Co-Lab: 온라인 협업 이야기", "Online Co-Lab: Stories of online collaboration", "Co-Lab trực tuyến: Câu chuyện hợp tác online"), T("대학별 1명 (JNU·VKU·KMUTNB)", "1 per university (JNU · VKU · KMUTNB)", "Mỗi trường 1 người (JNU · VKU · KMUTNB)"), T("온라인 협업에 대한 짧은 글. 한글 1~2문장(50자 이내) + 영문 1~2문장. 얼굴 사진(원형), 이름·학과", "A short text about working together online. 1–2 sentences in English (+ Korean, up to 50 characters). Face photo (circle), name and department", "Một đoạn ngắn về hợp tác online. 1–2 câu tiếng Anh (+ tiếng Hàn tối đa 50 ký tự). Ảnh khuôn mặt (hình tròn), họ tên và khoa")],
+          [pp("38–40"), T("참가자의 목소리 (Voices from Jeju · Da Nang · Bangkok)", "Voices from Jeju · Da Nang · Bangkok", "Tiếng nói người tham gia (Voices from Jeju · Da Nang · Bangkok)"), T("대학별 1명 (1쪽씩)", "1 per university (1 page each)", "Mỗi trường 1 người (mỗi người 1 trang)"), T("인용할 한 문장 + 질문 2개에 대한 답(각 2~3문장). 현장에서 인물 사진 촬영", "One quotable sentence + answers to 2 questions (2–3 sentences each). Portrait taken on site", "Một câu trích dẫn + trả lời 2 câu hỏi (mỗi câu 2–3 câu). Chụp ảnh chân dung tại chỗ")]])}
+        <h3 class="bk-h3">${T("작성 예시", "Examples", "Ví dụ")}</h3>
+        <div class="bk-ex">${[[9, T("옴니버스: 요나스의 질문에 답하다", "Omnibus: Answering Jonas's Question", "Tuyển tập: Trả lời câu hỏi của Jonas")], [15, T("온라인 Co-Lab", "Online Co-Lab", "Co-Lab trực tuyến")], [38, T("참가자의 목소리 (Voices from Jeju)", "Voices from Jeju", "Tiếng nói người tham gia (Voices from Jeju)")]]
+          .map(([n, c]) => `<figure><a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="${T(`성과집 ${n}쪽 예시`, `Booklet page ${n} example`, `Ví dụ trang ${n} kỷ yếu`)}" loading="lazy" width="1200" height="1690"></a><figcaption>${p(n)} · ${c}</figcaption></figure>`).join("")}</div>
+        <p class="help" style="margin-top:10px">${T("※ 작성 예시 화면은 참고용이에요. 디자인과 사진의 저작권은 발행처에 있으므로 복제·수정할 수 없어요.", "※ The examples are for reference only. The design and photos are copyrighted by the publisher and may not be copied or modified.", "※ Các ví dụ chỉ để tham khảo. Bản quyền thiết kế và hình ảnh thuộc về đơn vị phát hành, không được sao chép hay chỉnh sửa.")}</p></div>
 
-      <div class="panel" id="bkSubmit"><h2>5. 제출 방법 (팀별)</h2>
+      <div class="panel" id="bkSubmit"><h2>${T("5. 제출 방법 (팀별)", "5. How to submit (per team)", "5. Cách nộp (theo đội)")}</h2>
         <ul class="rules" style="margin-top:10px">
-          <li><b>WhatsApp 개인 메시지</b>로 보내 주세요: 양동호 (Editor)${C.BOOKLET_WHATSAPP ? `, ${esc(C.BOOKLET_WHATSAPP)}` : ""}</li>
-          <li>팀 제출 자료는 팀의 한국(제주대) 팀원이 모아서 팀별로 보내 주세요.</li>
-          <li>사진과 결과화면은 꼭 <b>'문서(Document)'로 첨부</b>해 주세요. 일반 사진으로 보내면 WhatsApp이 화질을 낮춰 인쇄에 쓸 수 없어요.</li>
-          <li>파일 이름은 팀 번호로 시작해 주세요. 예: Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg</li>
-          <li>글은 아래 팀별 제출 양식을 복사해 채운 뒤 메시지로 보내 주세요.</li>
+          <li>${T("<b>WhatsApp 개인 메시지</b>로 보내 주세요: 양동호 (Editor)", "Send by <b>WhatsApp direct message</b> to: Yang Dongho (Editor)", "Gửi qua <b>tin nhắn riêng WhatsApp</b> cho: Yang Dongho (Editor)")}${C.BOOKLET_WHATSAPP ? `, ${esc(C.BOOKLET_WHATSAPP)}` : ""}</li>
+          <li>${T("팀 제출 자료는 팀의 한국(제주대) 팀원이 모아서 팀별로 보내 주세요.", "The Korean (JNU) member of each team collects the materials and sends them for the whole team.", "Thành viên Hàn Quốc (JNU) của mỗi đội sẽ thu thập tài liệu và gửi chung cho cả đội.")}</li>
+          <li>${T("사진과 결과화면은 꼭 <b>'문서(Document)'로 첨부</b>해 주세요. 일반 사진으로 보내면 WhatsApp이 화질을 낮춰 인쇄에 쓸 수 없어요.", "Always <b>attach photos and screenshots as a 'Document'</b>. Sent as normal photos, WhatsApp lowers the quality and they can't be printed.", "Ảnh và màn hình kết quả phải được <b>đính kèm dạng 'Tài liệu (Document)'</b>. Nếu gửi như ảnh thường, WhatsApp sẽ giảm chất lượng và không thể dùng để in.")}</li>
+          <li>${T("파일 이름은 팀 번호로 시작해 주세요. 예: Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg", "Start file names with your team number, e.g. Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg", "Tên file bắt đầu bằng số đội, ví dụ: Team04_group.jpg, Team04_result.png, Team04_KangSeungjun.jpg")}</li>
+          <li>${T("글은 아래 팀별 제출 양식을 복사해 채운 뒤 메시지로 보내 주세요.", "For the texts, copy the team form below, fill it in and send it as a message.", "Với phần nội dung, hãy sao chép mẫu nộp bài bên dưới, điền vào và gửi qua tin nhắn.")}</li>
         </ul>
-        ${C.BOOKLET_WHATSAPP ? `<div class="actions" style="margin-top:16px"><a class="btn btn-pri" href="https://wa.me/${esc(String(C.BOOKLET_WHATSAPP).replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp으로 보내기</a></div>` : ""}
-        <h3 class="bk-h3">팀별 제출 양식</h3>
-        <pre class="bk-form" id="bkForm">${esc(BK_FORM)}</pre>
-        <div class="actions" style="margin-top:12px"><button class="btn btn-line btn-sm" type="button" id="bkCopy">양식 복사</button><span class="muted sm" id="bkCopied" role="status"></span></div></div>
-      <div class="panel bk-view"><div class="bk-view-head"><div><h2>팀 페이지 미리보기</h2><p class="desc">성과집 22~37쪽, 8개 팀의 펼침면이에요. 편집 중인 버전이라 사진과 글은 제출을 받아 채워요. 누르면 크게 볼 수 있어요.</p></div></div>
+        ${C.BOOKLET_WHATSAPP ? `<div class="actions" style="margin-top:16px"><a class="btn btn-pri" href="https://wa.me/${esc(String(C.BOOKLET_WHATSAPP).replace(/\D/g, ""))}" target="_blank" rel="noopener">${T("WhatsApp으로 보내기", "Send via WhatsApp", "Gửi qua WhatsApp")}</a></div>` : ""}
+        <h3 class="bk-h3">${T("팀별 제출 양식", "Team submission form", "Mẫu nộp bài của đội")}</h3>
+        <pre class="bk-form" id="bkForm">${esc(bkForm())}</pre>
+        <div class="actions" style="margin-top:12px"><button class="btn btn-line btn-sm" type="button" id="bkCopy">${T("양식 복사", "Copy form", "Sao chép mẫu")}</button><span class="muted sm" id="bkCopied" role="status"></span></div></div>
+      <div class="panel bk-view"><div class="bk-view-head"><div><h2>${T("팀 페이지 미리보기", "Team page preview", "Xem trước trang của đội")}</h2><p class="desc">${T("성과집 22~37쪽, 8개 팀의 펼침면이에요. 편집 중인 버전이라 사진과 글은 제출을 받아 채워요. 누르면 크게 볼 수 있어요.", "Booklet pages 22–37: the spreads of the 8 teams. This is a work-in-progress version; photos and texts will be filled in from your submissions. Tap to enlarge.", "Trang 22–37 của kỷ yếu: trang đôi của 8 đội. Đây là bản đang biên tập; ảnh và nội dung sẽ được bổ sung từ bài nộp của các đội. Nhấn để phóng to.")}</p></div></div>
         <ol class="bk-spreads">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const l = 22 + i * 2, r = l + 1;
-          return `<li><div class="bk-pair">${[l, r].map(n => `<a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="성과집 ${n}쪽" loading="lazy" width="1400" height="1971"></a>`).join("")}</div><p class="bk-cap">Team 0${i + 1} · ${l}–${r}쪽</p></li>`; }).join("")}</ol></div>`;
+          return `<li><div class="bk-pair">${[l, r].map(n => `<a href="assets/booklet/p-${n}.jpg" target="_blank" rel="noopener"><img src="assets/booklet/p-${n}.jpg" alt="${T(`성과집 ${n}쪽`, `Booklet page ${n}`, `Kỷ yếu trang ${n}`)}" loading="lazy" width="1400" height="1971"></a>`).join("")}</div><p class="bk-cap">Team 0${i + 1} · ${pp(`${l}–${r}`)}</p></li>`; }).join("")}</ol></div>`;
     $("bkCopy").onclick = async () => {
-      try { await navigator.clipboard.writeText(BK_FORM); $("bkCopied").textContent = "복사했어요. WhatsApp 메시지에 붙여 넣어 채워 주세요."; }
-      catch (e) { const r = document.createRange(); r.selectNodeContents($("bkForm")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("bkCopied").textContent = "양식을 선택했어요. 복사해서 붙여 넣어 주세요."; }
+      try { await navigator.clipboard.writeText(bkForm()); $("bkCopied").textContent = T("복사했어요. WhatsApp 메시지에 붙여 넣어 채워 주세요.", "Copied. Paste it into a WhatsApp message and fill it in.", "Đã sao chép. Hãy dán vào tin nhắn WhatsApp và điền thông tin."); }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($("bkForm")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("bkCopied").textContent = T("양식을 선택했어요. 복사해서 붙여 넣어 주세요.", "Form selected. Copy and paste it.", "Đã chọn mẫu. Hãy sao chép và dán."); }
     };
   }
   function viewSoon(k) {
