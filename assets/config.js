@@ -40,7 +40,7 @@ window.COLAB = {
      BOOKLET_FORM_DUE가 지나면 수정요청 버튼 대신 "접수 마감" 안내가 보여요. */
   BOOKLET_VIEWER: "https://dhyang-paris23.github.io/colab-book-2026/",
   BOOKLET_FORM: "https://docs.google.com/forms/d/1rMEwCFsRfZJSB-ZdEohvQkeyZI_LUoUkL26_jO7yNAI/viewform",
-  BOOKLET_FORM_DUE: "2026-12-29T23:59:59+09:00",
+  BOOKLET_FORM_DUE: "2026-12-28T23:59:59+09:00",
   /* 이미 다른 팀에 배정·확정된 쪽 번호. 수정 요청 안내 아래에 "p.39 · Reserved" 표시로 보여요. 비우면 표시 안 함. */
   BOOKLET_RESERVED: [39],
 
