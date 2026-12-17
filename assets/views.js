@@ -130,7 +130,7 @@
   }
 
   /* ---------- 새 메뉴 (메뉴만 먼저 열고, 내용은 추후 안내) ---------- */
-  const SOON = { scoring: ["심사 결과 입력", "Scoring", "Nhập điểm"], excursion: ["문화 탐방", "Cultural Trip", "Khám phá văn hóa"], booklet: ["성과집", "Booklet", "Kỷ yếu"] };
+  const SOON = { scoring: ["심사 결과 입력", "Scoring", "Nhập điểm"], excursion: ["문화 탐방", "Cultural Trip", "Khám phá văn hóa"], booklet: ["활동 기록", "Archive", "Lưu trữ"] };
   /* 심사위원은 이미 있는 심사 점수 입력 화면(내 페이지)으로 보냄 */
   function viewScoring() {
     let rl = ""; try { rl = Session.get() ? localStorage.getItem("colab-role") || "" : ""; } catch (e) {}

@@ -14,7 +14,7 @@
     ["#/submit", "최종결과물 제출", "Final submission", "Nộp bài cuối"],
     ["#/awards", "수상팀", "Winners", "Đội đoạt giải"],
     ["#/excursion", "문화 탐방", "Cultural Trip", "Khám phá văn hóa"],
-    ["#/booklet", "성과집", "Booklet", "Kỷ yếu"],
+    ["#/booklet", "활동 기록", "Archive", "Lưu trữ"],
     ["#/board", "게시판", "Q&A board", "Hỏi đáp"]
   ];
   const header = document.createElement("header");
