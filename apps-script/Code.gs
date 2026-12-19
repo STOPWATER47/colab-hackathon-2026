@@ -531,6 +531,18 @@ function sendCode_(email, code, lang) {
     "10분 안에 입력해 주세요. 요청한 적이 없다면 이 메일은 무시하세요.\n" +
     "Nhập trong 10 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.\n" +
     "Enter it within 10 minutes. If you didn't ask for it, ignore this email.";
+  /* 학교 도메인(stu.jejunu.ac.kr)은 DKIM 서명이 없어 Gmail이 막음 → 개인 Gmail 계정의 발송기(별도 Apps Script 웹 앱)로 보냄.
+     스크립트 속성 MAILER_URL, MAILER_SECRET 이 있으면 발송기 사용, 없거나 실패하면 이 계정에서 직접 보냄 */
+  var pr = PropertiesService.getScriptProperties(), url = pr.getProperty("MAILER_URL"), key = pr.getProperty("MAILER_SECRET");
+  if (url && key) {
+    try {
+      var res = UrlFetchApp.fetch(url, { method: "post", contentType: "text/plain", muteHttpExceptions: true, followRedirects: true,
+        payload: JSON.stringify({ secret: key, to: email, subject: subj, body: body }) });
+      var j = JSON.parse(res.getContentText() || "{}");
+      if (j.ok) return;
+      console.warn("mailer failed: " + res.getContentText());
+    } catch (e) { console.warn("mailer error: " + e); }
+  }
   MailApp.sendEmail({ to: email, subject: subj, body: body, name: "Co-Lab 2026" });
 }
 function folder_(teamId) {
