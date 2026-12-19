@@ -678,3 +678,4 @@ body.over-photo .nav > a{white-space:nowrap}
 .sb-pt{text-align:right;font-variant-numeric:tabular-nums}.sb-pt small{color:var(--ink-3);font-weight:500;font-size:11.5px}
 .sb-mv{font-size:12px;font-weight:700;color:var(--ink-3)}.sb-mv.up{color:var(--ok)}.sb-mv.down{color:var(--danger)}
 @media (max-width:480px){.sb-race li{grid-template-columns:22px minmax(0,1fr) 52px 30px}.sb-race .sb-bar{grid-column:2/-1;grid-row:2}}
+.dash-tbl td.rs[data-s="Not submitted"]{color:var(--ink-2)}
