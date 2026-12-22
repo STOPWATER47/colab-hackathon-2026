@@ -33,6 +33,14 @@ window.COLAB = {
     { row: 2, ko: "글로벌협력상", en: "Global Collaboration Award", vi: "Giải Hợp tác toàn cầu", team: "", by: { ko: "", en: "", vi: "" } }
   ],
 
+  /* 시상 내역 아래 설문조사 (시상금 수령 필수). 응답용 구글폼 주소.
+     한국어 화면은 ko, 베트남어 화면은 vi, 영어 화면은 세 언어 버튼을 모두 보여요. 비운 언어의 버튼은 안 보여요. */
+  SURVEY_FORMS: {
+    ko: "https://docs.google.com/forms/d/e/1FAIpQLSejvexcG_Wdj-sSOgmZD1DYGJ9R1jNDyK6AUTd2po3g3Ebjwg/viewform",
+    vi: "https://docs.google.com/forms/d/e/1FAIpQLSfk6PXcqgjZUVyNEvXMaTGzKxJaAj3uiuVkpvgYq3YCZPxwDQ/viewform",
+    th: "https://docs.google.com/forms/d/e/1FAIpQLSeBt4uBjITUSWI-UOVBN8xZZMrCCDk2PxDynjEbJGzatuVF6A/viewform"
+  },
+
   /* 성과집 제출용 WhatsApp 번호 (예: "+82 10-0000-0000"). 비워 두면 번호와 WhatsApp 버튼은 보이지 않아요. */
   BOOKLET_WHATSAPP: "",
   /* 성과집 원고·사진 제출용 구글폼(응답용 주소). 넣으면 제출 방법에 "구글폼으로 제출하기" 버튼이 보여요. */
