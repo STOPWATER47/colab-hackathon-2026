@@ -604,6 +604,13 @@ body.over-photo .nav > a{white-space:nowrap}
 .aw-row1 .aw-sub{text-transform:uppercase;letter-spacing:.08em}
 .aw-team{margin:18px 0 0;font-weight:700;font-size:15px}
 .aw-by{margin:2px 0 0;font-size:13px;color:var(--aw-ink-2)}
+.aw-survey{margin-top:40px;padding:24px 26px 26px;background:#EBEEE9;border-left:4px solid var(--aw-green)}
+.aw-survey .aw-name{color:var(--aw-green);font-size:26px}
+.aw-survey p{margin:10px 0 0;font-size:15.5px;line-height:1.65}
+.aw-survey .aw-survey-pick{font-size:14px;color:var(--aw-ink-2)}
+.aw-survey .actions{margin-top:16px}
+.aw-survey .btn-pri{background:var(--aw-green)}
+.aw-survey .btn-pri:hover{background:#3E6449}
 @media (max-width:900px){
   .aw-page{padding:26px 20px 32px}
   .aw-row{grid-template-columns:repeat(2,1fr)}

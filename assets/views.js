@@ -145,6 +145,19 @@
     <path fill="#64413A" d="M30 340 C110 340 110 265 190 265 C260 265 260 340 330 340Z M400 340 C480 340 480 285 560 285 C640 285 640 340 720 340Z M740 340 C800 340 800 275 860 275 C910 275 910 330 960 330 V340Z"/>
     <path fill="#3E2A25" d="M450 340 C495 340 495 318 540 318 C580 318 580 340 620 340Z"/>
   </svg>`;
+  /* 설문조사 (시상금 수령 필수): 주소는 config.js 의 SURVEY_FORMS */
+  function awSurvey() {
+    const F = C.SURVEY_FORMS || {}, link = (k, label, hl) => F[k] ? `<a class="btn btn-pri" href="${esc(F[k])}" target="_blank" rel="noopener"${hl ? ` lang="${hl}"` : ""}>${label}</a>` : "";
+    const btns = T(link("ko", "설문조사 참여하기"),
+      link("ko", "한국어 (Korean)", "ko") + link("vi", "Tiếng Việt (Vietnamese)", "vi") + link("th", "ภาษาไทย (Thai)", "th"),
+      link("vi", "Tham gia khảo sát"));
+    if (!btns) return "";
+    return `<section class="aw-survey" aria-labelledby="awSurveyH"><h2 class="aw-name" id="awSurveyH">${T("설문조사 (필수)", "Survey (required)", "Khảo sát (bắt buộc)")}</h2>
+      <p><b>${T("시상금을 수령하려면 팀원 전원이 설문조사에 참여해야 합니다.", "To receive the prize money, every team member must complete the survey.", "Để nhận tiền thưởng, tất cả thành viên trong đội phải tham gia khảo sát.")}</b><br>
+        ${T("한 명이라도 설문을 완료하지 않으면 시상금을 수령할 수 없습니다.", "If even one member does not complete it, the team cannot receive the prize money.", "Nếu có dù chỉ một thành viên chưa hoàn thành khảo sát, đội sẽ không thể nhận tiền thưởng.")}</p>
+      ${lang() === "en" ? `<p class="aw-survey-pick">Take the survey in your language:</p>` : ""}
+      <div class="actions">${btns}</div></section>`;
+  }
   function viewAwards() {
     const L = lang(), cell = a => {
       const name = a[L] || a.en, sub = L === "en" ? a.ko : a.en, by = (a.by && (a.by[L] || a.by.en)) || "";
@@ -156,7 +169,7 @@
       <h1 class="aw-title">${T("시상, 그리고 다음 여정", "Awards &amp; Next Journey", "Giải thưởng &amp; Hành trình tiếp theo")}</h1>
       <p class="aw-lead">${T("Awards &amp; Next Journey", "시상, 그리고 다음 여정", "Awards &amp; Next Journey")}</p>
       <figure class="aw-hero">${MOUNTAINS}<figcaption>${T("시상식", "Award ceremony", "Lễ trao giải")} | ${T("Award ceremony", "시상식", "Award ceremony")}</figcaption></figure>
-      ${row(1)}${row(2)}</section>`;
+      ${row(1)}${row(2)}${awSurvey()}</section>`;
   }
 
   /* 호이안 체험 안내 + 신청 (구글폼) */
