@@ -66,6 +66,7 @@
     app().innerHTML = heroHTML("", T("팀 리그", "Team League", "Giải đấu nhóm"),
       T("팀별로 온라인에서 세 번 모이고 회차마다 결과보고서를 구글폼으로 낸 뒤, 마지막으로 최종 결과보고서(발표자료)를 제출해요.", "Each team meets online three times and submits a report through Google Forms after each round, then submits the final report (presentation).", "Mỗi đội họp trực tuyến 3 lần, nộp báo cáo qua Google Form sau mỗi lần, rồi nộp báo cáo cuối (bài thuyết trình).")) +
       `<div class="panel"><ol class="rounds">${rows}</ol></div>
+      ${onsiteSchedule()}
       <div class="panel"><h2>${T("평가에 반영돼요", "This counts toward judging", "Được tính vào điểm")}</h2>
         <ul class="rules" style="margin-top:10px">
           <li>${T("팀빌딩 참여도 10점: 3회 출석률(팀원 평균)", "Team-building participation, 10 pts: attendance at the 3 sessions (team average)", "Mức tham gia hoạt động nhóm, 10 điểm: tỷ lệ tham dự 3 buổi (trung bình đội)")}</li>
@@ -75,6 +76,34 @@
         <p class="help" style="margin-top:10px">${T("과제는 문제 정의 → 조사 내용 → 아이디어 → 역할 분담 순서로 작성해요.", "Write the assignment in this order: problem definition → research → idea → role sharing.", "Viết bài theo thứ tự: xác định vấn đề → nghiên cứu → ý tưởng → phân vai.")}</p></div>
       <div class="panel sb" id="scoreboard"><h2>${T("점수 현황판", "Scoreboard", "Bảng điểm")}</h2>${sbHTML()}</div>`;
     loadScores();
+  }
+
+  /* 현지 일정 (12.27~12.29, 해커톤 시작부터 시상까지. 조식·버스 이동은 뺌) */
+  function onsiteSchedule() {
+    const cw = T("VKU 코워킹 스페이스", "VKU co-working space", "Không gian làm việc chung VKU"), seminar = T("VKU 세미나실", "VKU seminar room", "Phòng hội thảo VKU"),
+      lunch = ["12:00~13:30", T("중식 (도시락)", "Lunch (lunch box)", "Ăn trưa (cơm hộp)"), T("제공", "Provided", "Được cung cấp"), cw];
+    const days = [
+      [T("12월 27일(일) 해커톤 1일차", "Sunday, 27 December: Hackathon day 1", "Chủ Nhật, 27/12: Hackathon ngày 1"), [
+        ["10:00~12:00", T("글로벌 CoLab 프로젝트 해커톤 (1차)", "Global CoLab project hackathon (round 1)", "Hackathon dự án Global CoLab (vòng 1)"), "", cw],
+        lunch,
+        ["13:30~15:00", T("프로젝트 집중 스프린트", "Project intensive sprint", "Chạy nước rút tập trung dự án"), "", cw],
+        ["15:00~16:30", T("중간 피드백, 자유 네트워킹", "Interim feedback and free networking", "Góp ý giữa kỳ và giao lưu tự do"), "", cw]]],
+      [T("12월 28일(월) 해커톤 2일차", "Monday, 28 December: Hackathon day 2", "Thứ Hai, 28/12: Hackathon ngày 2"), [
+        ["10:00~12:00", T("글로벌 CoLab 프로젝트 해커톤 (2차)", "Global CoLab project hackathon (round 2)", "Hackathon dự án Global CoLab (vòng 2)"), "", cw],
+        lunch,
+        ["13:30~15:00", T("최종 발표자료 준비, 리허설", "Final presentation preparation and rehearsal", "Chuẩn bị bài thuyết trình cuối và tổng duyệt"), "", cw],
+        ["15:00~16:30", T("팀별 최종 점검 회의", "Final check meeting by team", "Họp rà soát cuối theo đội"), "", cw],
+        ["21:59", T("최종 발표자료 제출 마감", "Final presentation due", "Hạn nộp bài thuyết trình cuối"), T("한국시간 23:59", "23:59 Korea time", "23:59 giờ Hàn Quốc"), T("홈페이지에서 제출", "Submit on this website", "Nộp trên trang web này")]]],
+      [T("12월 29일(화) 최종 발표·시상", "Tuesday, 29 December: Final presentations and awards", "Thứ Ba, 29/12: Thuyết trình cuối và trao giải"), [
+        ["09:30~11:30", T("팀별 프로젝트 발표 (8팀)", "Team project presentations (8 teams)", "Các đội thuyết trình dự án (8 đội)"), T("팀당 발표 10분, 질의응답 5분", "10 min presentation + 5 min Q&A per team", "Mỗi đội 10 phút thuyết trình, 5 phút hỏi đáp"), seminar],
+        ["11:30~12:00", T("MOU, 현판식, 평가집계", "MOU signing, plaque unveiling and score tallying", "Ký kết MOU, lễ gắn biển và tổng hợp điểm"), "", "VKU"],
+        ["12:00~14:00", T("환송 오찬", "Farewell lunch", "Tiệc trưa chia tay"), T("제공", "Provided", "Được cung cấp"), T("현지식당", "Local restaurant", "Nhà hàng địa phương")],
+        ["14:00~15:00", T("시상", "Awards", "Trao giải"), "", seminar]]]];
+    return `<div class="panel" id="onsiteSchedule"><h2>${T("현지 일정 (12.27~12.29)", "On-site schedule (27–29 December)", "Lịch trình tại Đà Nẵng (27–29/12)")}</h2>
+      <p class="desc">${T("모든 시간은 현지시간이에요. 세부 시간은 바뀔 수 있으며, 바뀌면 다시 안내할게요.", "All times are local time. Times may change; we will let you know if they do.", "Tất cả thời gian là giờ địa phương. Thời gian có thể thay đổi và sẽ được thông báo lại.")}</p>
+      ${days.map(([title, rows]) => `<h3 style="margin:24px 0 6px">${title}</h3>
+      <table class="trip-tbl"><thead><tr><th scope="col">${T("시간", "Time", "Thời gian")}</th><th scope="col">${T("일정", "Activity", "Hoạt động")}</th><th scope="col">${T("장소", "Place", "Địa điểm")}</th></tr></thead>
+        <tbody>${rows.map(([t, a, note, place]) => `<tr><th scope="row">${t.replace("~", "–")}</th><td><b>${a}</b>${note ? `<small>${note}</small>` : ""}</td><td>${place}</td></tr>`).join("")}</tbody></table>`).join("")}</div>`;
   }
 
   /* ---------- 팀빌딩 점수현황판 (진행 트래커 + 순위 레이스) ----------
