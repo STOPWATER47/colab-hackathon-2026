@@ -172,6 +172,31 @@
       ${row(1)}${row(2)}${awSurvey()}</section>`;
   }
 
+  /* 문화 탐방 당일 일정 (12.26, 숙소 출발부터) */
+  const TRIP_MAP = "https://maps.app.goo.gl/7ziiYuN5LGXUaV278";
+  function tripSchedule() {
+    const bus = T("전용버스", "Chartered bus", "Xe buýt riêng"), hotel = T("숙소", "Hotel", "Khách sạn"), hoian = T("호이안", "Hoi An", "Hội An"),
+      village = T("Thanh Chiem Village", "Thanh Chiem Village", "Làng Thanh Chiêm"), old = T("호이안 올드타운", "Hoi An Old Town", "Phố cổ Hội An");
+    const rows = [
+      ["11:30~12:30", `${hotel} → ${village}`, bus, `${hotel} → ${hoian}`],
+      ["12:30~13:30", T("미꽝 면피 만들기 체험", "Mi Quang noodle-making experience", "Trải nghiệm làm mì Quảng"), T("재료 알아보기", "Getting to know the ingredients", "Tìm hiểu nguyên liệu"), village],
+      ["13:30~14:30", T("중식 (현지식)", "Lunch (local food)", "Ăn trưa (món địa phương)"), "", village],
+      ["14:30~16:30", T("마을 관광, 팀 아이스브레이킹", "Village tour and team icebreaking", "Tham quan làng, hoạt động làm quen theo đội"), T("호이안 문화체험", "Hoi An cultural experience", "Trải nghiệm văn hóa Hội An"), village],
+      ["16:30~16:50", `${village} → ${old}`, "", hoian],
+      ["16:50~19:50", T("자유시간, 자율 석식", "Free time, dinner on your own", "Thời gian tự do, tự túc ăn tối"), "", old],
+      ["19:50~20:00", T("집결 후 전용버스 주차장으로 이동", "Meet up, then go to the bus parking area", "Tập trung, sau đó di chuyển đến bãi đỗ xe buýt"), T("버기카", "Buggy", "Xe điện"), T("아래 집결 장소", "Meeting point below", "Điểm tập trung bên dưới")],
+      ["20:00~21:00", `${hoian} → ${hotel}`, bus, `${hoian} → ${hotel}`]];
+    return `<div class="panel" id="tripSchedule" style="margin-top:16px"><h2>${T("12월 26일(토) 일정", "Schedule for Saturday, 26 December", "Lịch trình Thứ Bảy, 26/12")}</h2>
+      <p class="desc"><b>${T("11:30, 숙소(Cosmos Hotel Danang)에서 전용버스로 출발해요.", "We leave the hotel (Cosmos Hotel Danang) by chartered bus at 11:30.", "11:30 khởi hành từ khách sạn (Cosmos Hotel Danang) bằng xe buýt riêng.")}</b> ${T("모든 시간은 현지시간이에요.", "All times are local time.", "Tất cả thời gian là giờ địa phương.")}</p>
+      <table class="trip-tbl"><thead><tr><th scope="col">${T("시간", "Time", "Thời gian")}</th><th scope="col">${T("일정", "Activity", "Hoạt động")}</th><th scope="col">${T("장소", "Place", "Địa điểm")}</th></tr></thead>
+        <tbody>${rows.map(([t, a, note, place]) => `<tr><th scope="row">${t.replace("~", "–")}</th><td><b>${a}</b>${note ? `<small>${note}</small>` : ""}</td><td>${place}</td></tr>`).join("")}</tbody></table>
+      <div class="callout" style="margin-top:16px"><span><b>${T("19:50 집결 장소 (호이안)", "19:50 meeting point (Hoi An)", "Điểm tập trung lúc 19:50 (Hội An)")}</b><br><span class="muted">${T("돌아가는 버스를 타려면 시간에 맞춰 모여 주세요.", "Please be on time for the bus back to the hotel.", "Vui lòng đến đúng giờ để lên xe về khách sạn.")}</span></span>
+        <a class="btn btn-line" href="${TRIP_MAP}" target="_blank" rel="noopener">${T("지도 보기", "Open map", "Xem bản đồ")}</a></div>
+      <ul class="rules" style="margin-top:14px">
+        <li>${T("중식: 현지식 (제공)", "Lunch: local food (provided)", "Bữa trưa: món địa phương (được cung cấp)")}</li>
+        <li>${T("석식: 호이안에서 자율 석식 (개인 부담)", "Dinner: on your own in Hoi An (at your own expense)", "Bữa tối: tự túc tại Hội An (tự chi trả)")}</li>
+      </ul></div>`;
+  }
   /* 호이안 체험 안내 + 신청 (구글폼) */
   function viewExcursion() {
     const form = C.EXCURSION_FORM, closed = Date.now() > new Date("2026-12-21T23:59:59+09:00").getTime();
@@ -184,11 +209,12 @@
         [T("참가비", "Fee", "Phí tham gia"), T("무료", "Free", "Miễn phí"), T("제주대학교에서 전액 지원", "Fully covered by Jeju National University", "Đại học Quốc gia Jeju tài trợ toàn bộ")], [T("신청 마감", "Sign up by", "Hạn đăng ký"), T("12.21", "21 Dec", "21/12")]]
         .map(([k, v, sub]) => `<div class="card"><small>${k}</small><b>${v}</b>${sub ? `<small style="margin-top:4px">${sub}</small>` : ""}</div>`).join("")}</div>
       <div class="callout" style="margin-top:16px"><span><b>${T("제주대학교 학생은 모두 신청이 완료됐어요.", "All Jeju National University students are already signed up.", "Tất cả sinh viên Đại học Quốc gia Jeju đã được đăng ký.")}</b> <span class="muted">${T("따로 신청하지 않아도 돼요.", "No need to apply again.", "Không cần đăng ký lại.")}</span></span></div>
+      ${tripSchedule()}
       <div class="panel" style="margin-top:16px"><h2>${T("신청 안내", "How to sign up", "Cách đăng ký")}</h2>
         <ul class="rules" style="margin-top:10px">
           <li>${T("제주대학교 외 참가자는 12월 21일(월)까지 아래 신청서를 내 주세요.", "Other participants, please fill in the form below by Monday, 21 December.", "Các bạn khác vui lòng điền đơn bên dưới trước thứ Hai, 21/12.")}</li>
           <li>${T("참가비는 무료예요. 제주대학교에서 전액 지원해요.", "Free: the fee is fully covered by Jeju National University.", "Miễn phí: Đại học Quốc gia Jeju tài trợ toàn bộ chi phí.")}</li>
-          <li>${T("모이는 시간과 장소 등 자세한 일정은 신청한 분들께 따로 안내해요.", "Meeting time, place and other details will be sent to everyone who signs up.", "Giờ hẹn, địa điểm và chi tiết khác sẽ được gửi riêng cho người đăng ký.")}</li>
+          <li>${T("모이는 시간과 장소 등 자세한 일정은 위 일정을 확인해 주세요.", "Please check the schedule above for the meeting time, place and other details.", "Vui lòng xem lịch trình ở trên để biết giờ hẹn, địa điểm và các chi tiết khác.")}</li>
         </ul>
         <div class="actions" style="margin-top:18px">${btn}</div></div>`;
   }
