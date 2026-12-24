@@ -214,7 +214,7 @@
         <ul class="rules" style="margin-top:10px">
           <li>${T("제주대학교 외 참가자는 12월 21일(월)까지 아래 신청서를 내 주세요.", "Other participants, please fill in the form below by Monday, 21 December.", "Các bạn khác vui lòng điền đơn bên dưới trước thứ Hai, 21/12.")}</li>
           <li>${T("참가비는 무료예요. 제주대학교에서 전액 지원해요.", "Free: the fee is fully covered by Jeju National University.", "Miễn phí: Đại học Quốc gia Jeju tài trợ toàn bộ chi phí.")}</li>
-          <li>${T("모이는 시간과 장소 등 자세한 일정은 신청한 분들께 따로 안내해요.", "Meeting time, place and other details will be sent to everyone who signs up.", "Giờ hẹn, địa điểm và chi tiết khác sẽ được gửi riêng cho người đăng ký.")}</li>
+          <li>${T("모이는 시간과 장소 등 자세한 일정은 위 일정을 확인해 주세요.", "Please check the schedule above for the meeting time, place and other details.", "Vui lòng xem lịch trình ở trên để biết giờ hẹn, địa điểm và các chi tiết khác.")}</li>
         </ul>
         <div class="actions" style="margin-top:18px">${btn}</div></div>`;
   }
