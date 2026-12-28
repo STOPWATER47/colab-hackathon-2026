@@ -54,13 +54,13 @@
   function viewOnline() {
     const now = new Date(); let curSet = false;
     const rows = C.ONLINE_ROUNDS.map(r => {
-      const end = new Date(r.due + "T23:59:59+09:00");
+      const end = new Date(r.due + (r.final ? "T23:59:59+07:00" : "T23:59:59+09:00")); /* 최종 제출만 베트남 시간 */
       const k = end < now ? "done" : (!curSet ? (curSet = true, "cur") : "next");
       const lbl = k === "done" ? T("마감", "Closed", "Đã đóng") : k === "cur" ? T("진행중", "Now", "Đang diễn ra") : T("예정", "Upcoming", "Sắp tới");
       const d = r.due.slice(5).replace("-", "."), dv = r.due.slice(8) + "/" + r.due.slice(5, 7);
       return `<li class="round" data-k="${k}"><div><span class="r-n">#${r.n}</span><span class="st" data-k="${k}">${lbl}</span></div>
         <div class="r-body"><b>${r.final ? T(`최종 결과보고서(발표자료) 제출`, `Final report (presentation) submission`, `Nộp báo cáo cuối (bài thuyết trình)`) : T(`팀빌딩 #${r.n} 결과보고서`, `Team building #${r.n} report`, `Báo cáo hoạt động nhóm #${r.n}`)}</b>
-        <small>${T(`마감 ${d} 23:59 (한국 시간)`, `Due ${d}, 23:59 (Korea time)`, `Hạn 23:59 ngày ${dv} (giờ Hàn Quốc)`)}</small></div>
+        <small>${r.final ? T(`마감 ${d} 23:59 (베트남 시간)`, `Due ${d}, 23:59 (Vietnam time)`, `Hạn 23:59 ngày ${dv} (giờ Việt Nam)`) : T(`마감 ${d} 23:59 (한국 시간)`, `Due ${d}, 23:59 (Korea time)`, `Hạn 23:59 ngày ${dv} (giờ Hàn Quốc)`)}</small></div>
         <a class="btn ${k === "cur" ? "btn-pri" : "btn-line"} btn-sm" href="${r.href || C.ONLINE_FORM}"${r.href ? "" : ' target="_blank" rel="noopener"'}>${T("제출하기", "Submit", "Nộp")}</a></li>`;
     }).join("");
     app().innerHTML = heroHTML("", T("팀 리그", "Team League", "Giải đấu nhóm"),
@@ -93,7 +93,7 @@
         lunch,
         ["13:30~15:00", T("최종 발표자료 준비, 리허설", "Final presentation preparation and rehearsal", "Chuẩn bị bài thuyết trình cuối và tổng duyệt"), "", cw],
         ["15:00~16:30", T("팀별 최종 점검 회의", "Final check meeting by team", "Họp rà soát cuối theo đội"), "", cw],
-        ["21:59", T("최종 발표자료 제출 마감", "Final presentation due", "Hạn nộp bài thuyết trình cuối"), T("한국시간 23:59", "23:59 Korea time", "23:59 giờ Hàn Quốc"), `<a href="${C.ONLINE_FORM}" target="_blank" rel="noopener">${T("구글폼으로 제출", "Submit through Google Forms", "Nộp qua Google Form")}</a>`]]],
+        ["23:59", T("최종 발표자료 제출 마감", "Final presentation due", "Hạn nộp bài thuyết trình cuối"), T("베트남 시간 (한국 시간 12.29 01:59)", "Vietnam time (01:59 on 12.29 in Korea)", "Giờ Việt Nam (01:59 ngày 29/12 giờ Hàn Quốc)"), `<a href="${C.ONLINE_FORM}" target="_blank" rel="noopener">${T("구글폼으로 제출", "Submit through Google Forms", "Nộp qua Google Form")}</a>`]]],
       [T("12월 29일(화) 최종 발표·시상", "Tuesday, 29 December: Final presentations and awards", "Thứ Ba, 29/12: Thuyết trình cuối và trao giải"), [
         ["09:30~11:30", T("팀별 프로젝트 발표 (8팀)", "Team project presentations (8 teams)", "Các đội thuyết trình dự án (8 đội)"), T("팀당 발표 10분, 질의응답 5분", "10 min presentation + 5 min Q&A per team", "Mỗi đội 10 phút thuyết trình, 5 phút hỏi đáp"), seminar],
         ["11:30~12:00", T("MOU, 현판식, 평가집계", "MOU signing, plaque unveiling and score tallying", "Ký kết MOU, lễ gắn biển và tổng hợp điểm"), "", "VKU"],
@@ -502,11 +502,11 @@
   let MODE = "team";
   /* 최종 발표자료 제출: 팀 리그 #4와 같은 구글폼 (config.js ONLINE_FORM). 아래 renderTeam의 직접 올리기 폼(#up)은 숨겨 둠 */
   function finalFormPanel() {
-    const closed = C.STAGES.every(st => st.due && Date.now() > new Date(st.due + "T23:59:59+09:00").getTime());
+    const closed = C.STAGES.every(st => st.due && Date.now() > new Date(st.due + "T23:59:59+07:00").getTime()); /* 최종 발표자료는 베트남 시간 23:59 마감 */
     return closed
-      ? `<div class="panel"><h2>${T("제출이 마감됐어요", "Submissions are closed", "Đã hết hạn nộp bài")}</h2><p class="desc">${T("최종 발표자료 제출은 12.28 23:59(한국 시간)에 마감됐어요.", "Final presentations closed on 12.28 at 23:59 (Korea time).", "Hạn nộp đã kết thúc lúc 23:59 ngày 28/12 (giờ Hàn Quốc).")}</p></div>`
+      ? `<div class="panel"><h2>${T("제출이 마감됐어요", "Submissions are closed", "Đã hết hạn nộp bài")}</h2><p class="desc">${T("최종 발표자료 제출은 12.28 23:59(베트남 시간)에 마감됐어요.", "Final presentations closed on 12.28 at 23:59 (Vietnam time).", "Hạn nộp đã kết thúc lúc 23:59 ngày 28/12 (giờ Việt Nam).")}</p></div>`
       : `<div class="panel"><h2>${T("최종 발표자료 제출", "Submit your final presentation", "Nộp bài thuyết trình cuối")}</h2>
-        <p class="desc">${T("홈페이지 로그인 없이 아래 구글폼으로 내요. 마감은 12.28(월) 현지시간 21:59(한국시간 23:59)이에요.", "Use the Google Form below; no login on this site is needed. Due Mon, 28 Dec, 21:59 local time (23:59 Korea time).", "Nộp qua Google Form bên dưới, không cần đăng nhập trang này. Hạn: 21:59 Thứ Hai, 28/12 giờ địa phương (23:59 giờ Hàn Quốc).")}</p>
+        <p class="desc">${T("홈페이지 로그인 없이 아래 구글폼으로 내요. 마감은 12.28(월) 베트남 시간 23:59예요. 한국 시간으로는 12.29 01:59예요.", "Use the Google Form below; no login on this site is needed. Due Mon, 28 Dec, 23:59 Vietnam time (01:59 on 29 Dec in Korea).", "Nộp qua Google Form bên dưới, không cần đăng nhập trang này. Hạn: 23:59 Thứ Hai, 28/12 giờ Việt Nam (01:59 ngày 29/12 giờ Hàn Quốc).")}</p>
         <div class="actions"><a class="btn btn-pri" href="${C.ONLINE_FORM}" target="_blank" rel="noopener">${T("구글폼으로 제출하기", "Submit through Google Forms", "Nộp qua Google Form")}</a></div></div>`;
   }
   async function viewMy(reload, mode) {
@@ -515,7 +515,7 @@
     if (!Session.get()) {
       const sub = MODE === "submit";
       app().innerHTML = heroHTML("", sub ? T("최종결과물 제출", "Final submission", "Nộp bài cuối") : T("팀빌딩", "Team building", "Lập đội"),
-        sub ? T("12.28 23:59(한국 시간)까지 최종 발표자료를 구글폼으로 내요.", "Submit your final presentation through Google Forms by 12.28, 23:59 (Korea time).", "Nộp bài thuyết trình cuối qua Google Form trước 23:59 ngày 28/12 (giờ Hàn Quốc).") : T("팀장은 팀을 만들고, 팀원은 모집 중인 팀에 합류 신청해요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên xin tham gia.")) +
+        sub ? T("12.28 23:59(베트남 시간)까지 최종 발표자료를 구글폼으로 내요.", "Submit your final presentation through Google Forms by 12.28, 23:59 (Vietnam time).", "Nộp bài thuyết trình cuối qua Google Form trước 23:59 ngày 28/12 (giờ Việt Nam).") : T("팀장은 팀을 만들고, 팀원은 모집 중인 팀에 합류 신청해요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên xin tham gia.")) +
         (sub ? finalFormPanel() + `<p class="help" style="margin-top:14px">${T("멘토·심사위원·운영팀은", "Mentors, judges and organisers:", "Cố vấn, giám khảo và ban tổ chức:")} <a href="#/login">${T("로그인", "log in", "đăng nhập")}</a>${T("해 주세요.", " here.", " tại đây.")}</p>` : `<div class="panel need-login"><h2>${T("로그인이 필요해요", "Please log in", "Cần đăng nhập")}</h2>
         <p class="desc">${T("팀빌딩은 승인된 참가자만 로그인해서 할 수 있어요.", "Only approved participants can form teams after logging in.", "Chỉ người tham gia đã được duyệt mới lập đội sau khi đăng nhập.")}</p>
         <div class="actions"><a class="btn btn-pri" href="#/login">${T("로그인", "Log in", "Đăng nhập")}</a></div></div>`);
@@ -532,7 +532,7 @@
       D = d; Keep.set("my", d); if (ME.role !== "participant" && !sel && D.teams.length) sel = D.teams[0].teamId;
     }
     const lead = {
-      participant: MODE === "submit" ? T("12.28 23:59(한국 시간)까지 최종 발표자료를 구글폼으로 내요.", "Submit your final presentation through Google Forms by 12.28, 23:59 (Korea time).", "Nộp bài thuyết trình cuối qua Google Form trước 23:59 ngày 28/12 (giờ Hàn Quốc).")
+      participant: MODE === "submit" ? T("12.28 23:59(베트남 시간)까지 최종 발표자료를 구글폼으로 내요.", "Submit your final presentation through Google Forms by 12.28, 23:59 (Vietnam time).", "Nộp bài thuyết trình cuối qua Google Form trước 23:59 ngày 28/12 (giờ Việt Nam).")
         : D.team ? T("팀 정보와 팀원, 합류 신청, 멘토링 기록을 확인하세요.", "See your team, members, join requests and mentoring notes.", "Xem đội, thành viên, yêu cầu tham gia và ghi chú cố vấn.")
         : T("팀장이면 팀을 만들고, 팀원이면 모집 중인 팀에 합류 신청을 보내세요.", "Leads create a team; members ask to join one.", "Trưởng nhóm tạo đội; thành viên gửi yêu cầu tham gia."),
       mentor: T("팀을 고르고 멘토링 내용을 기록하세요.", "Pick a team and log your session.", "Chọn đội và ghi lại buổi cố vấn."),
