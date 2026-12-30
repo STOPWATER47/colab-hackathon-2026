@@ -47,7 +47,7 @@ window.COLAB = {
   BOOKLET_SUBMIT_FORM: "",
 
   /* 웹 성과집(전자책)과 수정요청 구글폼. 폼은 응답용 주소(forms.gle/... 또는 .../viewform)를 넣어 주세요.
-     BOOKLET_FORM_DUE가 지나면 수정요청 버튼 대신 "접수 마감" 안내가 보여요. */
+     BOOKLET_FORM_DUE가 지나면 수정요청 버튼 대신 "개별메일, 와츠앱, 카톡으로 요청" 안내가 보여요. */
   BOOKLET_VIEWER: "https://dhyang-paris23.github.io/colab-book-2026/",
   BOOKLET_FORM: "https://docs.google.com/forms/d/1rMEwCFsRfZJSB-ZdEohvQkeyZI_LUoUkL26_jO7yNAI/viewform",
   BOOKLET_FORM_DUE: "2026-12-28T23:59:59+09:00",
