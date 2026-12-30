@@ -167,13 +167,6 @@
     viewSoon("scoring");
   }
   /* 시상 내역: 데이터는 config.js 의 AWARDS */
-  const MOUNTAINS = `<svg viewBox="0 0 960 340" preserveAspectRatio="none" aria-hidden="true">
-    <rect width="960" height="340" fill="#EAC9AC"/>
-    <path fill="#B98A70" d="M0 130 C35 130 35 120 70 120 C110 120 110 150 150 150 C205 150 205 115 260 115 C305 115 305 160 350 160 C410 160 410 195 470 195 C515 195 515 175 560 175 C600 175 600 185 640 185 C670 185 670 155 700 155 C730 155 730 200 760 200 C820 200 820 115 880 115 C920 115 920 140 960 140 V340 H0Z"/>
-    <path fill="#8F6450" d="M0 255 C75 255 75 205 150 205 C225 205 225 245 300 245 C365 245 365 240 430 240 C475 240 475 260 520 260 C610 260 610 210 700 210 C775 210 775 225 850 225 C905 225 905 270 960 270 V340 H0Z"/>
-    <path fill="#64413A" d="M30 340 C110 340 110 265 190 265 C260 265 260 340 330 340Z M400 340 C480 340 480 285 560 285 C640 285 640 340 720 340Z M740 340 C800 340 800 275 860 275 C910 275 910 330 960 330 V340Z"/>
-    <path fill="#3E2A25" d="M450 340 C495 340 495 318 540 318 C580 318 580 340 620 340Z"/>
-  </svg>`;
   /* 설문조사 (시상금 수령 필수): 주소는 config.js 의 SURVEY_FORMS */
   function awSurvey() {
     const F = C.SURVEY_FORMS || {}, link = (k, label, hl) => F[k] ? `<a class="btn btn-pri" href="${esc(F[k])}" target="_blank" rel="noopener"${hl ? ` lang="${hl}"` : ""}>${label}</a>` : "";
@@ -197,7 +190,7 @@
     app().innerHTML = `<section class="aw-page">
       <h1 class="aw-title">${T("시상, 그리고 다음 여정", "Awards &amp; Next Journey", "Giải thưởng &amp; Hành trình tiếp theo")}</h1>
       <p class="aw-lead">${T("Awards &amp; Next Journey", "시상, 그리고 다음 여정", "Awards &amp; Next Journey")}</p>
-      <figure class="aw-hero">${MOUNTAINS}<figcaption>${T("시상식", "Award ceremony", "Lễ trao giải")} | ${T("Award ceremony", "시상식", "Award ceremony")}</figcaption></figure>
+      <figure class="aw-hero"><a href="assets/award-ceremony.jpg" target="_blank" rel="noopener" aria-label="${T("시상식 사진 크게 보기", "Open the award ceremony photo", "Xem ảnh lễ trao giải cỡ lớn")}"><img src="assets/award-ceremony-1200.jpg" srcset="assets/award-ceremony-1200.jpg 1200w, assets/award-ceremony.jpg 2400w" sizes="(max-width:900px) 100vw, 1000px" width="2400" height="960" alt="${T("시상식 단체사진: 수상팀과 관계자", "Group photo of the winning teams and staff at the award ceremony", "Ảnh tập thể các đội đoạt giải và ban tổ chức tại lễ trao giải")}"></a><figcaption>${T("시상식", "Award ceremony", "Lễ trao giải")} | ${T("Award ceremony", "시상식", "Award ceremony")}</figcaption></figure>
       ${row(1)}${row(2)}${awSurvey()}</section>`;
   }
 

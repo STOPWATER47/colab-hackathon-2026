@@ -588,7 +588,8 @@ body.over-photo .nav > a{white-space:nowrap}
 .aw-title{font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;font-weight:500;font-size:clamp(30px,4.4vw,48px);letter-spacing:-.01em;line-height:1.2;margin:0}
 .aw-lead{color:var(--aw-ink-2);font-size:16px;margin:8px 0 0}
 .aw-hero{margin:36px 0 0}
-.aw-hero svg{display:block;width:100%;height:auto;aspect-ratio:960/340}
+.aw-hero a{display:block}
+.aw-hero img{display:block;width:100%;height:auto}
 .aw-hero figcaption{font-size:12.5px;color:var(--aw-ink-2);margin-top:8px}
 .aw-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--aw-line);margin-top:40px}
 .aw-row2{margin-top:28px}
