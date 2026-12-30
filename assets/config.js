@@ -21,16 +21,16 @@ window.COLAB = {
   ],
 
   /* 시상 내역 (상단 메뉴 Awards). 수상팀이 정해지면 team에 팀 이름을, 수여기관이 정해지면 by에 적어 주세요.
-     비워 두면 "Team ○○", "수여기관 미정"으로 보여요. row: 1 = 윗줄(큰 상), 2 = 아랫줄(특별상) */
+     team을 비우면 "Team ○○", "수여기관 미정"으로 보이고, team만 적고 by를 비우면 수여기관 줄은 안 보여요. row: 1 = 윗줄(큰 상), 2 = 아랫줄(특별상) */
   AWARDS: [
-    { row: 1, top: true, ko: "대상", en: "Grand Prize", vi: "Giải Đặc biệt", team: "", by: { ko: "", en: "", vi: "" } },
-    { row: 1, ko: "최우수상", en: "Excellence Award", vi: "Giải Xuất sắc", team: "", by: { ko: "", en: "", vi: "" } },
-    { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "", by: { ko: "", en: "", vi: "" } },
-    { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "", by: { ko: "", en: "", vi: "" } },
-    { row: 2, ko: "창의혁신상", en: "Creative Innovation Award", vi: "Giải Sáng tạo Đổi mới", team: "", by: { ko: "", en: "", vi: "" } },
-    { row: 2, ko: "넷제로임팩트상", en: "Net-Zero Impact Award", vi: "Giải Tác động Net-Zero", team: "", by: { ko: "", en: "", vi: "" } },
-    { row: 2, ko: "인기상", en: "People's Choice Award", vi: "Giải Được yêu thích nhất", team: "", by: { ko: "", en: "", vi: "" } },
-    { row: 2, ko: "글로벌협력상", en: "Global Collaboration Award", vi: "Giải Hợp tác toàn cầu", team: "", by: { ko: "", en: "", vi: "" } }
+    { row: 1, top: true, ko: "대상", en: "Grand Prize", vi: "Giải Đặc biệt", team: "Team 3 · GROOT", by: { ko: "제주대학교 글로컬사업단", en: "JNU Glocal University Project Group", vi: "Ban Dự án Đại học Glocal, ĐH Quốc gia Jeju" } },
+    { row: 1, ko: "최우수상", en: "Excellence Award", vi: "Giải Xuất sắc", team: "Team 2 · VOLT", by: { ko: "VKU", en: "VKU", vi: "VKU" } },
+    { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "Team 4 · Xin chào 안녕", by: { ko: "SW교육혁신센터", en: "SW Education Innovation Center", vi: "Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)" } },
+    { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "Team 6 · Synergy", by: { ko: "제주대학교 AI융합원", en: "JNU Center for AI Convergence", vi: "Trung tâm Hội tụ AI, ĐH Quốc gia Jeju" } },
+    { row: 2, ko: "창의혁신상", en: "Creative Innovation Award", vi: "Giải Sáng tạo Đổi mới", team: "Team 1 · Ocean Bridge", by: { ko: "SW교육혁신센터", en: "SW Education Innovation Center", vi: "Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)" } },
+    { row: 2, ko: "넷제로임팩트상", en: "Net-Zero Impact Award", vi: "Giải Tác động Net-Zero", team: "Team 7 · JDR", by: { ko: "", en: "", vi: "" } },
+    { row: 2, ko: "인기상", en: "People's Choice Award", vi: "Giải Được yêu thích nhất", team: "Team 8 · KVT Horizon", by: { ko: "", en: "", vi: "" } },
+    { row: 2, ko: "글로벌협력상", en: "Global Collaboration Award", vi: "Giải Hợp tác toàn cầu", team: "Team 5 · GreenBridge", by: { ko: "제주대학교 AI융합원", en: "JNU Center for AI Convergence", vi: "Trung tâm Hội tụ AI, ĐH Quốc gia Jeju" } }
   ],
 
   /* 시상 내역 아래 설문조사 (시상금 수령 필수). 응답용 구글폼 주소.
