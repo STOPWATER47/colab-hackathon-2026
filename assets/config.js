@@ -28,8 +28,8 @@ window.COLAB = {
     { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "Team 4 · Xin chào 안녕", by: { ko: "SW교육혁신센터", en: "SW Education Innovation Center", vi: "Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)" } },
     { row: 1, ko: "우수상", en: "Merit Award", vi: "Giải Ưu tú", team: "Team 6 · Synergy", by: { ko: "제주대학교 AI융합원", en: "JNU Center for AI Convergence", vi: "Trung tâm Hội tụ AI, ĐH Quốc gia Jeju" } },
     { row: 2, ko: "창의혁신상", en: "Creative Innovation Award", vi: "Giải Sáng tạo Đổi mới", team: "Team 1 · Ocean Bridge", by: { ko: "SW교육혁신센터", en: "SW Education Innovation Center", vi: "Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)" } },
-    { row: 2, ko: "넷제로임팩트상", en: "Net-Zero Impact Award", vi: "Giải Tác động Net-Zero", team: "Team 7 · JDR", by: { ko: "SW교육혁신센터", en: "SW Education Innovation Center", vi: "Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)" } },
-    { row: 2, ko: "인기상", en: "People's Choice Award", vi: "Giải Được yêu thích nhất", team: "Team 8 · KVT Horizon", by: { ko: "제주대학교 AI융합원", en: "JNU Center for AI Convergence", vi: "Trung tâm Hội tụ AI, ĐH Quốc gia Jeju" } },
+    { row: 2, ko: "넷제로임팩트상", en: "Net-Zero Impact Award", vi: "Giải Tác động Net-Zero", team: "Team 7 · JDR", by: { ko: "제주대학교 AI융합원", en: "JNU Center for AI Convergence", vi: "Trung tâm Hội tụ AI, ĐH Quốc gia Jeju" } },
+    { row: 2, ko: "인기상", en: "People's Choice Award", vi: "Giải Được yêu thích nhất", team: "Team 8 · KVT Horizon", by: { ko: "SW교육혁신센터", en: "SW Education Innovation Center", vi: "Trung tâm Đổi mới Giáo dục Phần mềm (SW Education Innovation Center)" } },
     { row: 2, ko: "글로벌협력상", en: "Global Collaboration Award", vi: "Giải Hợp tác toàn cầu", team: "Team 5 · GreenBridge", by: { ko: "제주대학교 AI융합원", en: "JNU Center for AI Convergence", vi: "Trung tâm Hội tụ AI, ĐH Quốc gia Jeju" } }
   ],
 
