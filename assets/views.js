@@ -191,7 +191,7 @@
     const L = lang(), cell = a => {
       const name = a[L] || a.en, sub = L === "en" ? a.ko : a.en, by = (a.by && (a.by[L] || a.by.en)) || "";
       return `<div class="aw-cell${a.top ? " top" : ""}"><h3 class="aw-name">${esc(name)}</h3><p class="aw-sub">${esc(sub)}</p>
-        <p class="aw-team">${a.team ? esc(a.team) : "Team ○○"}</p><p class="aw-by">${by ? esc(by) : T("수여기관 미정", "Presenter to be announced", "Đơn vị trao giải: sẽ thông báo")}</p></div>`;
+        <p class="aw-team">${a.team ? esc(a.team) : "Team ○○"}</p>${by || !a.team ? `<p class="aw-by">${by ? esc(by) : T("수여기관 미정", "Presenter to be announced", "Đơn vị trao giải: sẽ thông báo")}</p>` : ""}</div>`;
     };
     const row = n => `<div class="aw-row aw-row${n}">${(C.AWARDS || []).filter(a => a.row === n).map(cell).join("")}</div>`;
     app().innerHTML = `<section class="aw-page">
